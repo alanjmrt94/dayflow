@@ -1,0 +1,27 @@
+#!/usr/bin/make -f
+
+export DH_VERBOSE = 1
+export PATH := $(PATH):$(shell go env GOPATH 2>/dev/null)/bin
+
+%:
+	dh $@
+
+override_dh_auto_clean:
+	$(MAKE) clean-build || true
+
+override_dh_auto_build:
+	# Si frontend/dist ya está (tarball de release), no hace falta npm.
+	@if [ ! -f frontend/dist/index.html ]; then \
+		$(MAKE) frontend; \
+	fi
+	$(MAKE) go-build
+
+override_dh_auto_test:
+	$(MAKE) test
+
+override_dh_auto_install:
+	$(MAKE) install-system DESTDIR=$(CURDIR)/debian/dayflow PREFIX=/usr
+
+# Binarios Go suelen fallar con dwz (debug_aranges comprimido).
+override_dh_dwz:
+	@echo "Skipping dh_dwz for Go binary"

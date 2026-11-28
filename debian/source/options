@@ -1,0 +1,6 @@
+# Exclude bulky / local-only paths from source packages.
+tar-ignore = .git
+tar-ignore = frontend/node_modules
+tar-ignore = build/bin
+tar-ignore = dist
+tar-ignore = *.exe

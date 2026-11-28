@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=DayFlow
+Comment=Almanaque digital de la heladera
+Comment[en]=Digital fridge almanac
+Exec=dayflow
+Icon=dayflow
+Terminal=false
+Categories=Utility;Office;Calendar;
+StartupNotify=true
+Keywords=calendar;fridge;week;almanac;heladera;
