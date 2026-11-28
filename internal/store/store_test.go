@@ -1,0 +1,139 @@
+package store
+
+import (
+	"path/filepath"
+	"testing"
+
+	"github.com/alanjmrt94/dayflow/internal/domain"
+)
+
+func TestWeekRoundTrip(t *testing.T) {
+	dir := t.TempDir()
+	st, err := New(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan := domain.EmptyWeek("2026-W12", "cats")
+	plan.Days[domain.DayLunes][0] = "Dentista"
+	if err := st.SaveWeek(plan); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := st.LoadWeek("2026-W12", "minimal")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if loaded.Days[domain.DayLunes][0] != "Dentista" {
+		t.Fatalf("unexpected day line: %#v", loaded.Days[domain.DayLunes])
+	}
+	if loaded.ThemeID != "cats" {
+		t.Fatalf("theme: %s", loaded.ThemeID)
+	}
+	if _, err := st.LoadWeek("2026-W99", "minimal"); err != nil {
+		t.Fatal(err)
+	}
+	_ = filepath.Join(dir, "week-2026-W12.json")
+}
+
+func TestNormalizePadsShortSlices(t *testing.T) {
+	dir := t.TempDir()
+	st, err := New(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan := domain.WeekPlan{
+		WeekID:  "2026-W01",
+		ThemeID: "cats",
+		Days: map[domain.DayName][]string{
+			domain.DayLunes: {"solo"},
+		},
+		Important: []string{"a"},
+		Goals:     []domain.ChecklistItem{{Text: "g", Checked: true}},
+	}
+	if err := st.SaveWeek(plan); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := st.LoadWeek("2026-W01", "minimal")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(loaded.Days[domain.DayLunes]) != 6 || loaded.Days[domain.DayLunes][0] != "solo" {
+		t.Fatalf("days: %#v", loaded.Days[domain.DayLunes])
+	}
+	if len(loaded.Important) != 8 || loaded.Important[0] != "a" {
+		t.Fatalf("important: %#v", loaded.Important)
+	}
+	if len(loaded.Goals) != 4 || !loaded.Goals[0].Checked {
+		t.Fatalf("goals: %#v", loaded.Goals)
+	}
+	if len(loaded.Days[domain.DayMartes]) != 6 {
+		t.Fatalf("missing martes pad")
+	}
+}
+
+func TestMonthRoundTrip(t *testing.T) {
+	dir := t.TempDir()
+	st, err := New(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan := domain.EmptyMonth("2026-03")
+	plan.Cells = []domain.MonthCell{
+		{Date: "2026-03-16", Lines: []string{"Dentista", ""}},
+	}
+	plan.MarginNotes[0] = "Vacaciones"
+	plan.Strokes = []domain.MarkerStroke{
+		{ID: "s1", Color: "red", Tool: "marker", Points: []domain.Point{{X: 1, Y: 2}}},
+	}
+	if err := st.SaveMonth(plan); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := st.LoadMonth("2026-03")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if loaded.MonthID != "2026-03" {
+		t.Fatalf("monthId: %s", loaded.MonthID)
+	}
+	if len(loaded.Cells) != 1 || loaded.Cells[0].Date != "2026-03-16" || loaded.Cells[0].Lines[0] != "Dentista" {
+		t.Fatalf("cells: %#v", loaded.Cells)
+	}
+	if loaded.MarginNotes[0] != "Vacaciones" {
+		t.Fatalf("margin: %#v", loaded.MarginNotes)
+	}
+	if len(loaded.Strokes) != 1 || loaded.Strokes[0].ID != "s1" {
+		t.Fatalf("strokes: %#v", loaded.Strokes)
+	}
+	empty, err := st.LoadMonth("2099-01")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if empty.MonthID != "2099-01" || len(empty.MarginNotes) != 6 {
+		t.Fatalf("empty template: %#v", empty)
+	}
+}
+
+func TestSettingsDefaults(t *testing.T) {
+	st, err := New(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, err := st.LoadSettings()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.ThemeID != "minimal" {
+		t.Fatalf("theme %s", s.ThemeID)
+	}
+	s.ThemeID = "dogs"
+	s.SoundEnabled = false
+	if err := st.SaveSettings(s); err != nil {
+		t.Fatal(err)
+	}
+	again, err := st.LoadSettings()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if again.ThemeID != "dogs" || again.SoundEnabled {
+		t.Fatalf("%+v", again)
+	}
+}

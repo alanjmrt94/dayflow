@@ -1,0 +1,172 @@
+package domain
+
+// MarkerColor is a dry-erase marker ink color.
+type MarkerColor string
+
+const (
+	MarkerRed   MarkerColor = "red"
+	MarkerBlue  MarkerColor = "blue"
+	MarkerGreen MarkerColor = "green"
+	MarkerBlack MarkerColor = "black"
+)
+
+// Point is a normalized canvas coordinate (0–1 relative to the overlay).
+type Point struct {
+	X float64 `json:"x"`
+	Y float64 `json:"y"`
+}
+
+// DrawTool is the ink instrument used for a stroke.
+type DrawTool string
+
+const (
+	ToolMarker DrawTool = "marker"
+	ToolPencil DrawTool = "pencil"
+	ToolEraser DrawTool = "eraser"
+)
+
+// MarkerStroke simulates a fibrón / pencil stroke on the board.
+// Strength 1–5 thickens ink; 6 adds a slight black tint (marker only).
+type MarkerStroke struct {
+	ID       string      `json:"id"`
+	Color    MarkerColor `json:"color"`
+	Points   []Point     `json:"points"`
+	Width    float64     `json:"width"`
+	Opacity  float64     `json:"opacity"`
+	Worn     bool        `json:"worn"`
+	Tool     DrawTool    `json:"tool,omitempty"`
+	Strength int         `json:"strength,omitempty"`
+}
+
+// ChecklistItem is a line with an optional checkbox.
+type ChecklistItem struct {
+	Text    string `json:"text"`
+	Checked bool   `json:"checked"`
+}
+
+// DayName is a Spanish weekday key used in week plans.
+type DayName string
+
+const (
+	DayLunes      DayName = "lunes"
+	DayMartes     DayName = "martes"
+	DayMiercoles  DayName = "miercoles"
+	DayJueves     DayName = "jueves"
+	DayViernes    DayName = "viernes"
+	DaySabado     DayName = "sabado"
+	DayDomingo    DayName = "domingo"
+)
+
+// AllDays returns weekdays Monday–Sunday in order.
+func AllDays() []DayName {
+	return []DayName{
+		DayLunes, DayMartes, DayMiercoles, DayJueves,
+		DayViernes, DaySabado, DayDomingo,
+	}
+}
+
+// WeekPlan is one weekly fridge board.
+type WeekPlan struct {
+	WeekID     string                     `json:"weekId"`
+	ThemeID    string                     `json:"themeId"`
+	Days       map[DayName][]string       `json:"days"`
+	Important  []string                   `json:"important"`
+	MustDo     []string                   `json:"mustDo"`
+	Goals      []ChecklistItem            `json:"goals"`
+	Birthdays  []string                   `json:"birthdays"`
+	Shopping   []ChecklistItem            `json:"shopping"`
+	DontForget []ChecklistItem            `json:"dontForget"`
+	Notes      []string                   `json:"notes"`
+	Strokes    []MarkerStroke             `json:"strokes"`
+}
+
+// MonthCell holds notes for a single calendar day.
+type MonthCell struct {
+	Date  string   `json:"date"` // YYYY-MM-DD
+	Lines []string `json:"lines"`
+}
+
+// MonthPlan is the monthly almanac view.
+type MonthPlan struct {
+	MonthID     string        `json:"monthId"` // YYYY-MM
+	Cells       []MonthCell   `json:"cells"`
+	MarginNotes []string      `json:"marginNotes"`
+	Strokes     []MarkerStroke `json:"strokes"`
+}
+
+// ViewMode is the main UI surface.
+type ViewMode string
+
+const (
+	ViewWeek  ViewMode = "week"
+	ViewMonth ViewMode = "month"
+)
+
+// Settings persists user preferences.
+type Settings struct {
+	ThemeID      string      `json:"themeId"`
+	SoundEnabled bool        `json:"soundEnabled"`
+	DefaultView  ViewMode    `json:"defaultView"`
+	MarkerColor  MarkerColor `json:"markerColor"`
+	WindowWidth  int         `json:"windowWidth,omitempty"`
+	WindowHeight int         `json:"windowHeight,omitempty"`
+}
+
+// ThemeInfo is catalog metadata exposed to the UI.
+type ThemeInfo struct {
+	ID          string `json:"id"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	Layout      string `json:"layout"` // standard | shopping | botanical
+}
+
+// EmptyWeek returns a blank week plan for the given IDs.
+func EmptyWeek(weekID, themeID string) WeekPlan {
+	days := make(map[DayName][]string, 7)
+	for _, d := range AllDays() {
+		days[d] = make([]string, 6)
+	}
+	return WeekPlan{
+		WeekID:     weekID,
+		ThemeID:    themeID,
+		Days:       days,
+		Important:  make([]string, 8),
+		MustDo:     make([]string, 4),
+		Goals:      emptyChecks(4),
+		Birthdays:  make([]string, 4),
+		Shopping:   emptyChecks(12),
+		DontForget: emptyChecks(4),
+		Notes:      make([]string, 4),
+		Strokes:    []MarkerStroke{},
+	}
+}
+
+func emptyChecks(n int) []ChecklistItem {
+	out := make([]ChecklistItem, n)
+	for i := range out {
+		out[i] = ChecklistItem{}
+	}
+	return out
+}
+
+// EmptyMonth returns a blank month plan.
+func EmptyMonth(monthID string) MonthPlan {
+	return MonthPlan{
+		MonthID:     monthID,
+		Cells:       []MonthCell{},
+		MarginNotes: make([]string, 6),
+		Strokes:     []MarkerStroke{},
+	}
+}
+
+// DefaultSettings returns factory defaults.
+func DefaultSettings() Settings {
+	return Settings{
+		ThemeID:      "minimal",
+		SoundEnabled: true,
+		DefaultView:  ViewWeek,
+		MarkerColor:  MarkerRed,
+		WindowWidth:  1180,
+		WindowHeight: 780,
+	}
+}

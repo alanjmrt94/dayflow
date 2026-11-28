@@ -1,0 +1,197 @@
+package app
+
+import (
+	"context"
+	"fmt"
+	"time"
+
+	"github.com/alanjmrt94/dayflow/internal/domain"
+	excelimport "github.com/alanjmrt94/dayflow/internal/import/excel"
+	"github.com/alanjmrt94/dayflow/internal/store"
+	"github.com/alanjmrt94/dayflow/internal/themes"
+	"github.com/wailsapp/wails/v2/pkg/runtime"
+)
+
+const (
+	defaultWindowWidth  = 1180
+	defaultWindowHeight = 780
+	minWindowWidth      = 720
+	minWindowHeight     = 480
+)
+
+// App exposes Wails bindings for DayFlow.
+type App struct {
+	ctx      context.Context
+	store    *store.Store
+	trayEnd  func()
+	quitting bool
+}
+
+// New constructs the application with the default config directory.
+func New() (*App, error) {
+	dir, err := store.DefaultDir()
+	if err != nil {
+		return nil, err
+	}
+	st, err := store.New(dir)
+	if err != nil {
+		return nil, err
+	}
+	return &App{store: st}, nil
+}
+
+// Startup is called by Wails on application start.
+func (a *App) Startup(ctx context.Context) {
+	a.ctx = ctx
+	a.startTray()
+	a.restoreWindowSize()
+}
+
+// Shutdown cleans up the tray when the process exits.
+func (a *App) Shutdown(ctx context.Context) {
+	_ = ctx
+	a.stopTray()
+}
+
+func (a *App) restoreWindowSize() {
+	settings, err := a.store.LoadSettings()
+	if err != nil || a.ctx == nil {
+		return
+	}
+	w, h := settings.WindowWidth, settings.WindowHeight
+	if w < minWindowWidth {
+		w = defaultWindowWidth
+	}
+	if h < minWindowHeight {
+		h = defaultWindowHeight
+	}
+	if w == defaultWindowWidth && h == defaultWindowHeight {
+		return
+	}
+	runtime.WindowSetSize(a.ctx, w, h)
+}
+
+// ListThemes returns the theme catalog.
+func (a *App) ListThemes() []domain.ThemeInfo {
+	return themes.Catalog()
+}
+
+// GetSettings loads user settings.
+func (a *App) GetSettings() (domain.Settings, error) {
+	return a.store.LoadSettings()
+}
+
+// SaveSettings persists user settings.
+func (a *App) SaveSettings(settings domain.Settings) error {
+	if settings.ThemeID != "" && !themes.Valid(settings.ThemeID) {
+		return fmt.Errorf("unknown theme: %s", settings.ThemeID)
+	}
+	return a.store.SaveSettings(settings)
+}
+
+// CurrentWeekID returns the ISO week id for today.
+func (a *App) CurrentWeekID() string {
+	return domain.WeekIDFromTime(time.Now())
+}
+
+// CurrentMonthID returns YYYY-MM for today.
+func (a *App) CurrentMonthID() string {
+	return domain.MonthIDFromTime(time.Now())
+}
+
+// GetWeek loads a week plan (empty template if new).
+func (a *App) GetWeek(weekID string) (domain.WeekPlan, error) {
+	if weekID == "" {
+		weekID = a.CurrentWeekID()
+	}
+	settings, err := a.store.LoadSettings()
+	if err != nil {
+		return domain.WeekPlan{}, err
+	}
+	return a.store.LoadWeek(weekID, settings.ThemeID)
+}
+
+// SaveWeek persists a week plan.
+func (a *App) SaveWeek(plan domain.WeekPlan) error {
+	return a.store.SaveWeek(plan)
+}
+
+// GetMonth loads a month plan.
+func (a *App) GetMonth(monthID string) (domain.MonthPlan, error) {
+	if monthID == "" {
+		monthID = a.CurrentMonthID()
+	}
+	return a.store.LoadMonth(monthID)
+}
+
+// SaveMonth persists a month plan.
+func (a *App) SaveMonth(plan domain.MonthPlan) error {
+	return a.store.SaveMonth(plan)
+}
+
+// ShiftWeek returns weekID shifted by delta weeks (−1 / +1).
+func (a *App) ShiftWeek(weekID string, delta int) (string, error) {
+	if weekID == "" {
+		weekID = a.CurrentWeekID()
+	}
+	return domain.ShiftWeekID(weekID, delta)
+}
+
+// ShiftMonth returns monthID shifted by delta months.
+func (a *App) ShiftMonth(monthID string, delta int) (string, error) {
+	if monthID == "" {
+		monthID = a.CurrentMonthID()
+	}
+	return domain.ShiftMonthID(monthID, delta)
+}
+
+// ConfigDir returns the on-disk config path (for diagnostics).
+func (a *App) ConfigDir() string {
+	return a.store.Dir
+}
+
+// ImportWeekFromFile loads a CSV/XLSX into the given week (or current week if empty).
+// Preserves existing strokes; theme comes from settings.
+func (a *App) ImportWeekFromFile(path, weekID string) (domain.WeekPlan, error) {
+	if path == "" {
+		return domain.WeekPlan{}, fmt.Errorf("ruta vacía")
+	}
+	if weekID == "" {
+		weekID = a.CurrentWeekID()
+	}
+	settings, err := a.store.LoadSettings()
+	if err != nil {
+		return domain.WeekPlan{}, err
+	}
+	plan, err := excelimport.ImportWeek(path, weekID, settings.ThemeID)
+	if err != nil {
+		return domain.WeekPlan{}, err
+	}
+	// Conservar trazos ya dibujados en esa semana, si existían.
+	existing, loadErr := a.store.LoadWeek(weekID, settings.ThemeID)
+	if loadErr == nil && len(existing.Strokes) > 0 {
+		plan.Strokes = existing.Strokes
+	}
+	return plan, nil
+}
+
+// ImportWeekDialog opens a file picker and imports the selected CSV/XLSX.
+// Returns an empty WeekPlan and nil error if the user cancels.
+func (a *App) ImportWeekDialog(weekID string) (domain.WeekPlan, error) {
+	if a.ctx == nil {
+		return domain.WeekPlan{}, fmt.Errorf("aplicación no iniciada")
+	}
+	path, err := runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{
+		Title: "Adjuntar plan de la semana",
+		Filters: []runtime.FileFilter{
+			{DisplayName: "Plan (*.csv, *.xlsx)", Pattern: "*.csv;*.xlsx"},
+		},
+	})
+	if err != nil {
+		return domain.WeekPlan{}, err
+	}
+	if path == "" {
+		return domain.WeekPlan{}, nil
+	}
+	return a.ImportWeekFromFile(path, weekID)
+}
