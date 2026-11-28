@@ -19,8 +19,9 @@ jobs:
         with:
           go-version-file: go.mod
 
+      # Evita compilar main.go (//go:embed frontend/dist ausente en CI).
       - name: Go tests
-        run: go test ./...
+        run: go test ./internal/...
 
       - name: Set up Node
         uses: actions/setup-node@v4
