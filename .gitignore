@@ -1,0 +1,51 @@
+# Binarios y build
+/build/bin/
+/bin/
+/dist/
+*.exe
+/dayflow
+
+# Debian / dpkg artefacts (local)
+debian/dayflow/
+debian/.debhelper/
+debian/files
+debian/debhelper-build-stamp
+debian/*.substvars
+../*.deb
+../*.dsc
+../*.changes
+../*.buildinfo
+../*.upload
+../*.tar.*
+*.deb
+*.dsc
+*.changes
+*.buildinfo
+*.upload
+
+# Dependencias y caché
+vendor/
+*.test
+*.out
+coverage.*
+
+# Referencias visuales privadas (no publicar)
+assets/references/
+
+# Frontend (dist se regenera; puede ir en tarball de release generado por script)
+frontend/dist/
+frontend/node_modules/
+
+# IDE y SO
+.cursor/
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Entorno local
+.env
+.env.*
+!.env.example
