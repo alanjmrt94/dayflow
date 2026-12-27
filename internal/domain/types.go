@@ -109,6 +109,7 @@ type Settings struct {
 	DefaultView    ViewMode    `json:"defaultView"`
 	MarkerColor    MarkerColor `json:"markerColor"`
 	AutoCapitalize bool        `json:"autoCapitalize"`
+	GuideSeen      bool        `json:"guideSeen"`
 	WindowWidth    int         `json:"windowWidth,omitempty"`
 	WindowHeight   int         `json:"windowHeight,omitempty"`
 }

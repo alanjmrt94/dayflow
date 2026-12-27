@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as api from "./api";
+import { HelpGuide } from "./components/HelpGuide";
 import { MarkerCanvas } from "./components/MarkerCanvas";
 import { MonthAlmanac } from "./components/MonthAlmanac";
 import { ResizeGrip } from "./components/ResizeGrip";
@@ -79,6 +80,7 @@ export default function App() {
   const [drawTool, setDrawTool] = useState<DrawTool>("marker");
   const [panelOpen, setPanelOpen] = useState(false);
   const [chromeVisible, setChromeVisible] = useState(true);
+  const [helpOpen, setHelpOpen] = useState(false);
   const [status, setStatus] = useState("");
 
   const hideTimer = useRef<number | null>(null);
@@ -186,7 +188,9 @@ export default function App() {
       ]);
       setThemes(themeList);
       if (typeof s.autoCapitalize !== "boolean") s.autoCapitalize = true;
+      if (typeof s.guideSeen !== "boolean") s.guideSeen = false;
       setSettings(s);
+      if (!s.guideSeen) setHelpOpen(true);
       setView(s.defaultView || "week");
       setWeekId(wId);
       setMonthId(mId);
@@ -457,6 +461,20 @@ export default function App() {
     void api.saveSettings(next).catch(console.error);
   };
 
+  const closeHelp = () => {
+    setHelpOpen(false);
+    if (!settings || settings.guideSeen) return;
+    const next = { ...settings, guideSeen: true };
+    setSettings(next);
+    void api.saveSettings(next).catch(console.error);
+  };
+
+  const openHelp = () => {
+    setHelpOpen(true);
+    setPanelOpen(false);
+    setChromeVisible(true);
+  };
+
   const togglePanel = () => {
     setPanelOpen((open) => {
       const next = !open;
@@ -723,10 +741,18 @@ export default function App() {
               <button
                 type="button"
                 className="action-btn"
+                onClick={openHelp}
+                title="Abrir, escribir, importar y atajos"
+              >
+                Cómo se usa
+              </button>
+              <button
+                type="button"
+                className="action-btn"
                 onClick={() => void importWeekPlan()}
                 title={
                   view === "week"
-                    ? "Cargar un .csv o .xlsx en la semana actual"
+                    ? "Cargar un .csv o .xlsx: pisa el texto de esta semana y deja los trazos"
                     : "Cambiá a vista Semana para importar"
                 }
                 disabled={view !== "week"}
@@ -797,6 +823,7 @@ export default function App() {
         </div>
       </div>
       <ResizeGrip onResizeEnd={persistWindowSize} />
+      <HelpGuide open={helpOpen} onClose={closeHelp} />
     </div>
   );
 }

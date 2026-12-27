@@ -85,6 +85,8 @@ export type Settings = {
   markerColor: MarkerColor;
   /** Primera letra de cada línea en mayúscula al escribir. Default: true. */
   autoCapitalize: boolean;
+  /** Ya se cerró la guía de primer uso. */
+  guideSeen?: boolean;
   windowWidth?: number;
   windowHeight?: number;
 };

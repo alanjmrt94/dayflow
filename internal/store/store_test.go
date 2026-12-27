@@ -200,3 +200,22 @@ func TestLoadSettingsAutoCapitalizeOff(t *testing.T) {
 		t.Fatal("expected autoCapitalize false when JSON says so")
 	}
 }
+
+func TestLoadSettingsMissingGuideSeenDefaultsFalse(t *testing.T) {
+	dir := t.TempDir()
+	st, err := New(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	legacy := []byte(`{"themeId":"cats","soundEnabled":true,"defaultView":"week","markerColor":"red","autoCapitalize":true}`)
+	if err := os.WriteFile(filepath.Join(dir, "settings.json"), legacy, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s, err := st.LoadSettings()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.GuideSeen {
+		t.Fatal("expected guideSeen default false for legacy settings")
+	}
+}

@@ -129,6 +129,7 @@ export namespace domain {
 	    defaultView: string;
 	    markerColor: string;
 	    autoCapitalize: boolean;
+	    guideSeen: boolean;
 	    windowWidth?: number;
 	    windowHeight?: number;
 	
@@ -143,6 +144,7 @@ export namespace domain {
 	        this.defaultView = source["defaultView"];
 	        this.markerColor = source["markerColor"];
 	        this.autoCapitalize = source["autoCapitalize"];
+	        this.guideSeen = source["guideSeen"];
 	        this.windowWidth = source["windowWidth"];
 	        this.windowHeight = source["windowHeight"];
 	    }

@@ -127,6 +127,7 @@ export async function getSettings(): Promise<Settings> {
       mod.GetSettings().then((raw) => {
         const s = asJSON<Settings>(raw);
         if (typeof s.autoCapitalize !== "boolean") s.autoCapitalize = true;
+        if (typeof s.guideSeen !== "boolean") s.guideSeen = false;
         return s;
       }),
     () => {
@@ -136,10 +137,12 @@ export async function getSettings(): Promise<Settings> {
         defaultView: "week",
         markerColor: "red",
         autoCapitalize: true,
+        guideSeen: false,
         windowWidth: 1180,
         windowHeight: 780,
       });
       if (typeof s.autoCapitalize !== "boolean") s.autoCapitalize = true;
+      if (typeof s.guideSeen !== "boolean") s.guideSeen = false;
       return s;
     },
   );

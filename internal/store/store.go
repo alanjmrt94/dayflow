@@ -73,6 +73,10 @@ func (s *Store) LoadSettings() (domain.Settings, error) {
 		if _, ok := probe["autoCapitalize"]; !ok {
 			settings.AutoCapitalize = true
 		}
+		// Campo nuevo: JSON viejo sin guideSeen muestra la guía una vez.
+		if _, ok := probe["guideSeen"]; !ok {
+			settings.GuideSeen = false
+		}
 	}
 	return settings, nil
 }

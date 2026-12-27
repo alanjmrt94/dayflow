@@ -1070,3 +1070,60 @@ body,
     grid-template-columns: 1fr;
   }
 }
+
+.help-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 1.2rem;
+  overflow: auto;
+  background: rgba(28, 24, 20, 0.38);
+  --wails-draggable: no-drag;
+}
+
+.help-card {
+  width: min(28rem, 100%);
+  max-height: calc(100% - 0.4rem);
+  overflow: auto;
+  padding: 1.15rem 1.25rem 1.05rem;
+  background: var(--df-paper, #f7f1e6);
+  color: var(--df-ink, #2a2622);
+  border-radius: 16px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+}
+
+.help-card h2 {
+  margin: 0 0 0.55rem;
+  font-size: 1.2rem;
+}
+
+.help-card h3 {
+  margin: 0.85rem 0 0.35rem;
+  font-size: 0.95rem;
+}
+
+.help-card p,
+.help-card li {
+  margin: 0 0 0.45rem;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.help-card ul {
+  margin: 0 0 0.7rem;
+  padding-left: 1.15rem;
+}
+
+.help-close {
+  display: block;
+  margin: 0.35rem 0 0 auto;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.4rem 0.95rem;
+  background: #2f3338;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
