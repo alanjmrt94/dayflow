@@ -34,19 +34,28 @@ export function HelpGuide({ open, onClose }: Props) {
         <h2 id="help-title">Cómo se usa</h2>
         <p>
           Escribí en cualquier renglón. Enter baja de línea y Tab pasa al día o al ítem
-          siguiente. El fibrón se prende con ON, arriba a la derecha.
+          siguiente. El fibrón se prende con ON, arriba a la derecha. En el panel
+          también están el marcador de pizarra, el lápiz y el borrador. Si el menú
+          está abierto, un clic en la pizarra lo cierra y ya podés trazar. Si
+          volvés a pasar el fibrón por el mismo lugar, solo se oscurece esa parte.
         </p>
         <p>
-          DayFlow guarda solo. La × manda la ventana a la bandeja; un clic en el icono
-          la vuelve a abrir.
+          DayFlow guarda solo. En la app de escritorio, la × manda la ventana a la
+          bandeja; un clic en el icono la vuelve a abrir. En el navegador no hay bandeja:
+          los datos quedan en este dispositivo.
+        </p>
+        <p>
+          En el teléfono la vista es por día o por sección. Tocá un renglón y
+          escribí con el teclado del sistema. Prendé ON para dibujar con el dedo.
+          El menú se adapta; en la computadora el tablero semanal se ve completo.
         </p>
 
         <h3>Importar la semana</h3>
         <p>
           En vista Semana, abrí el panel y tocá «Adjuntar plan de la semana…». Sirve un
           .csv o .xlsx con columnas lunes a domingo, importante, de esta semana, metas,
-          cumpleaños y compras. Pisa el texto de esta semana y deja los trazos. Solo en
-          la app de escritorio.
+          cumpleaños y compras. Pisa el texto de esta semana y deja los trazos. En el
+          navegador se importa CSV; el XLSX queda para la app de escritorio.
         </p>
 
         <h3>Atajos</h3>

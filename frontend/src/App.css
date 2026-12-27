@@ -389,6 +389,8 @@ body,
 .swatch-row {
   display: flex;
   gap: 0.4rem;
+  position: relative;
+  align-items: center;
 }
 
 .swatch {
@@ -403,6 +405,19 @@ body,
 .swatch.selected {
   border-color: #fff;
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25);
+}
+
+.swatch--wheel {
+  background: conic-gradient(#e23b3b, #e2c43b, #3bb35a, #3b7de2, #a03be2, #e23b3b);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.swatch-picker {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .seg {
@@ -1142,4 +1157,149 @@ button:focus-visible,
   color: #fff;
   font: inherit;
   cursor: pointer;
+}
+
+.about-card {
+  text-align: center;
+}
+
+.about-icon {
+  width: 4.5rem;
+  height: 4.5rem;
+  object-fit: contain;
+  margin: 0 auto 0.55rem;
+  display: block;
+}
+
+.about-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0.7rem 0;
+}
+
+.about-link {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.45rem 0.8rem;
+  background: #2f3338;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.viewport--mobile {
+  background: var(--df-paper, #f7f1e6);
+}
+
+.viewport--mobile .board-frame {
+  border-radius: 0;
+  box-shadow: none;
+  border: 0;
+}
+
+.mobile-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+.app-shell--mobile {
+  height: 100%;
+}
+
+.chrome-float--mobile {
+  top: 0;
+  right: 0;
+  left: 0;
+  align-items: stretch;
+  padding: 0.4rem 0.5rem 0;
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.chrome-float--mobile .chrome-bar {
+  width: 100%;
+  border-radius: 14px;
+}
+
+.chrome-float--mobile .chrome-panel {
+  width: 100%;
+  max-height: min(82vh, 38rem);
+  overflow: auto;
+}
+
+.chrome-float--mobile .seg,
+.chrome-float--mobile .seg--tools,
+.chrome-float--mobile .panel-actions {
+  flex-wrap: wrap;
+}
+
+.chrome-float--mobile .action-btn,
+.chrome-float--mobile .tool-btn,
+.chrome-float--mobile .fibron-btn {
+  min-height: 2.4rem;
+}
+
+.board--mobile {
+  height: 100%;
+  overflow: auto;
+  padding: 4.2rem 0.85rem 1.4rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mobile-pane-row {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.65rem;
+}
+
+.mobile-board-head h1 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.mobile-board-head p {
+  margin: 0.15rem 0 0.7rem;
+  opacity: 0.65;
+  font-size: 0.85rem;
+}
+
+.mobile-chip-row {
+  display: flex;
+  gap: 0.35rem;
+  overflow-x: auto;
+  padding-bottom: 0.65rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mobile-chip {
+  flex: 0 0 auto;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  padding: 0.4rem 0.7rem;
+  font: inherit;
+  font-size: 0.82rem;
+}
+
+.mobile-chip.active {
+  background: #f0c14a;
+  border-color: #f0c14a;
+  font-weight: 700;
+}
+
+.board--mobile .ruled-input {
+  font-size: 16px;
+  min-height: 2.35rem;
+  padding: 0.35rem 0.15rem;
+}
+
+.help-overlay {
+  padding: max(1.2rem, env(safe-area-inset-top)) max(1.2rem, env(safe-area-inset-right))
+    max(1.2rem, env(safe-area-inset-bottom)) max(1.2rem, env(safe-area-inset-left));
 }

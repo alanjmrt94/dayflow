@@ -1,6 +1,6 @@
 package domain
 
-// MarkerColor is a dry-erase marker ink color.
+// MarkerColor is a fibrón palette slot (legacy named ink).
 type MarkerColor string
 
 const (
@@ -8,6 +8,15 @@ const (
 	MarkerBlue  MarkerColor = "blue"
 	MarkerGreen MarkerColor = "green"
 	MarkerBlack MarkerColor = "black"
+)
+
+const (
+	DefaultMarkerRedHex   = "#c82828"
+	DefaultMarkerBlueHex  = "#1e5ac8"
+	DefaultMarkerGreenHex = "#288c46"
+	MarkerBlackHex        = "#1e1e1e"
+	PencilInkHex          = "#3d3d3d"
+	WhiteboardInkHex      = "#1a1a1a"
 )
 
 // Point is a normalized canvas coordinate (0–1 relative to the overlay).
@@ -20,22 +29,29 @@ type Point struct {
 type DrawTool string
 
 const (
-	ToolMarker DrawTool = "marker"
-	ToolPencil DrawTool = "pencil"
-	ToolEraser DrawTool = "eraser"
+	ToolMarker     DrawTool = "marker"
+	ToolWhiteboard DrawTool = "whiteboard"
+	ToolPencil     DrawTool = "pencil"
+	ToolEraser     DrawTool = "eraser"
 )
 
-// MarkerStroke simulates a fibrón / pencil stroke on the board.
-// Strength 1–5 thickens ink; 6 adds a slight black tint (marker only).
+// MarkerStroke simulates a fibrón / marcador / pencil stroke on the board.
+// Strength 1–5 thickens ink; 6 adds a slight black tint (fibrón only).
+// Inks / Widths / Strengths / Blots are optional and keep older JSON valid.
 type MarkerStroke struct {
-	ID       string      `json:"id"`
-	Color    MarkerColor `json:"color"`
-	Points   []Point     `json:"points"`
-	Width    float64     `json:"width"`
-	Opacity  float64     `json:"opacity"`
-	Worn     bool        `json:"worn"`
-	Tool     DrawTool    `json:"tool,omitempty"`
-	Strength int         `json:"strength,omitempty"`
+	ID        string      `json:"id"`
+	Color     MarkerColor `json:"color"`
+	Ink       string      `json:"ink,omitempty"`
+	Points    []Point     `json:"points"`
+	Width     float64     `json:"width"`
+	Opacity   float64     `json:"opacity"`
+	Worn      bool        `json:"worn"`
+	Tool      DrawTool    `json:"tool,omitempty"`
+	Strength  int         `json:"strength,omitempty"`
+	Strengths []int       `json:"strengths,omitempty"`
+	Inks      []float64   `json:"inks,omitempty"`
+	Widths    []float64   `json:"widths,omitempty"`
+	Blots     []Point     `json:"blots,omitempty"`
 }
 
 // ChecklistItem is a line with an optional checkbox.
@@ -108,6 +124,9 @@ type Settings struct {
 	SoundEnabled   bool        `json:"soundEnabled"`
 	DefaultView    ViewMode    `json:"defaultView"`
 	MarkerColor    MarkerColor `json:"markerColor"`
+	MarkerRedHex   string      `json:"markerRedHex,omitempty"`
+	MarkerBlueHex  string      `json:"markerBlueHex,omitempty"`
+	MarkerGreenHex string      `json:"markerGreenHex,omitempty"`
 	AutoCapitalize bool        `json:"autoCapitalize"`
 	GuideSeen      bool        `json:"guideSeen"`
 	WindowWidth    int         `json:"windowWidth,omitempty"`
@@ -168,6 +187,9 @@ func DefaultSettings() Settings {
 		SoundEnabled:   true,
 		DefaultView:    ViewWeek,
 		MarkerColor:    MarkerRed,
+		MarkerRedHex:   DefaultMarkerRedHex,
+		MarkerBlueHex:  DefaultMarkerBlueHex,
+		MarkerGreenHex: DefaultMarkerGreenHex,
 		AutoCapitalize: true,
 		WindowWidth:    1180,
 		WindowHeight:   780,

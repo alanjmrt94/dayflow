@@ -20,7 +20,7 @@ const THEMES: ThemeInfo[] = [
   { id: "gopher", name: "Golang", description: "Fila de gophers + acentos Go (#00ADD8 / #CE3262).", layout: "standard" },
 ];
 
-function hasWails(): boolean {
+export function hasWails(): boolean {
   return typeof window !== "undefined" && !!(window as unknown as { go?: unknown }).go;
 }
 
@@ -137,6 +137,9 @@ export async function getSettings(): Promise<Settings> {
         const s = asJSON<Settings>(raw);
         if (typeof s.autoCapitalize !== "boolean") s.autoCapitalize = true;
         if (typeof s.guideSeen !== "boolean") s.guideSeen = false;
+        if (!s.markerRedHex) s.markerRedHex = "#c82828";
+        if (!s.markerBlueHex) s.markerBlueHex = "#1e5ac8";
+        if (!s.markerGreenHex) s.markerGreenHex = "#288c46";
         return s;
       }),
     () => {
@@ -145,6 +148,9 @@ export async function getSettings(): Promise<Settings> {
         soundEnabled: true,
         defaultView: "week",
         markerColor: "red",
+        markerRedHex: "#c82828",
+        markerBlueHex: "#1e5ac8",
+        markerGreenHex: "#288c46",
         autoCapitalize: true,
         guideSeen: false,
         windowWidth: 1180,
@@ -152,6 +158,9 @@ export async function getSettings(): Promise<Settings> {
       });
       if (typeof s.autoCapitalize !== "boolean") s.autoCapitalize = true;
       if (typeof s.guideSeen !== "boolean") s.guideSeen = false;
+      if (!s.markerRedHex) s.markerRedHex = "#c82828";
+      if (!s.markerBlueHex) s.markerBlueHex = "#1e5ac8";
+      if (!s.markerGreenHex) s.markerGreenHex = "#288c46";
       return s;
     },
   );
@@ -258,11 +267,18 @@ export async function configDir(): Promise<string> {
 
 /**
  * Importa un CSV/XLSX a la semana indicada (diálogo nativo bajo Wails).
- * En browser mock: no soportado (devuelve null).
+ * En browser: CSV con selector de archivos; XLSX pide la app de escritorio.
  */
 export async function importWeekDialog(weekId: string): Promise<WeekPlan | null> {
   if (!hasWails()) {
-    return null;
+    const file = await pickBrowserFile(".csv,text/csv");
+    if (!file) return null;
+    const { importWeekCsv } = await import("./browserWeekImport");
+    const settings = await getSettings();
+    const current = await getWeek(weekId);
+    const plan = await importWeekCsv(file, weekId, settings.themeId);
+    plan.strokes = current.strokes || [];
+    return plan;
   }
   const mod = await loadApp();
   const plan = await mod.ImportWeekDialog(weekId).then(asJSON<WeekPlan>);
@@ -270,4 +286,15 @@ export async function importWeekDialog(weekId: string): Promise<WeekPlan | null>
     return null; // cancelado
   }
   return plan;
+}
+
+function pickBrowserFile(accept: string): Promise<File | null> {
+  return new Promise((resolve) => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = accept;
+    input.onchange = () => resolve(input.files?.[0] ?? null);
+    input.oncancel = () => resolve(null);
+    input.click();
+  });
 }

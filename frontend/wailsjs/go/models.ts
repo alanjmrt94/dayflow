@@ -31,12 +31,17 @@ export namespace domain {
 	export class MarkerStroke {
 	    id: string;
 	    color: string;
+	    ink?: string;
 	    points: Point[];
 	    width: number;
 	    opacity: number;
 	    worn: boolean;
 	    tool?: string;
 	    strength?: number;
+	    strengths?: number[];
+	    inks?: number[];
+	    widths?: number[];
+	    blots?: Point[];
 	
 	    static createFrom(source: any = {}) {
 	        return new MarkerStroke(source);
@@ -46,12 +51,17 @@ export namespace domain {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.id = source["id"];
 	        this.color = source["color"];
+	        this.ink = source["ink"];
 	        this.points = this.convertValues(source["points"], Point);
 	        this.width = source["width"];
 	        this.opacity = source["opacity"];
 	        this.worn = source["worn"];
 	        this.tool = source["tool"];
 	        this.strength = source["strength"];
+	        this.strengths = source["strengths"];
+	        this.inks = source["inks"];
+	        this.widths = source["widths"];
+	        this.blots = this.convertValues(source["blots"], Point);
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -128,6 +138,9 @@ export namespace domain {
 	    soundEnabled: boolean;
 	    defaultView: string;
 	    markerColor: string;
+	    markerRedHex?: string;
+	    markerBlueHex?: string;
+	    markerGreenHex?: string;
 	    autoCapitalize: boolean;
 	    guideSeen: boolean;
 	    windowWidth?: number;
@@ -143,6 +156,9 @@ export namespace domain {
 	        this.soundEnabled = source["soundEnabled"];
 	        this.defaultView = source["defaultView"];
 	        this.markerColor = source["markerColor"];
+	        this.markerRedHex = source["markerRedHex"];
+	        this.markerBlueHex = source["markerBlueHex"];
+	        this.markerGreenHex = source["markerGreenHex"];
 	        this.autoCapitalize = source["autoCapitalize"];
 	        this.guideSeen = source["guideSeen"];
 	        this.windowWidth = source["windowWidth"];

@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as api from "./api";
+import { AboutDialog } from "./components/AboutDialog";
 import { HelpGuide } from "./components/HelpGuide";
 import { MarkerCanvas } from "./components/MarkerCanvas";
+import { MobileMonthBoard, MobileWeekBoard, type MobileWeekSection } from "./components/MobileBoard";
 import { MonthAlmanac } from "./components/MonthAlmanac";
 import { ResizeGrip } from "./components/ResizeGrip";
 import { ThemePicker } from "./components/ThemePicker";
@@ -9,7 +11,9 @@ import { WeeklyBoard } from "./components/WeeklyBoard";
 import { DESIGN_HEIGHT, DESIGN_WIDTH, useBoardScale } from "./hooks/useBoardScale";
 import { useHistory } from "./hooks/useHistory";
 import { useMarkerSound } from "./hooks/useMarkerSound";
+import { useMobileLayout } from "./hooks/useMobileLayout";
 import type {
+  DayName,
   DrawTool,
   MarkerColor,
   MonthPlan,
@@ -18,6 +22,8 @@ import type {
   ViewMode,
   WeekPlan,
 } from "./types";
+import { DAY_ORDER } from "./types";
+import { paletteHex } from "./types";
 import "./App.css";
 
 const HIDE_MS = 2800;
@@ -90,9 +96,15 @@ export default function App() {
   const [panelOpen, setPanelOpen] = useState(false);
   const [chromeVisible, setChromeVisible] = useState(true);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const [status, setStatus] = useState("");
+  const [mobileDay, setMobileDay] = useState<DayName>(() => DAY_ORDER[(new Date().getDay() + 6) % 7]);
+  const [mobilePane, setMobilePane] = useState<"day" | "section">("day");
+  const [mobileSection, setMobileSection] = useState<MobileWeekSection>("important");
+  const [mobileMonthDate, setMobileMonthDate] = useState("");
 
   const hideTimer = useRef<number | null>(null);
+  const colorInputRef = useRef<HTMLInputElement>(null);
   const weekRef = useRef<WeekPlan | null>(null);
   const monthRef = useRef<MonthPlan | null>(null);
   const weekTimer = useRef<number | null>(null);
@@ -104,6 +116,8 @@ export default function App() {
   const weekHistory = useHistory<WeekPlan>();
   const monthHistory = useHistory<MonthPlan>();
   const { scale, offsetX, offsetY } = useBoardScale();
+  const mobile = useMobileLayout();
+  const desktopApp = api.hasWails();
 
   weekRef.current = week;
   monthRef.current = month;
@@ -222,6 +236,9 @@ export default function App() {
         skipMonthSave.current = true;
         setMonth(m);
       }
+      const today = new Date();
+      const jsDay = today.getDay();
+      setMobileDay(DAY_ORDER[jsDay === 0 ? 6 : jsDay - 1]);
     })();
   }, []);
 
@@ -365,7 +382,7 @@ export default function App() {
       }
 
       if (e.key === "Escape") {
-        if (helpOpen) return;
+        if (helpOpen || aboutOpen) return;
         if (panelOpen) {
           e.preventDefault();
           setPanelOpen(false);
@@ -438,7 +455,7 @@ export default function App() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [doUndo, doRedo, helpOpen, panelOpen, drawMode, view, weekId, monthId, bumpChrome, flushAll]);
+  }, [doUndo, doRedo, helpOpen, aboutOpen, panelOpen, drawMode, view, weekId, monthId, bumpChrome, flushAll]);
 
   const theme = useMemo(() => {
     const id = settings?.themeId || "minimal";
@@ -470,6 +487,7 @@ export default function App() {
 
   const setViewAndPersist = (next: ViewMode) => {
     setView(next);
+    setMobilePane("day");
     if (settings) {
       void persistSettings({ ...settings, defaultView: next });
     }
@@ -523,7 +541,7 @@ export default function App() {
       setStatus("Importando…");
       const plan = await api.importWeekDialog(weekId);
       if (!plan) {
-        setStatus("Importación cancelada (solo app de escritorio)");
+        setStatus("Importación cancelada");
         bumpChrome();
         return;
       }
@@ -564,9 +582,19 @@ export default function App() {
 
   const openHelp = () => {
     setHelpOpen(true);
+    setAboutOpen(false);
     setPanelOpen(false);
     setChromeVisible(true);
   };
+
+  const openAbout = () => {
+    setAboutOpen(true);
+    setHelpOpen(false);
+    setPanelOpen(false);
+    setChromeVisible(true);
+  };
+
+  const closeAbout = useCallback(() => setAboutOpen(false), []);
 
   const togglePanel = () => {
     setPanelOpen((open) => {
@@ -589,6 +617,22 @@ export default function App() {
     if (hideTimer.current) window.clearTimeout(hideTimer.current);
   };
 
+  const beginBoardDraw = () => {
+    if (panelOpen) setPanelOpen(false);
+    if (!drawMode) setDrawMode(true);
+    bumpChrome();
+  };
+
+  const pinSlotColor = (hex: string) => {
+    if (!settings) return;
+    const slot = settings.markerColor === "black" ? "red" : settings.markerColor;
+    const next = { ...settings, markerColor: slot as MarkerColor };
+    if (slot === "red") next.markerRedHex = hex;
+    if (slot === "blue") next.markerBlueHex = hex;
+    if (slot === "green") next.markerGreenHex = hex;
+    void persistSettings(next);
+  };
+
   if (!ready || !settings || (view === "week" && !week) || (view === "month" && !month)) {
     return (
       <div className="boot">
@@ -598,29 +642,51 @@ export default function App() {
   }
 
   const markerColor = settings.markerColor as MarkerColor;
-  const chromeShown = chromeVisible || panelOpen;
+  const markerInk = paletteHex(settings, markerColor);
+  const chromeShown = mobile || chromeVisible || panelOpen;
+  const todayIso = (() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  })();
+  const monthDate =
+    mobileMonthDate && mobileMonthDate.startsWith(monthId)
+      ? mobileMonthDate
+      : todayIso.startsWith(monthId)
+        ? todayIso
+        : `${monthId}-01`;
+  const drawArmed = mobile ? drawMode : drawMode || panelOpen;
   const toolLabel =
-    drawTool === "marker" ? "Fibrón" : drawTool === "pencil" ? "Lápiz" : "Borrador";
+    drawTool === "marker"
+      ? "Fibrón"
+      : drawTool === "whiteboard"
+        ? "Marcador"
+        : drawTool === "pencil"
+          ? "Lápiz"
+          : "Borrador";
 
   return (
-    <div className="viewport">
+    <div className={`viewport${mobile ? " viewport--mobile" : ""}`}>
       <div
-        className="scale-stage"
-        style={{
-          width: DESIGN_WIDTH,
-          height: DESIGN_HEIGHT,
-          transform: `translate(${offsetX}px, ${offsetY}px) scale(${scale})`,
-        }}
+        className={mobile ? "mobile-stage" : "scale-stage"}
+        style={
+          mobile
+            ? undefined
+            : {
+                width: DESIGN_WIDTH,
+                height: DESIGN_HEIGHT,
+                transform: `translate(${offsetX}px, ${offsetY}px) scale(${scale})`,
+              }
+        }
       >
         <div
-          className="app-shell app-shell--sticky"
-          onPointerMove={bumpChrome}
-          onPointerDown={bumpChrome}
+          className={`app-shell app-shell--sticky${mobile ? " app-shell--mobile" : ""}`}
+          onPointerMove={mobile ? undefined : bumpChrome}
+          onPointerDown={mobile ? undefined : bumpChrome}
         >
-      <div className="drag-strip" title="Arrastrar DayFlow" />
+      {!mobile && <div className="drag-strip" title="Arrastrar DayFlow" />}
 
       <div
-        className={`chrome-float${chromeShown ? " chrome-float--visible" : ""}`}
+        className={`chrome-float${chromeShown ? " chrome-float--visible" : ""}${mobile ? " chrome-float--mobile" : ""}`}
         onPointerEnter={() => {
           setChromeVisible(true);
           if (hideTimer.current) window.clearTimeout(hideTimer.current);
@@ -642,7 +708,7 @@ export default function App() {
             aria-expanded={panelOpen}
             aria-controls="dayflow-panel"
           >
-            <span className="fibron-swatch" style={{ background: markerColor }} />
+            <span className="fibron-swatch" style={{ background: markerInk }} />
             {toolLabel}
             <span className="fibron-caret">{panelOpen ? "▴" : "▾"}</span>
           </button>
@@ -669,17 +735,21 @@ export default function App() {
             {status}
           </span>
 
-          <button type="button" className="win-btn" onClick={() => void windowMinimise()} title="Minimizar">
-            −
-          </button>
-          <button
-            type="button"
-            className="win-btn win-btn--close"
-            onClick={() => void hideToTray()}
-            title="Cerrar a la bandeja"
-          >
-            ×
-          </button>
+          {desktopApp && (
+            <>
+              <button type="button" className="win-btn" onClick={() => void windowMinimise()} title="Minimizar">
+                −
+              </button>
+              <button
+                type="button"
+                className="win-btn win-btn--close"
+                onClick={() => void hideToTray()}
+                title="Cerrar a la bandeja"
+              >
+                ×
+              </button>
+            </>
+          )}
         </div>
 
         {panelOpen && (
@@ -697,16 +767,25 @@ export default function App() {
                   type="button"
                   className={drawTool === "marker" && drawMode ? "active" : ""}
                   onClick={() => enableDraw("marker")}
-                  title="Fibrón: remarcar refuerza el trazo (hasta 6)"
+                  title="Fibrón: pasar encima oscurece solo el cruce"
                   aria-pressed={drawTool === "marker" && drawMode}
                 >
                   Fibrón
                 </button>
                 <button
                   type="button"
+                  className={drawTool === "whiteboard" && drawMode ? "active" : ""}
+                  onClick={() => enableDraw("whiteboard")}
+                  title="Marcador de pizarra: negro, se borra fácil"
+                  aria-pressed={drawTool === "whiteboard" && drawMode}
+                >
+                  Marcador
+                </button>
+                <button
+                  type="button"
                   className={drawTool === "pencil" && drawMode ? "active" : ""}
                   onClick={() => enableDraw("pencil")}
-                  title="Lápiz: trazo fino para anotar"
+                  title="Lápiz: gris oscuro, trazo fino"
                   aria-pressed={drawTool === "pencil" && drawMode}
                 >
                   Lápiz
@@ -715,7 +794,7 @@ export default function App() {
                   type="button"
                   className={drawTool === "eraser" && drawMode ? "active" : ""}
                   onClick={() => enableDraw("eraser")}
-                  title="Borrador: borra los trazos que toca"
+                  title="Borrador: paño grande en el marcador; más justo en fibrón y lápiz"
                   aria-pressed={drawTool === "eraser" && drawMode}
                 >
                   Borrador
@@ -723,22 +802,91 @@ export default function App() {
               </div>
             </div>
 
-            <div className="panel-row">
-              <span className="panel-label">Color</span>
-              <div className="swatch-row">
-                {MARKER_SWATCHES.map((s) => (
+            {drawTool === "marker" && (
+              <div className="panel-row">
+                <span className="panel-label">Color</span>
+                <div className="swatch-row">
+                  {MARKER_SWATCHES.map((s) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      className={`swatch${settings.markerColor === s.id ? " selected" : ""}`}
+                      style={{ background: paletteHex(settings, s.id) }}
+                      title={s.id === "black" ? "Negro (fijo)" : `${s.label}: doble clic para personalizar`}
+                      aria-label={s.label}
+                      onClick={() => void persistSettings({ ...settings, markerColor: s.id })}
+                      onDoubleClick={() => {
+                        if (s.id === "black") return;
+                        void persistSettings({ ...settings, markerColor: s.id });
+                        colorInputRef.current?.click();
+                      }}
+                    />
+                  ))}
                   <button
-                    key={s.id}
                     type="button"
-                    className={`swatch${settings.markerColor === s.id ? " selected" : ""}`}
-                    style={{ background: s.id }}
-                    title={s.label}
-                    aria-label={s.label}
-                    onClick={() => void persistSettings({ ...settings, markerColor: s.id })}
+                    className="swatch swatch--wheel"
+                    title="Selector de colores: pinea el tono en el color elegido (el negro no cambia)"
+                    aria-label="Selector de colores"
+                    onClick={() => colorInputRef.current?.click()}
                   />
-                ))}
+                  <input
+                    ref={colorInputRef}
+                    className="swatch-picker"
+                    type="color"
+                    value={markerColor === "black" ? paletteHex(settings, "red") : markerInk}
+                    onChange={(e) => pinSlotColor(e.target.value)}
+                    aria-label="Elegir color del fibrón"
+                  />
+                </div>
               </div>
-            </div>
+            )}
+
+            {mobile && view === "week" && (
+              <div className="panel-row">
+                <span className="panel-label">Ver</span>
+                <div className="seg">
+                  <button
+                    type="button"
+                    className={mobilePane === "day" ? "active" : ""}
+                    onClick={() => setMobilePane("day")}
+                    aria-pressed={mobilePane === "day"}
+                  >
+                    Día
+                  </button>
+                  <button
+                    type="button"
+                    className={mobilePane === "section" ? "active" : ""}
+                    onClick={() => setMobilePane("section")}
+                    aria-pressed={mobilePane === "section"}
+                  >
+                    Sección
+                  </button>
+                </div>
+              </div>
+            )}
+            {mobile && view === "month" && (
+              <div className="panel-row">
+                <span className="panel-label">Ver</span>
+                <div className="seg">
+                  <button
+                    type="button"
+                    className={mobilePane === "day" ? "active" : ""}
+                    onClick={() => setMobilePane("day")}
+                    aria-pressed={mobilePane === "day"}
+                  >
+                    Día
+                  </button>
+                  <button
+                    type="button"
+                    className={mobilePane === "section" ? "active" : ""}
+                    onClick={() => setMobilePane("section")}
+                    aria-pressed={mobilePane === "section"}
+                  >
+                    Margen
+                  </button>
+                </div>
+              </div>
+            )}
 
             <div className="panel-row">
               <span className="panel-label">Vista</span>
@@ -855,7 +1003,15 @@ export default function App() {
                 onClick={openHelp}
                 title="Abrir, escribir, importar y atajos"
               >
-                Cómo se usa
+                Ayuda
+              </button>
+              <button
+                type="button"
+                className="action-btn"
+                onClick={openAbout}
+                title="Desarrollador, Discord y GitHub"
+              >
+                Acerca de…
               </button>
               <button
                 type="button"
@@ -902,25 +1058,62 @@ export default function App() {
       <main className="stage">
         <div className="board-frame">
           {view === "week" && week ? (
-            <WeeklyBoard
-              plan={week}
-              theme={theme}
-              autoCapitalize={settings.autoCapitalize !== false}
-              onChange={onWeekText /* texto: undo nativo del input */}
-            />
+            mobile ? (
+              <MobileWeekBoard
+                plan={week}
+                theme={theme}
+                autoCapitalize={settings.autoCapitalize !== false}
+                day={mobileDay}
+                section={mobileSection}
+                pane={mobilePane}
+                onDay={setMobileDay}
+                onSection={setMobileSection}
+                onPane={setMobilePane}
+                onChange={onWeekText}
+              />
+            ) : (
+              <WeeklyBoard
+                plan={week}
+                theme={theme}
+                autoCapitalize={settings.autoCapitalize !== false}
+                onChange={onWeekText /* texto: undo nativo del input */}
+              />
+            )
           ) : month ? (
-            <MonthAlmanac
-              plan={month}
-              autoCapitalize={settings.autoCapitalize !== false}
-              onChange={onMonthText}
-            />
+            mobile ? (
+              <MobileMonthBoard
+                plan={month}
+                autoCapitalize={settings.autoCapitalize !== false}
+                date={monthDate}
+                pane={mobilePane}
+                onDate={setMobileMonthDate}
+                onPane={setMobilePane}
+                onChange={onMonthText}
+              />
+            ) : (
+              <MonthAlmanac
+                plan={month}
+                autoCapitalize={settings.autoCapitalize !== false}
+                onChange={onMonthText}
+              />
+            )
           ) : null}
           <MarkerCanvas
             strokes={view === "week" ? week?.strokes || [] : month?.strokes || []}
             color={markerColor}
+            ink={markerInk}
             tool={drawTool}
-            drawingEnabled={drawMode}
-            onStrokeStart={playCap}
+            drawingEnabled={drawArmed}
+            palette={{
+              red: paletteHex(settings, "red"),
+              blue: paletteHex(settings, "blue"),
+              green: paletteHex(settings, "green"),
+              black: paletteHex(settings, "black"),
+            }}
+            onStrokeStart={() => {
+              beginBoardDraw();
+              playCap();
+            }}
             onChange={(strokes) => {
               if (view === "week" && weekRef.current) {
                 commitWeek({ ...weekRef.current, strokes }, true);
@@ -933,8 +1126,9 @@ export default function App() {
       </main>
         </div>
       </div>
-      <ResizeGrip onResizeEnd={persistWindowSize} />
+      {desktopApp && !mobile && <ResizeGrip onResizeEnd={persistWindowSize} />}
       <HelpGuide open={helpOpen} onClose={closeHelp} />
+      <AboutDialog open={aboutOpen} onClose={closeAbout} />
     </div>
   );
 }

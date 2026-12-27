@@ -1,0 +1,262 @@
+import type { DayName, MonthPlan, ThemeInfo, WeekPlan } from "../types";
+import { DAY_LABELS, DAY_ORDER } from "../types";
+import { CheckList } from "./CheckList";
+import { RuledLines } from "./RuledLines";
+
+export type MobileWeekSection =
+  | "important"
+  | "mustDo"
+  | "goals"
+  | "birthdays"
+  | "shopping"
+  | "notes"
+  | "dontForget";
+
+export const MOBILE_SECTIONS: { id: MobileWeekSection; label: string }[] = [
+  { id: "important", label: "Importante" },
+  { id: "mustDo", label: "Esta semana" },
+  { id: "goals", label: "Metas" },
+  { id: "birthdays", label: "Cumpleaños" },
+  { id: "shopping", label: "Compras" },
+  { id: "notes", label: "Notas" },
+  { id: "dontForget", label: "No te olvides" },
+];
+
+type WeekProps = {
+  plan: WeekPlan;
+  theme: ThemeInfo;
+  autoCapitalize: boolean;
+  day: DayName;
+  section: MobileWeekSection;
+  pane: "day" | "section";
+  onDay: (day: DayName) => void;
+  onSection: (section: MobileWeekSection) => void;
+  onPane: (pane: "day" | "section") => void;
+  onChange: (plan: WeekPlan) => void;
+};
+
+function dayLines(plan: WeekPlan, day: DayName): string[] {
+  const lines = plan.days[day];
+  if (lines && lines.length > 0) return lines;
+  return Array(6).fill("");
+}
+
+export function MobileWeekBoard({
+  plan,
+  theme,
+  autoCapitalize,
+  day,
+  section,
+  pane,
+  onDay,
+  onSection,
+  onPane,
+  onChange,
+}: WeekProps) {
+  const setDayLines = (lines: string[]) => {
+    onChange({ ...plan, days: { ...plan.days, [day]: lines } });
+  };
+
+  return (
+    <div className={`board board--mobile theme-${theme.id}`}>
+      <header className="mobile-board-head">
+        <h1>{pane === "day" ? DAY_LABELS[day] : MOBILE_SECTIONS.find((s) => s.id === section)?.label}</h1>
+        <p>{plan.weekId}</p>
+      </header>
+
+      <div className="mobile-pane-row" role="tablist" aria-label="Ver día o sección">
+        <button
+          type="button"
+          role="tab"
+          className={pane === "day" ? "mobile-chip active" : "mobile-chip"}
+          aria-selected={pane === "day"}
+          onClick={() => onPane("day")}
+        >
+          Día
+        </button>
+        <button
+          type="button"
+          role="tab"
+          className={pane === "section" ? "mobile-chip active" : "mobile-chip"}
+          aria-selected={pane === "section"}
+          onClick={() => onPane("section")}
+        >
+          Sección
+        </button>
+      </div>
+
+      {pane === "day" ? (
+        <>
+          <div className="mobile-chip-row" role="tablist" aria-label="Días de la semana">
+            {DAY_ORDER.map((d) => (
+              <button
+                key={d}
+                type="button"
+                role="tab"
+                className={d === day ? "mobile-chip active" : "mobile-chip"}
+                aria-selected={d === day}
+                onClick={() => onDay(d)}
+              >
+                {DAY_LABELS[d].slice(0, 3)}
+              </button>
+            ))}
+          </div>
+          <RuledLines
+            dayKey={day}
+            autoCapitalize={autoCapitalize}
+            values={dayLines(plan, day)}
+            onChange={setDayLines}
+          />
+        </>
+      ) : (
+        <>
+          <div className="mobile-chip-row" role="tablist" aria-label="Secciones">
+            {MOBILE_SECTIONS.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                role="tab"
+                className={s.id === section ? "mobile-chip active" : "mobile-chip"}
+                aria-selected={s.id === section}
+                onClick={() => onSection(s.id)}
+              >
+                {s.label}
+              </button>
+            ))}
+          </div>
+          {section === "important" && (
+            <RuledLines
+              autoCapitalize={autoCapitalize}
+              values={plan.important}
+              onChange={(important) => onChange({ ...plan, important })}
+            />
+          )}
+          {section === "mustDo" && (
+            <RuledLines
+              autoCapitalize={autoCapitalize}
+              values={plan.mustDo}
+              onChange={(mustDo) => onChange({ ...plan, mustDo })}
+            />
+          )}
+          {section === "goals" && (
+            <CheckList
+              autoCapitalize={autoCapitalize}
+              items={plan.goals}
+              onChange={(goals) => onChange({ ...plan, goals })}
+            />
+          )}
+          {section === "birthdays" && (
+            <RuledLines
+              autoCapitalize={autoCapitalize}
+              values={plan.birthdays}
+              onChange={(birthdays) => onChange({ ...plan, birthdays })}
+            />
+          )}
+          {section === "shopping" && (
+            <CheckList
+              autoCapitalize={autoCapitalize}
+              allowGrow={false}
+              items={plan.shopping}
+              onChange={(shopping) => onChange({ ...plan, shopping })}
+            />
+          )}
+          {section === "notes" && (
+            <RuledLines
+              autoCapitalize={autoCapitalize}
+              values={plan.notes}
+              onChange={(notes) => onChange({ ...plan, notes })}
+            />
+          )}
+          {section === "dontForget" && (
+            <CheckList
+              autoCapitalize={autoCapitalize}
+              items={plan.dontForget}
+              onChange={(dontForget) => onChange({ ...plan, dontForget })}
+            />
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+type MonthProps = {
+  plan: MonthPlan;
+  autoCapitalize: boolean;
+  date: string;
+  pane: "day" | "section";
+  onDate: (date: string) => void;
+  onPane: (pane: "day" | "section") => void;
+  onChange: (plan: MonthPlan) => void;
+};
+
+function daysInMonth(monthId: string): string[] {
+  const [y, m] = monthId.split("-").map(Number);
+  const n = new Date(y, m, 0).getDate();
+  return Array.from({ length: n }, (_, i) => `${monthId}-${String(i + 1).padStart(2, "0")}`);
+}
+
+export function MobileMonthBoard({ plan, autoCapitalize, date, pane, onDate, onPane, onChange }: MonthProps) {
+  const dates = daysInMonth(plan.monthId);
+  const cell = plan.cells.find((c) => c.date === date);
+  const lines = cell?.lines?.length ? cell.lines : ["", ""];
+
+  const setLines = (next: string[]) => {
+    const others = plan.cells.filter((c) => c.date !== date);
+    onChange({ ...plan, cells: [...others, { date, lines: next }] });
+  };
+
+  return (
+    <div className="board board--mobile">
+      <header className="mobile-board-head">
+        <h1>{pane === "day" ? date.slice(8) : "Margen"}</h1>
+        <p>{plan.monthId}</p>
+      </header>
+      <div className="mobile-pane-row" role="tablist" aria-label="Ver día o margen">
+        <button
+          type="button"
+          role="tab"
+          className={pane === "day" ? "mobile-chip active" : "mobile-chip"}
+          aria-selected={pane === "day"}
+          onClick={() => onPane("day")}
+        >
+          Día
+        </button>
+        <button
+          type="button"
+          role="tab"
+          className={pane === "section" ? "mobile-chip active" : "mobile-chip"}
+          aria-selected={pane === "section"}
+          onClick={() => onPane("section")}
+        >
+          Margen
+        </button>
+      </div>
+      {pane === "day" ? (
+        <>
+          <div className="mobile-chip-row mobile-chip-row--days" role="tablist" aria-label="Días del mes">
+            {dates.map((d) => (
+              <button
+                key={d}
+                type="button"
+                role="tab"
+                className={d === date ? "mobile-chip active" : "mobile-chip"}
+                aria-selected={d === date}
+                onClick={() => onDate(d)}
+              >
+                {Number(d.slice(8))}
+              </button>
+            ))}
+          </div>
+          <RuledLines autoCapitalize={autoCapitalize} values={lines} onChange={setLines} />
+        </>
+      ) : (
+        <RuledLines
+          autoCapitalize={autoCapitalize}
+          values={plan.marginNotes}
+          onChange={(marginNotes) => onChange({ ...plan, marginNotes })}
+        />
+      )}
+    </div>
+  );
+}

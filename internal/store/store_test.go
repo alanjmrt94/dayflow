@@ -219,3 +219,22 @@ func TestLoadSettingsMissingGuideSeenDefaultsFalse(t *testing.T) {
 		t.Fatal("expected guideSeen default false for legacy settings")
 	}
 }
+
+func TestLoadSettingsMissingPaletteDefaults(t *testing.T) {
+	dir := t.TempDir()
+	st, err := New(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	legacy := []byte(`{"themeId":"cats","soundEnabled":true,"defaultView":"week","markerColor":"red"}`)
+	if err := os.WriteFile(filepath.Join(dir, "settings.json"), legacy, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s, err := st.LoadSettings()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.MarkerRedHex != "#c82828" || s.MarkerBlueHex != "#1e5ac8" || s.MarkerGreenHex != "#288c46" {
+		t.Fatalf("palette defaults: %+v", s)
+	}
+}
