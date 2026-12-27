@@ -2,11 +2,32 @@ package app
 
 import (
 	"log"
+	"time"
 
 	"github.com/alanjmrt94/dayflow/internal/trayicon"
 	"github.com/energye/systray"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
+
+const frontendFlushWait = 800 * time.Millisecond
+
+// requestFrontendFlush pide a la UI que persista y espera dayflow:flushed.
+func (a *App) requestFrontendFlush() {
+	if a.ctx == nil {
+		return
+	}
+	a.flushMu.Lock()
+	defer a.flushMu.Unlock()
+	select {
+	case <-a.flushDone:
+	default:
+	}
+	runtime.EventsEmit(a.ctx, "dayflow:flush")
+	select {
+	case <-a.flushDone:
+	case <-time.After(frontendFlushWait):
+	}
+}
 
 func (a *App) startTray() {
 	start, end := systray.RunWithExternalLoop(a.onTrayReady, nil)
@@ -59,6 +80,7 @@ func (a *App) HideToTray() {
 	if a.ctx == nil {
 		return
 	}
+	a.requestFrontendFlush()
 	runtime.WindowHide(a.ctx)
 }
 
@@ -73,6 +95,7 @@ func (a *App) ShowWindow() {
 
 // QuitApp exits the process (tray menu “Salir”).
 func (a *App) QuitApp() {
+	a.requestFrontendFlush()
 	a.quitting = true
 	if a.ctx != nil {
 		runtime.Quit(a.ctx)
@@ -82,6 +105,7 @@ func (a *App) QuitApp() {
 // BeforeClose hides to tray instead of quitting (WM close / Alt+F4).
 // Returns false when QuitApp requested a real exit.
 func (a *App) BeforeClose() (prevent bool) {
+	a.requestFrontendFlush()
 	if a.quitting {
 		return false
 	}

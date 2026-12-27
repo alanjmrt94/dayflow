@@ -3,6 +3,10 @@ package app
 import (
 	"context"
 	"fmt"
+	"os"
+	"os/signal"
+	"sync"
+	"syscall"
 	"time"
 
 	"github.com/alanjmrt94/dayflow/internal/domain"
@@ -21,10 +25,12 @@ const (
 
 // App exposes Wails bindings for DayFlow.
 type App struct {
-	ctx      context.Context
-	store    *store.Store
-	trayEnd  func()
-	quitting bool
+	ctx       context.Context
+	store     *store.Store
+	trayEnd   func()
+	quitting  bool
+	flushMu   sync.Mutex
+	flushDone chan struct{}
 }
 
 // New constructs the application with the default config directory.
@@ -37,17 +43,38 @@ func New() (*App, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &App{store: st}, nil
+	return &App{store: st, flushDone: make(chan struct{}, 1)}, nil
 }
 
 // Startup is called by Wails on application start.
 func (a *App) Startup(ctx context.Context) {
 	a.ctx = ctx
+	runtime.EventsOn(ctx, "dayflow:flushed", func(_ ...interface{}) {
+		select {
+		case a.flushDone <- struct{}{}:
+		default:
+		}
+	})
+	a.watchQuitSignals()
 	a.startTray()
 	a.restoreWindowSize()
 }
 
-// Shutdown cleans up the tray when the process exits.
+// watchQuitSignals marca salida real en Ctrl+C / SIGTERM (Wails también los escucha).
+func (a *App) watchQuitSignals() {
+	ch := make(chan os.Signal, 1)
+	signal.Notify(ch, os.Interrupt, syscall.SIGTERM)
+	go func() {
+		<-ch
+		a.quitting = true
+		a.requestFrontendFlush()
+		if a.ctx != nil {
+			runtime.Quit(a.ctx)
+		}
+	}()
+}
+
+// Shutdown limpia la bandeja. El flush ya ocurrió en BeforeClose / señales.
 func (a *App) Shutdown(ctx context.Context) {
 	_ = ctx
 	a.stopTray()
