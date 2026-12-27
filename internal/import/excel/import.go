@@ -21,7 +21,7 @@ func ImportWeek(path, weekID, themeID string) (domain.WeekPlan, error) {
 		themeID = "minimal"
 	}
 	plan := domain.EmptyWeek(weekID, themeID)
-	// Vaciar slices rellenados: appendCell acumula; padPlan corta al final.
+	// Vaciar slices rellenados: appendCell acumula; padPlan completa el mínimo.
 	for _, d := range domain.AllDays() {
 		plan.Days[d] = nil
 	}
@@ -164,18 +164,26 @@ func padPlan(plan domain.WeekPlan) domain.WeekPlan {
 	return plan
 }
 
+// padStrings completa hasta n entradas y conserva las extra.
 func padStrings(in []string, n int) []string {
-	out := make([]string, n)
-	for i := 0; i < n && i < len(in); i++ {
-		out[i] = in[i]
+	if len(in) >= n {
+		out := make([]string, len(in))
+		copy(out, in)
+		return out
 	}
+	out := make([]string, n)
+	copy(out, in)
 	return out
 }
 
+// padChecks completa hasta n ítems y conserva los extra.
 func padChecks(in []domain.ChecklistItem, n int) []domain.ChecklistItem {
-	out := make([]domain.ChecklistItem, n)
-	for i := 0; i < n && i < len(in); i++ {
-		out[i] = in[i]
+	if len(in) >= n {
+		out := make([]domain.ChecklistItem, len(in))
+		copy(out, in)
+		return out
 	}
+	out := make([]domain.ChecklistItem, n)
+	copy(out, in)
 	return out
 }
