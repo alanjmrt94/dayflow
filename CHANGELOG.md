@@ -1,45 +1,34 @@
 # Changelog
 
-Formato Keep a Changelog + SemVer `vMAJOR.MINOR.PATCH` (estilo TrVwBot: tags `v1.x.y`).
+Formato Keep a Changelog + SemVer `vMAJOR.MINOR.PATCH` (tags `v1.x.y`).
 
-- **MINOR** — lote temático / capacidades nuevas
-- **PATCH** — acumulado de feat/fix dentro del minor
-- Primera release pública: **1.0.0**
+Desde **v1.0.0**:
+- Feature nueva → `MINOR + 1` y `PATCH = 0`
+- Bug, corrección o mejora → `PATCH + 1`
+- Tras publicar, los patch siguen sumando; una feature posterior sube MINOR y reinicia PATCH
+- MAJOR solo a pedido o tras un refactor / rediseño grande
 
-## [1.0.2] — 2026-12-25
+Cálculo desde `v1.0.0` (última publicada): persistencia y líneas extra (patch, luego reiniciados) → feature de edición → patch de undo, import, tooltips e icono = **1.1.4**.
 
-Parche local: mismos atajos de edición en las listas y undo del renglón.
+## [1.1.4] — 2026-12-27
 
-### Corregido
-
-- Ctrl+Z / Ctrl+Y ya no pisan el deshacer nativo mientras se escribe en un renglón.
-- Un `settings.json` viejo sin `autoCapitalize` carga el default ON (test).
-- Import `.xlsx` cubierto por test (antes solo CSV).
-- El import CSV/XLSX ya no recorta líneas extra: completa el mínimo y conserva el resto.
-
-### Añadido
-
-- Enter, Tab, wrap y autocapitalizar también en metas, compras y «no te olvides».
-- En compras (12 ítems fijos) Enter en el último de cada columna no agrega filas.
-- Tooltips en español en el panel (herramientas, vistas, tema, sonido, autocap).
-- Icono de la app: pizarra semanal y perrito, con la paleta de DayFlow.
-- Imagen artística del proyecto en los README (`assets/dayflow.png`).
-
-## [1.0.1] — 2026-12-25
-
-Parche local: guardar siempre y editar las líneas de la pizarra.
+Sin publicar. Incluye el trabajo local posterior a `v1.0.0`.
 
 ### Corregido
 
 - Persistencia al cerrar, ocultar o mandar Ctrl+C: flush del plan antes de salir.
-- Las líneas extra ya no se recortan al recargar la semana o el mes.
+- Las líneas extra ya no se recortan al recargar la semana, el mes o un import.
+- Ctrl+Z / Ctrl+Y ya no pisan el deshacer nativo mientras se escribe en un renglón.
+- Un `settings.json` viejo sin `autoCapitalize` carga el default ON (test).
+- Import `.xlsx` cubierto por test (antes solo CSV).
 
 ### Añadido
 
-- Enter baja de renglón; en el último agrega una fila a todos los días.
-- Tab / Shift+Tab cicla días, siempre a la primera línea.
-- El texto que no entra pasa a la línea de abajo.
-- Autocapitalizar al escribir (activo por defecto, se apaga en el panel).
+- Enter, Tab, wrap y autocapitalizar en renglones y en metas, compras y «no te olvides».
+- En compras (12 ítems fijos) Enter en el último de cada columna no agrega filas.
+- Tooltips en español en el panel (herramientas, vistas, tema, sonido, autocap).
+- Icono de la app: pizarra semanal y perrito, con la paleta de DayFlow.
+- Imagen artística del proyecto en los README (`assets/dayflow.png`).
 
 ## [1.0.0] — 2026-11-28
 

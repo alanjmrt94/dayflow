@@ -1,21 +1,13 @@
-dayflow (1.0.2-1) jammy; urgency=medium
+dayflow (1.1.4-1) jammy; urgency=medium
 
-  * Checklist lines: Enter, Tab, wrap, autocapitalize (shopping columns stay fixed).
+  * Persist weekly/monthly edits on hide, quit and Ctrl+C.
+  * Line and checklist editing: Enter, Tab, wrap, optional autocapitalize.
+  * Keep extra lines on load and import instead of truncating.
   * Ctrl+Z/Y no longer steal native undo while typing.
-  * Tests: legacy settings autoCapitalize default ON; xlsx week import.
-  * Week import keeps extra lines instead of truncating to the template size.
   * Spanish tooltips on the chrome panel.
   * New app icon (weekly board + puppy) and README project image.
 
- -- alanjmrt94 <alanjmartinez94@gmail.com>  Fri, 25 Dec 2026 13:30:00 -0300
-
-dayflow (1.0.1-1) jammy; urgency=medium
-
-  * Persist weekly/monthly edits on hide, quit and Ctrl+C.
-  * Line editing: Enter, Tab between days, wrap, optional autocapitalize.
-  * Keep extra ruled lines instead of truncating on load.
-
- -- alanjmrt94 <alanjmartinez94@gmail.com>  Fri, 25 Dec 2026 13:03:00 -0300
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Sun, 27 Dec 2026 12:39:00 -0300
 
 dayflow (1.0.0-1) jammy; urgency=medium
 

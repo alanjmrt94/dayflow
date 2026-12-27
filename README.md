@@ -4,7 +4,7 @@
 
 # DayFlow
 
-**v1.0.2** · Open source · [Español](README-es.md) · [CI](.github/workflows/ci.yml) · [Changelog](CHANGELOG.md)  
+**v1.1.4** · Open source · [Español](README-es.md) · [CI](.github/workflows/ci.yml) · [Changelog](CHANGELOG.md)  
 by [alanjmrt94](https://github.com/alanjmrt94) · License [MIT](LICENSE)
 
 The **digital fridge almanac**: the family board that used to live on the refrigerator door — themed weeks, a month at a glance, margin notes, and marker ink — now on your desktop.
@@ -56,7 +56,7 @@ A large ruled poster (think 21×30 magnetic board): seven day columns, “import
 - [ ] Art polish vs private design refs · publish PPA on request (destination TBD)
 - [ ] Browser pack (evolution C)
 
-Versioning: SemVer **`vMAJOR.MINOR.PATCH`** (tags like TrVwBot). This version is **v1.0.2**.
+Versioning: SemVer **`vMAJOR.MINOR.PATCH`**. A new feature bumps MINOR and resets PATCH to 0; a bug, fix or improvement bumps PATCH. MAJOR only on request or a large redesign. This version is **v1.1.4**.
 
 ## Requirements
 
@@ -123,7 +123,7 @@ make tidy && make test && make build
 
 ## Roadmap
 
-1. Rebuild the `.deb` and close-out tests for 1.0.2 (desktop import + install); if OK and requested: commit / tag `v1.0.2` / push  
+1. Rebuild the `.deb` and close-out tests for 1.1.4 (desktop import + install); if OK and requested: tag `v1.1.4` / push  
 2. Art polish / Gopher detail  
 3. PPA: destination TBD (`ubuntu-tools` vs `apps` or another name). Upload only on request. Windows smoke (on request)  
 4. Browser pack  

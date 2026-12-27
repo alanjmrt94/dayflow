@@ -4,7 +4,7 @@
 
 # DayFlow
 
-**v1.0.2** · Open source · [English](README.md) · [CI](.github/workflows/ci.yml) · [Changelog](CHANGELOG.md)  
+**v1.1.4** · Open source · [English](README.md) · [CI](.github/workflows/ci.yml) · [Changelog](CHANGELOG.md)  
 por [alanjmrt94](https://github.com/alanjmrt94) · Licencia [MIT](LICENSE)
 
 El **almanaque digital de la heladera**: la pizarra familiar de la puerta del refrigerador — semanas con tema, el mes de un vistazo, notas al margen y trazo de fibrón — ahora en el escritorio.
@@ -56,7 +56,7 @@ Un cartel grande con cuadraditos (papel mate / pizarra magnética 21×30): siete
 - [ ] Pulido de arte · publicar PPA bajo pedido (destino por definir)
 - [ ] Browser pack (evolución C)
 
-Versionado: SemVer **`vMAJOR.MINOR.PATCH`** (tags al estilo TrVwBot). Esta versión es **v1.0.2**.
+Versionado: SemVer **`vMAJOR.MINOR.PATCH`**. Feature nueva sube MINOR y pone PATCH en 0; bug, corrección o mejora sube PATCH. MAJOR solo a pedido o rediseño grande. Esta versión es **v1.1.4**.
 
 ## Requisitos
 
@@ -123,7 +123,7 @@ make tidy && make test && make build
 
 ## Roadmap
 
-1. Reconstruir `.deb` y pruebas de cierre 1.0.2 (import en escritorio + instalar); si está OK y lo pedís: commit / tag `v1.0.2` / push  
+1. Reconstruir `.deb` y pruebas de cierre 1.1.4 (import en escritorio + instalar); si está OK y lo pedís: tag `v1.1.4` / push  
 2. Pulido de arte / detalle Gopher  
 3. PPA: destino por definir (`ubuntu-tools` vs `apps` u otro). Upload solo bajo pedido. Smoke Windows (bajo pedido)  
 4. Browser pack  
