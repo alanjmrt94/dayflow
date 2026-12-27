@@ -1,13 +1,99 @@
+import { useRef, type ChangeEvent, type KeyboardEvent } from "react";
 import type { ChecklistItem } from "../types";
+import { applyAutoCap, focusRuledInput, splitToFit } from "../ruledEdit";
 
 type Props = {
   items: ChecklistItem[];
   onChange: (items: ChecklistItem[]) => void;
+  autoCapitalize?: boolean;
+  /** Si false, Enter en el último ítem no agrega fila (columnas fijas de compras). */
+  allowGrow?: boolean;
 };
 
-export function CheckList({ items, onChange }: Props) {
+function emptyItem(): ChecklistItem {
+  return { text: "", checked: false };
+}
+
+export function CheckList({
+  items,
+  onChange,
+  autoCapitalize = true,
+  allowGrow = true,
+}: Props) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const pendingFocus = useRef<number | null>(null);
+
+  const scheduleFocus = (index: number) => {
+    pendingFocus.current = index;
+    requestAnimationFrame(() => {
+      if (pendingFocus.current == null) return;
+      focusRuledInput(rootRef.current, pendingFocus.current);
+      pendingFocus.current = null;
+    });
+  };
+
+  const patchText = (index: number, text: string, base = items): ChecklistItem[] => {
+    const next = base.map((item, i) => (i === index ? { ...item, text } : item));
+    return next;
+  };
+
+  const handleChange = (index: number, e: ChangeEvent<HTMLInputElement>) => {
+    const input = e.target;
+    let text = e.target.value;
+    if (autoCapitalize) text = applyAutoCap(text);
+
+    const split = splitToFit(input, text);
+    if (!split) {
+      onChange(patchText(index, text));
+      return;
+    }
+
+    let next = patchText(index, autoCapitalize ? applyAutoCap(split.left) : split.left);
+    let right = split.right;
+    if (autoCapitalize) right = applyAutoCap(right);
+
+    if (index + 1 < next.length) {
+      const existing = next[index + 1];
+      const merged = existing.text
+        ? `${right} ${existing.text}`.replace(/\s+/g, " ").trim()
+        : right;
+      next = patchText(index + 1, autoCapitalize ? applyAutoCap(merged) : merged, next);
+    } else if (allowGrow) {
+      next = [...next, { text: right, checked: false }];
+    } else {
+      onChange(patchText(index, text));
+      return;
+    }
+    onChange(next);
+    scheduleFocus(Math.min(index + 1, next.length - 1));
+  };
+
+  const handleKeyDown = (index: number, e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      if (index + 1 < items.length) {
+        focusRuledInput(rootRef.current, index + 1);
+        return;
+      }
+      if (!allowGrow) return;
+      const next = [...items, emptyItem()];
+      onChange(next);
+      scheduleFocus(next.length - 1);
+      return;
+    }
+
+    if (e.key === "Tab") {
+      e.preventDefault();
+      const delta = e.shiftKey ? -1 : 1;
+      const next = index + delta;
+      if (next >= 0 && next < items.length) {
+        focusRuledInput(rootRef.current, next);
+      }
+    }
+  };
+
   return (
-    <div className="checklist">
+    <div ref={rootRef} className="checklist">
       {items.map((item, i) => (
         <label key={i} className="checklist-row">
           <input
@@ -22,12 +108,11 @@ export function CheckList({ items, onChange }: Props) {
           <input
             className="ruled-input"
             value={item.text}
-            onChange={(e) => {
-              const next = [...items];
-              next[i] = { ...item, text: e.target.value };
-              onChange(next);
-            }}
+            data-line-index={i}
+            onChange={(e) => handleChange(i, e)}
+            onKeyDown={(e) => handleKeyDown(i, e)}
             spellCheck={false}
+            autoCapitalize={autoCapitalize ? "sentences" : "off"}
           />
         </label>
       ))}

@@ -20,7 +20,7 @@ import type {
 import "./App.css";
 
 const HIDE_MS = 2800;
-const SAVE_MS = 350;
+const SAVE_MS = 150;
 
 async function windowMinimise() {
   try {
@@ -150,8 +150,9 @@ export default function App() {
       if (recordHistory && weekRef.current && !applyingHistory.current) {
         weekHistory.push(weekRef.current);
       }
+      weekRef.current = next; // sync para flush inmediato (blur / cierre)
       setWeek(next);
-      setStatus(recordHistory ? "…" : "…");
+      setStatus("…");
     },
     [weekHistory],
   );
@@ -161,6 +162,7 @@ export default function App() {
       if (recordHistory && monthRef.current && !applyingHistory.current) {
         monthHistory.push(monthRef.current);
       }
+      monthRef.current = next;
       setMonth(next);
       setStatus("…");
     },
@@ -183,6 +185,7 @@ export default function App() {
         api.currentMonthId(),
       ]);
       setThemes(themeList);
+      if (typeof s.autoCapitalize !== "boolean") s.autoCapitalize = true;
       setSettings(s);
       setView(s.defaultView || "week");
       setWeekId(wId);
@@ -205,10 +208,14 @@ export default function App() {
     }
     if (weekTimer.current) window.clearTimeout(weekTimer.current);
     weekTimer.current = window.setTimeout(() => {
+      weekTimer.current = null;
       void flushWeek();
     }, SAVE_MS);
     return () => {
-      if (weekTimer.current) window.clearTimeout(weekTimer.current);
+      if (weekTimer.current) {
+        window.clearTimeout(weekTimer.current);
+        weekTimer.current = null;
+      }
     };
   }, [week, flushWeek]);
 
@@ -220,10 +227,14 @@ export default function App() {
     }
     if (monthTimer.current) window.clearTimeout(monthTimer.current);
     monthTimer.current = window.setTimeout(() => {
+      monthTimer.current = null;
       void flushMonth();
     }, SAVE_MS);
     return () => {
-      if (monthTimer.current) window.clearTimeout(monthTimer.current);
+      if (monthTimer.current) {
+        window.clearTimeout(monthTimer.current);
+        monthTimer.current = null;
+      }
     };
   }, [month, flushMonth]);
 
@@ -231,8 +242,50 @@ export default function App() {
     const onLeave = () => {
       void flushAll();
     };
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") void flushAll();
+    };
     window.addEventListener("beforeunload", onLeave);
-    return () => window.removeEventListener("beforeunload", onLeave);
+    window.addEventListener("pagehide", onLeave);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("beforeunload", onLeave);
+      window.removeEventListener("pagehide", onLeave);
+      document.removeEventListener("visibilitychange", onVisibility);
+      void flushAll();
+    };
+  }, [flushAll]);
+
+  // Go emite dayflow:flush antes de ocultar/salir.
+  useEffect(() => {
+    let off: (() => void) | undefined;
+    void (async () => {
+      try {
+        const rt = await import("../wailsjs/runtime/runtime");
+        off = rt.EventsOn("dayflow:flush", () => {
+          void flushAll().finally(() => {
+            rt.EventsEmit("dayflow:flushed");
+          });
+        });
+      } catch {
+        /* browser mock */
+      }
+    })();
+    return () => {
+      off?.();
+    };
+  }, [flushAll]);
+
+  // Blur de un campo de texto → guardar ya (cubre Ctrl+C poco después de escribir).
+  useEffect(() => {
+    const onFocusOut = (e: FocusEvent) => {
+      const t = e.target;
+      if (!(t instanceof HTMLInputElement) && !(t instanceof HTMLTextAreaElement)) return;
+      if (!t.classList.contains("ruled-input")) return;
+      void flushAll();
+    };
+    document.addEventListener("focusout", onFocusOut);
+    return () => document.removeEventListener("focusout", onFocusOut);
   }, [flushAll]);
 
   const doUndo = useCallback(() => {
@@ -279,6 +332,10 @@ export default function App() {
     const onKey = (e: KeyboardEvent) => {
       const mod = e.ctrlKey || e.metaKey;
       if (!mod) return;
+      const t = e.target;
+      if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement) {
+        return; // undo nativo del renglón
+      }
       const key = e.key.toLowerCase();
       if (key === "z" && !e.shiftKey) {
         e.preventDefault();
@@ -486,7 +543,11 @@ export default function App() {
             {drawMode ? "ON" : "OFF"}
           </button>
 
-          <span className="chrome-status" role="status">
+          <span
+            className="chrome-status"
+            role="status"
+            title="Estado del guardado y de las acciones"
+          >
             {status}
           </span>
 
@@ -520,6 +581,7 @@ export default function App() {
                   type="button"
                   className={drawTool === "pencil" && drawMode ? "active" : ""}
                   onClick={() => enableDraw("pencil")}
+                  title="Lápiz: trazo fino para anotar"
                 >
                   Lápiz
                 </button>
@@ -527,6 +589,7 @@ export default function App() {
                   type="button"
                   className={drawTool === "eraser" && drawMode ? "active" : ""}
                   onClick={() => enableDraw("eraser")}
+                  title="Borrador: borra los trazos que toca"
                 >
                   Borrador
                 </button>
@@ -557,6 +620,7 @@ export default function App() {
                   type="button"
                   className={view === "week" ? "active" : ""}
                   onClick={() => setViewAndPersist("week")}
+                  title="Pizarra semanal: días, metas y notas"
                 >
                   Semana
                 </button>
@@ -564,6 +628,7 @@ export default function App() {
                   type="button"
                   className={view === "month" ? "active" : ""}
                   onClick={() => setViewAndPersist("month")}
+                  title="Almanaque del mes y notas en el margen"
                 >
                   Mes
                 </button>
@@ -575,21 +640,45 @@ export default function App() {
               <div className="chrome-nav">
                 {view === "week" ? (
                   <>
-                    <button type="button" onClick={() => void goWeek(-1)} aria-label="Anterior">
+                    <button
+                      type="button"
+                      onClick={() => void goWeek(-1)}
+                      aria-label="Anterior"
+                      title="Semana anterior"
+                    >
                       ‹
                     </button>
-                    <span className="chrome-id">{weekId}</span>
-                    <button type="button" onClick={() => void goWeek(1)} aria-label="Siguiente">
+                    <span className="chrome-id" title="Semana ISO actual (lunes a domingo)">
+                      {weekId}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => void goWeek(1)}
+                      aria-label="Siguiente"
+                      title="Semana siguiente"
+                    >
                       ›
                     </button>
                   </>
                 ) : (
                   <>
-                    <button type="button" onClick={() => void goMonth(-1)} aria-label="Anterior">
+                    <button
+                      type="button"
+                      onClick={() => void goMonth(-1)}
+                      aria-label="Anterior"
+                      title="Mes anterior"
+                    >
                       ‹
                     </button>
-                    <span className="chrome-id">{monthId}</span>
-                    <button type="button" onClick={() => void goMonth(1)} aria-label="Siguiente">
+                    <span className="chrome-id" title="Mes visible">
+                      {monthId}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => void goMonth(1)}
+                      aria-label="Siguiente"
+                      title="Mes siguiente"
+                    >
                       ›
                     </button>
                   </>
@@ -606,7 +695,10 @@ export default function App() {
               />
             </div>
 
-            <label className="panel-row panel-check">
+            <label
+              className="panel-row panel-check"
+              title="Suena un clic al apoyar el fibrón o el lápiz"
+            >
               <input
                 type="checkbox"
                 checked={settings.soundEnabled}
@@ -615,12 +707,28 @@ export default function App() {
               Sonido de tapita
             </label>
 
+            <label
+              className="panel-row panel-check"
+              title="Pone en mayúscula la primera letra de cada renglón"
+            >
+              <input
+                type="checkbox"
+                checked={settings.autoCapitalize !== false}
+                onChange={(e) => void persistSettings({ ...settings, autoCapitalize: e.target.checked })}
+              />
+              Autocapitalizar al escribir
+            </label>
+
             <div className="panel-row panel-actions">
               <button
                 type="button"
                 className="action-btn"
                 onClick={() => void importWeekPlan()}
-                title="Cargar un .csv o .xlsx en la semana actual"
+                title={
+                  view === "week"
+                    ? "Cargar un .csv o .xlsx en la semana actual"
+                    : "Cambiá a vista Semana para importar"
+                }
                 disabled={view !== "week"}
               >
                 Adjuntar plan de la semana…
@@ -641,7 +749,12 @@ export default function App() {
               >
                 Rehacer
               </button>
-              <button type="button" className="action-btn action-btn--danger" onClick={clearBoard}>
+              <button
+                type="button"
+                className="action-btn action-btn--danger"
+                onClick={clearBoard}
+                title="Borra textos y trazos de esta vista; pide confirmación"
+              >
                 Limpiar todo
               </button>
             </div>
@@ -655,10 +768,15 @@ export default function App() {
             <WeeklyBoard
               plan={week}
               theme={theme}
+              autoCapitalize={settings.autoCapitalize !== false}
               onChange={(p) => commitWeek(p, false) /* texto: undo nativo del input */}
             />
           ) : (
-            <MonthAlmanac plan={month} onChange={(p) => commitMonth(p, false)} />
+            <MonthAlmanac
+              plan={month}
+              autoCapitalize={settings.autoCapitalize !== false}
+              onChange={(p) => commitMonth(p, false)}
+            />
           )}
           <MarkerCanvas
             strokes={view === "week" ? week.strokes : month.strokes}

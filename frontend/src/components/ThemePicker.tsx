@@ -31,6 +31,7 @@ export function ThemePicker({ themes, value, onChange }: Props) {
         className={`theme-picker-btn${open ? " open" : ""}`}
         aria-haspopup="listbox"
         aria-expanded={open}
+        title="Elegir el tema visual de la pizarra"
         onClick={() => setOpen((v) => !v)}
       >
         <span className="theme-picker-name">{current?.name || value}</span>
@@ -47,6 +48,7 @@ export function ThemePicker({ themes, value, onChange }: Props) {
                 role="option"
                 aria-selected={t.id === value}
                 className={t.id === value ? "selected" : ""}
+                title={t.description}
                 onClick={() => {
                   onChange(t.id);
                   setOpen(false);

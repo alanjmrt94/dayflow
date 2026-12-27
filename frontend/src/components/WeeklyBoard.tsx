@@ -1,4 +1,4 @@
-import type { ThemeInfo, WeekPlan } from "../types";
+import type { DayName, ThemeInfo, WeekPlan } from "../types";
 import { DAY_LABELS, DAY_ORDER } from "../types";
 import { CheckList } from "./CheckList";
 import { RuledLines } from "./RuledLines";
@@ -8,6 +8,7 @@ type Props = {
   plan: WeekPlan;
   theme: ThemeInfo;
   onChange: (plan: WeekPlan) => void;
+  autoCapitalize?: boolean;
 };
 
 const LLAMA_DAY_COLORS: Record<string, string> = {
@@ -20,11 +21,29 @@ const LLAMA_DAY_COLORS: Record<string, string> = {
   domingo: "#7bc45a",
 };
 
-export function WeeklyBoard({ plan, theme, onChange }: Props) {
+function dayLines(plan: WeekPlan, day: DayName, fallback: number): string[] {
+  const lines = plan.days[day];
+  if (lines && lines.length > 0) return lines;
+  return Array(fallback).fill("");
+}
+
+/** Actualiza un día y, si creció, agrega líneas vacías al resto para igualar. */
+function withSyncedDay(plan: WeekPlan, day: DayName, lines: string[]): WeekPlan {
+  const days = { ...plan.days, [day]: lines };
+  const maxLen = Math.max(...DAY_ORDER.map((d) => (days[d] || []).length), lines.length);
+  for (const d of DAY_ORDER) {
+    const cur = [...(days[d] || [])];
+    while (cur.length < maxLen) cur.push("");
+    days[d] = cur;
+  }
+  return { ...plan, days };
+}
+
+export function WeeklyBoard({ plan, theme, onChange, autoCapitalize = true }: Props) {
   const layout = theme.layout || "standard";
 
-  const setDay = (day: (typeof DAY_ORDER)[number], lines: string[]) => {
-    onChange({ ...plan, days: { ...plan.days, [day]: lines } });
+  const setDay = (day: DayName, lines: string[]) => {
+    onChange(withSyncedDay(plan, day, lines));
   };
 
   if (layout === "botanical") {
@@ -39,7 +58,12 @@ export function WeeklyBoard({ plan, theme, onChange }: Props) {
             {DAY_ORDER.slice(0, 5).map((day) => (
               <section key={day} className="day-col">
                 <h2 className="day-label day-label--serif">{DAY_LABELS[day]}</h2>
-                <RuledLines values={plan.days[day] || Array(4).fill("")} onChange={(v) => setDay(day, v)} />
+                <RuledLines
+                  dayKey={day}
+                  autoCapitalize={autoCapitalize}
+                  values={dayLines(plan, day, 4)}
+                  onChange={(v) => setDay(day, v)}
+                />
               </section>
             ))}
           </div>
@@ -47,7 +71,12 @@ export function WeeklyBoard({ plan, theme, onChange }: Props) {
             {DAY_ORDER.slice(5).map((day) => (
               <section key={day} className="day-col day-col--weekend">
                 <h2 className="day-label day-label--serif">{DAY_LABELS[day]}</h2>
-                <RuledLines values={(plan.days[day] || Array(4).fill("")).slice(0, 4)} onChange={(v) => setDay(day, v)} />
+                <RuledLines
+                  dayKey={day}
+                  autoCapitalize={autoCapitalize}
+                  values={dayLines(plan, day, 4)}
+                  onChange={(v) => setDay(day, v)}
+                />
               </section>
             ))}
           </div>
@@ -56,13 +85,18 @@ export function WeeklyBoard({ plan, theme, onChange }: Props) {
           <section>
             <h3 className="script-label">No te olvides:</h3>
             <CheckList
+              autoCapitalize={autoCapitalize}
               items={plan.dontForget}
               onChange={(dontForget) => onChange({ ...plan, dontForget })}
             />
           </section>
           <section>
             <h3 className="script-label">Notas:</h3>
-            <RuledLines values={plan.notes} onChange={(notes) => onChange({ ...plan, notes })} />
+            <RuledLines
+              autoCapitalize={autoCapitalize}
+              values={plan.notes}
+              onChange={(notes) => onChange({ ...plan, notes })}
+            />
           </section>
         </div>
         <svg className="leaf leaf-br" viewBox="0 0 100 80" aria-hidden>
@@ -82,7 +116,12 @@ export function WeeklyBoard({ plan, theme, onChange }: Props) {
               <h2 className="day-badge" style={{ background: LLAMA_DAY_COLORS[day] }}>
                 {DAY_LABELS[day]}
               </h2>
-              <RuledLines values={plan.days[day] || Array(5).fill("")} onChange={(v) => setDay(day, v)} />
+              <RuledLines
+                dayKey={day}
+                autoCapitalize={autoCapitalize}
+                values={dayLines(plan, day, 5)}
+                onChange={(v) => setDay(day, v)}
+              />
             </section>
           ))}
         </div>
@@ -92,6 +131,8 @@ export function WeeklyBoard({ plan, theme, onChange }: Props) {
             {[0, 1, 2].map((col) => (
               <CheckList
                 key={col}
+                autoCapitalize={autoCapitalize}
+                allowGrow={false}
                 items={plan.shopping.slice(col * 4, col * 4 + 4)}
                 onChange={(chunk) => {
                   const shopping = [...plan.shopping];
@@ -108,7 +149,6 @@ export function WeeklyBoard({ plan, theme, onChange }: Props) {
     );
   }
 
-  // standard layout (cats, cacti, dogs, minimal, unicorn, gopher)
   return (
     <div className={`board board--standard theme-${theme.id}`}>
       <header className={`board-header${theme.id === "cacti" ? " board-header--band" : ""}`}>
@@ -121,13 +161,19 @@ export function WeeklyBoard({ plan, theme, onChange }: Props) {
           {DAY_ORDER.map((day) => (
             <section key={day} className="day-col">
               <h2 className="day-label">{DAY_LABELS[day]}</h2>
-              <RuledLines values={plan.days[day] || Array(6).fill("")} onChange={(v) => setDay(day, v)} />
+              <RuledLines
+                dayKey={day}
+                autoCapitalize={autoCapitalize}
+                values={dayLines(plan, day, 6)}
+                onChange={(v) => setDay(day, v)}
+              />
             </section>
           ))}
         </div>
         <aside className="important-col">
           <div className="sticky-label">IMPORTANTE</div>
           <RuledLines
+            autoCapitalize={autoCapitalize}
             values={plan.important}
             onChange={(important) => onChange({ ...plan, important })}
           />
@@ -137,15 +183,24 @@ export function WeeklyBoard({ plan, theme, onChange }: Props) {
       <div className="board-bottom">
         <section className="bottom-block">
           <div className="sticky-label sticky-label--sm">DE ESTA SEMANA NO PASA!!!</div>
-          <RuledLines values={plan.mustDo} onChange={(mustDo) => onChange({ ...plan, mustDo })} />
+          <RuledLines
+            autoCapitalize={autoCapitalize}
+            values={plan.mustDo}
+            onChange={(mustDo) => onChange({ ...plan, mustDo })}
+          />
         </section>
         <section className="bottom-block">
           <div className="block-banner">METAS SEMANALES</div>
-          <CheckList items={plan.goals} onChange={(goals) => onChange({ ...plan, goals })} />
+          <CheckList
+            autoCapitalize={autoCapitalize}
+            items={plan.goals}
+            onChange={(goals) => onChange({ ...plan, goals })}
+          />
         </section>
         <section className="bottom-block">
           <div className="sticky-label sticky-label--sm">CUMPLEAÑOS!!!</div>
           <RuledLines
+            autoCapitalize={autoCapitalize}
             values={plan.birthdays}
             onChange={(birthdays) => onChange({ ...plan, birthdays })}
           />

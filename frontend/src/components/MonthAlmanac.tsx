@@ -5,6 +5,7 @@ import { RuledLines } from "./RuledLines";
 type Props = {
   plan: MonthPlan;
   onChange: (plan: MonthPlan) => void;
+  autoCapitalize?: boolean;
 };
 
 const WEEKDAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
@@ -36,7 +37,7 @@ function monthTitle(monthId: string): string {
   return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
-export function MonthAlmanac({ plan, onChange }: Props) {
+export function MonthAlmanac({ plan, onChange, autoCapitalize = true }: Props) {
   const grid = useMemo(() => buildGrid(plan.monthId), [plan.monthId]);
 
   const linesFor = (date: string): string[] => {
@@ -70,6 +71,7 @@ export function MonthAlmanac({ plan, onChange }: Props) {
                 <div key={cell.date} className="almanac-cell">
                   <span className="almanac-daynum">{cell.dayNum}</span>
                   <RuledLines
+                    autoCapitalize={autoCapitalize}
                     values={linesFor(cell.date)}
                     onChange={(lines) => setLines(cell.date!, lines)}
                     className="almanac-lines"
@@ -85,6 +87,7 @@ export function MonthAlmanac({ plan, onChange }: Props) {
           <h3>Notas en el margen</h3>
           <p className="hint">Cosas sueltas: comprar gas, teléfono del plomero…</p>
           <RuledLines
+            autoCapitalize={autoCapitalize}
             values={plan.marginNotes}
             onChange={(marginNotes) => onChange({ ...plan, marginNotes })}
           />
