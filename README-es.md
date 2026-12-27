@@ -4,18 +4,81 @@
 
 # DayFlow
 
-**v1.3.3** · Open source · [English](README.md) · [CI](.github/workflows/ci.yml) · [Changelog](CHANGELOG.md) · [PPA ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools)  
+**v1.5.0** · Open source · [English](README.md) · [Novedades](CHANGELOG.md) · [Descargas](https://github.com/alanjmrt94/dayflow/releases)  
 por [alanjmrt94](https://github.com/alanjmrt94) · Licencia [MIT](LICENSE)
 
-El **almanaque digital de heladera**: la pizarra familiar de la puerta del refrigerador — semanas con tema, el mes de un vistazo, notas al margen y trazo de fibrón — ahora en el escritorio.
+El **almanaque digital de heladera**: la pizarra familiar de la puerta del refrigerador — semanas con tema, el mes de un vistazo, notas al margen y trazo de fibrón.
 
-Ubuntu (Linux) primero; Windows amd64/x86 y scripts macOS. **Go** + **Wails v2** + **React / Vite**. Sin cuenta. Sin nube. Solo JSON en `~/.config/dayflow/`.
+Sin cuenta. Sin nube. Los datos quedan en tu equipo.
 
-## Concepto
+## Novedades
 
-Las apps de productividad venden tableros. DayFlow vende la **puerta de heladera**.
+La última versión de trabajo es **1.5.0**. Resumen:
 
-Un cartel grande con cuadraditos (papel mate / pizarra magnética 21×30): siete columnas de días, “importante”, metas, cumpleaños, compras, temas suaves y un **fibrón** un poco imperfecto a propósito. Una mirada y sabés la semana.
+- Misma pizarra en el navegador y en el escritorio
+- En el teléfono: vista por día o por sección, teclado del sistema y fibrón táctil
+- Menú **Ayuda** y **Acerca de…**
+- El fibrón oscurece solo el tramo que volvés a remarcar
+
+El detalle de cada versión está en el [changelog](CHANGELOG.md).
+
+La última publicada en GitHub es **v1.3.3**. Las posteriores (1.4.x y 1.5.0) están documentadas y todavía no tienen Release.
+
+## Descargar e instalar
+
+Bajá los archivos desde **[GitHub Releases](https://github.com/alanjmrt94/dayflow/releases)**.
+
+### Ubuntu / Linux
+
+**`.deb`** (recomendado):
+
+```bash
+sudo apt install ./dayflow_*_amd64.deb
+```
+
+También podés usar el PPA, cuando el paquete esté publicado ahí:
+
+```bash
+sudo add-apt-repository ppa:alanjmrt94/ubuntu-tools
+sudo apt update
+sudo apt install dayflow
+```
+
+Series del PPA: jammy (22.04), noble (24.04), resolute (26.04).
+
+**AppImage** (hace falta `libwebkit2gtk-4.1-0` y `libgtk-3-0`):
+
+```bash
+chmod +x DayFlow-*-x86_64.AppImage
+./DayFlow-*-x86_64.AppImage
+```
+
+Si la ventana sale negra, vacía o parpadea:
+
+```bash
+DAYFLOW_WEBKIT_SAFE=1 dayflow
+```
+
+### Windows
+
+- 64 bits: `dayflow-amd64-installer.exe`
+- 32 bits: `dayflow-386-installer.exe`
+
+También están los `.exe` sueltos si no querés el instalador.
+
+### macOS
+
+Cuando haya build publicado, abrí el `.dmg` o la app. El script de empaquetado corre en una Mac.
+
+## Cómo se usa
+
+Escribí en cualquier renglón. Enter baja de línea y Tab pasa al día o al ítem siguiente. El fibrón se prende con ON, arriba a la derecha. Si volvés a pasar por el mismo trazo, solo se oscurece esa parte. DayFlow guarda solo. La × manda la ventana a la bandeja; un clic en el icono la vuelve a abrir.
+
+En el teléfono (navegador) la vista es por día o por sección; el teclado es el del sistema. En el panel están **Ayuda** y **Acerca de…**.
+
+Para cargar un plan, pasá a vista Semana, abrí el panel y tocá «Adjuntar plan de la semana…». Sirve un `.csv` o `.xlsx` con columnas lunes a domingo, importante, de esta semana, metas, cumpleaños y compras. Pisa el texto de esta semana y deja los trazos. En el navegador se importa CSV; el XLSX queda para la app de escritorio.
+
+Ctrl+Z / Ctrl+Y en un renglón deshace el texto. Fuera del renglón, deshacen trazos y limpiar. Ctrl+1 / Ctrl+2 cambia Semana o Mes; Ctrl+← / Ctrl+→ mueve la semana o el mes; Ctrl+, abre el panel; Ctrl+I importa; Ctrl+S guarda; F1 abre la guía; Escape cierra. En el panel, **Ayuda** vuelve a abrir esta guía.
 
 ## Características
 
@@ -23,9 +86,11 @@ Un cartel grande con cuadraditos (papel mate / pizarra magnética 21×30): siete
 - **Renglones y listas** — Enter baja de línea, Tab cambia de día o de ítem, wrap automático, autocapitalizar (se puede apagar); Ctrl+Z en el campo deshace el texto
 - **Ocho temas** — gatos, cactus, llamas, pichichos, botánico, minimal, unicornio, gopher
 - **Almanaque mensual** — grilla + notas sueltas en el margen
-- **Fibrón** — trazo grueso, modo gastado, sonido de tapita opcional
-- **Import CSV / XLSX** — adjuntar el plan de la semana (app de escritorio)
+- **Fibrón, marcador, lápiz y borrador** — tinta que se gasta en el trazo, marcador de pizarra, lápiz gris, paño para borrar; paleta pineable; remarcar oscurece solo esa parte; sonido de tapita opcional
+- **Import CSV / XLSX** — adjuntar el plan de la semana (en el navegador: CSV)
 - **Solo local** — `~/.config/dayflow/`; se guarda al escribir, ocultar o salir; bandeja + ventana frameless
+- **Navegador y Android** — la misma pizarra en el browser; en el teléfono vista por día o sección, teclado nativo y fibrón táctil
+- **Ayuda y Acerca de** — guía de uso, desarrollador, Discord y GitHub
 
 ## Temas
 
@@ -40,29 +105,45 @@ Un cartel grande con cuadraditos (papel mate / pizarra magnética 21×30): siete
 | `unicorn` | Unicornio | Estándar |
 | `gopher` | Golang | Estándar (fila de gophers + acentos Go) |
 
-## Stack
+## Concepto
+
+Las apps de productividad venden tableros. DayFlow vende la **puerta de heladera**.
+
+Un cartel grande con cuadraditos (papel mate / pizarra magnética 21×30): siete columnas de días, “importante”, metas, cumpleaños, compras, temas suaves y un **fibrón** un poco imperfecto a propósito. Una mirada y sabés la semana.
+
+## Tus datos
+
+| Archivo | Uso |
+|---------|-----|
+| `~/.config/dayflow/settings.json` | Tema, sonido, vista, color de fibrón, autocapitalizar, guía vista, tamaño de ventana |
+| `~/.config/dayflow/week-YYYY-Www.json` | Pizarra semanal |
+| `~/.config/dayflow/month-YYYY-MM.json` | Almanaque mensual |
+
+En Windows y macOS se usa la misma carpeta bajo el usuario (`~/.config/dayflow/`).
+
+## Changelog
+
+Todas las versiones, cambios y correcciones: **[CHANGELOG.md](CHANGELOG.md)**.
+
+## Licencia
+
+[MIT](LICENSE)
+
+---
+
+## Para desarrollo
+
+A partir de acá: clonar, compilar, git y roadmap. El usuario común no necesita esto.
+
+### Stack
 
 - **Go** — dominio, store JSON, bindings Wails
 - **Wails v2** — shell de escritorio + webview
 - **React + TypeScript + Vite** — UI de pizarra y almanaque
 
-## Estado
+Ubuntu (Linux) primero; Windows amd64/x86 y scripts macOS.
 
-- [x] Semana + mes, temas, fibrón, bandeja
-- [x] Import Excel/CSV de la semana
-- [x] Persistencia al cerrar · Enter/Tab/wrap/autocap en renglones y listas
-- [x] Scripts `.deb` / AppImage / NSIS amd64+x86 / macOS · CI con binarios de Ubuntu y Windows en el Release
-- [x] Icono de app e imagen de proyecto
-- [x] Guía de primer uso, ayuda de import y atajos visibles
-- [x] `.deb` instalado en Ubuntu · PPA destino `ubuntu-tools` (upload bajo pedido)
-- [x] Atajos ampliados, accesibilidad básica y pizarra más liviana
-- [x] Firma Authenticode lab de los `.exe` Windows al generar
-- [ ] Pulido de arte · smoke macOS en Mac real · SignPath
-- [ ] Browser pack (evolución C)
-
-Versionado: SemVer **`vMAJOR.MINOR.PATCH`**. Feature nueva sube MINOR y pone PATCH en 0; bug, corrección o mejora sube PATCH. MAJOR solo a pedido o rediseño grande. Esta versión es **v1.3.3**.
-
-## Requisitos
+### Requisitos para compilar
 
 - Go 1.22+
 - Node.js / npm
@@ -73,51 +154,15 @@ Versionado: SemVer **`vMAJOR.MINOR.PATCH`**. Feature nueva sube MINOR y pone PAT
 make doctor   # go, wails, npm, webkit2gtk-4.1
 ```
 
-## Inicio rápido
+### Compilar y correr
 
 ```bash
+git clone https://github.com/alanjmrt94/dayflow.git
+cd dayflow
 make doctor
 make run          # frontend + binario (sin footer sponsor del CLI Wails)
 make dev          # recarga en caliente
 ```
-
-Datos: `~/.config/dayflow/` (`settings.json`, `week-*.json`, `month-*.json`).  
-Wayland: por defecto `GDK_BACKEND=x11`. Override: `DAYFLOW_WAYLAND=1` o `DAYFLOW_GDK_BACKEND=…`.
-
-### Instalar en Ubuntu
-
-`.deb` local:
-
-```bash
-sudo apt install ./dist/dayflow_*_amd64.deb
-```
-
-PPA (cuando esté publicado; el upload sigue bajo pedido):
-
-```bash
-sudo add-apt-repository ppa:alanjmrt94/ubuntu-tools
-sudo apt update
-sudo apt install dayflow
-```
-
-Series del PPA: jammy (22.04), noble (24.04), resolute (26.04). DayFlow es multi-OS y no entra al repo paraguas; el `.deb` usa el mismo PPA que kps.
-
-AppImage (necesita `libwebkit2gtk-4.1-0` y `libgtk-3-0`):
-
-```bash
-chmod +x DayFlow-*-x86_64.AppImage
-./DayFlow-*-x86_64.AppImage
-```
-
-Windows: `dayflow-amd64-installer.exe` (64-bit) o `dayflow-386-installer.exe` (x86). `./scripts/build-windows.sh` firma los `.exe` con Authenticode lab (`EMZ Apps`). macOS: `./scripts/build-macos.sh` en una Mac.
-
-## Cómo se usa
-
-Escribí en cualquier renglón. Enter baja de línea y Tab pasa al día o al ítem siguiente. El fibrón se prende con ON, arriba a la derecha. DayFlow guarda solo. La × manda la ventana a la bandeja; un clic en el icono la vuelve a abrir.
-
-Para cargar un plan, pasá a vista Semana, abrí el panel y tocá «Adjuntar plan de la semana…». Sirve un `.csv` o `.xlsx` con columnas lunes a domingo, importante, de esta semana, metas, cumpleaños y compras. Pisa el texto de esta semana y deja los trazos. El import corre solo en la app de escritorio.
-
-Ctrl+Z / Ctrl+Y en un renglón deshace el texto. Fuera del renglón, deshacen trazos y limpiar. Ctrl+1 / Ctrl+2 cambia Semana o Mes; Ctrl+← / Ctrl+→ mueve la semana o el mes; Ctrl+, abre el panel; Ctrl+I importa; Ctrl+S guarda; F1 abre la guía; Escape cierra. En el panel, «Cómo se usa» vuelve a abrir esta guía.
 
 Solo UI (mock sin Wails):
 
@@ -125,17 +170,47 @@ Solo UI (mock sin Wails):
 cd frontend && npm install && npm run dev
 ```
 
-### Configuración
+Paquetes locales:
 
-| Archivo | Uso |
-|---------|-----|
-| `~/.config/dayflow/settings.json` | Tema, sonido, vista, color de fibrón, autocapitalizar, guía vista, tamaño de ventana |
-| `~/.config/dayflow/week-YYYY-Www.json` | Pizarra semanal |
-| `~/.config/dayflow/month-YYYY-MM.json` | Almanaque mensual |
+```bash
+make deb                              # dist/dayflow_<VERSION>-1_amd64.deb
+./scripts/build-linux.sh
+./scripts/build-appimage.sh
+./scripts/build-windows.sh            # amd64 + 386 + instaladores NSIS
+./scripts/build-macos.sh              # solo en macOS
+```
 
-Entrypoint: [`main.go`](main.go) en la raíz. Ver [`cmd/README.md`](cmd/README.md).
+`./scripts/build-windows.sh` firma los `.exe` con Authenticode lab (`EMZ Apps`).
 
-## Estructura
+### Linux / Ubuntu (arranque)
+
+En Wayland, DayFlow usa XWayland (`GDK_BACKEND=x11`) para la ventana frameless. En PCs híbridas Intel+NVIDIA se ocultan por defecto los avisos `DRM_IOCTL_VERSION` del driver de medios Intel: son ruido de arranque, no un fallo de la pizarra.
+
+| Variable | Efecto |
+|----------|--------|
+| `DAYFLOW_WAYLAND=1` | Fuerza backend Wayland |
+| `DAYFLOW_X11=1` | Fuerza X11 / XWayland |
+| `DAYFLOW_GDK_BACKEND=x11\|wayland` | Elige el backend GDK |
+| `DAYFLOW_VERBOSE=1` | Muestra otra vez los avisos DRM |
+| `DAYFLOW_WEBKIT_SAFE=1` | Workaround si la ventana sale negra, vacía o parpadea (`WEBKIT_DISABLE_DMABUF_RENDERER=1`) |
+
+```bash
+DAYFLOW_VERBOSE=1 dayflow
+DAYFLOW_WEBKIT_SAFE=1 dayflow
+```
+
+### Versionado
+
+SemVer **`vMAJOR.MINOR.PATCH`**. Feature nueva sube MINOR y pone PATCH en 0; bug, corrección o mejora sube PATCH. MAJOR solo a pedido o rediseño grande. Esta versión es **v1.5.0**.
+
+### Git
+
+- Remoto: [github.com/alanjmrt94/dayflow](https://github.com/alanjmrt94/dayflow)
+- Commits: Conventional Commits (`feat`, `fix`, `chore`, `docs`, `refactor`, `test`)
+- Tag / GitHub Release / PPA: solo con pedido explícito
+- CI: [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
+
+### Estructura
 
 ```
 DayFlow/
@@ -143,7 +218,7 @@ DayFlow/
 ├── build/                   # Iconos Wails / NSIS (bin/ ignorado)
 ├── debian/                  # .deb / PPA (upload solo con pedido)
 ├── frontend/                # React + Vite + TypeScript
-├── internal/                # domain, store, themes, import/excel, app, trayicon
+├── internal/                # domain, store, themes, import/excel, app, display, trayicon
 ├── packaging/               # .desktop / AppStream AppImage
 ├── scripts/                 # linux / windows / macos / appimage / icono
 ├── VERSION
@@ -151,25 +226,25 @@ DayFlow/
 └── Makefile
 ```
 
-## Desarrollo
+Entrypoint: [`main.go`](main.go) en la raíz. Ver [`cmd/README.md`](cmd/README.md).
+
+### Desarrollo
 
 ```bash
 make tidy && make test && make build
 ```
 
 - Identificadores: **inglés** · UI / este README: **español**
-- Commits: Conventional Commits · Empaquetado: `make deb` / [`scripts/`](scripts/)
+- Empaquetado: `make deb` / [`scripts/`](scripts/)
 - Bandeja: Linux/macOS embeben `internal/trayicon/trayicon.png`; Windows embebe `trayicon.ico` (`systray` no carga PNG). Regenerar: `python3 scripts/generate-icon.py`
 
-## Roadmap
+### Roadmap
 
-1. Pulido de arte / detalle Gopher  
-2. PPA `ubuntu-tools`: upload solo bajo pedido (`make ppa-series` / `dput`)  
-3. Smoke macOS en Mac real · SignPath cuando acepten el proyecto  
-4. Browser pack  
+1. Ítems, perfiles, arrastre, cumpleaños recurrentes y undo de texto
+2. Exportar semana, importar mes, ICS y sync de calendario
+3. Pulido de arte / detalle Gopher · modo heladera / TV
+4. Recetas Flatpak, Snap, AppImageHub y Microsoft Store (sin publicar aún)
+5. PPA y GitHub Release: solo bajo pedido
+6. Smoke macOS en Mac real · SignPath cuando acepten el proyecto
 
-Notas: deshacer = solo trazos / limpiar; import CSV/XLSX = app de escritorio (no el mock Vite).
-
-## Licencia
-
-[MIT](LICENSE)
+Notas: deshacer de pizarra = trazos / limpiar; el texto usa el undo del campo.

@@ -4,18 +4,81 @@
 
 # DayFlow
 
-**v1.3.3** · Open source · [Español](README-es.md) · [CI](.github/workflows/ci.yml) · [Changelog](CHANGELOG.md) · [PPA ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools)  
+**v1.5.0** · Open source · [Español](README-es.md) · [What's new](CHANGELOG.md) · [Downloads](https://github.com/alanjmrt94/dayflow/releases)  
 by [alanjmrt94](https://github.com/alanjmrt94) · License [MIT](LICENSE)
 
-The **digital fridge almanac**: the family board that used to live on the refrigerator door — themed weeks, a month at a glance, margin notes, and marker ink — now on your desktop.
+The **digital fridge almanac**: the family board that used to live on the refrigerator door — themed weeks, a month at a glance, margin notes, and marker ink.
 
-Ubuntu (Linux) first; Windows amd64/x86 and macOS scripts. **Go** + **Wails v2** + **React / Vite**. No account. No cloud. Just JSON under `~/.config/dayflow/`.
+No account. No cloud. Your data stays on your machine.
 
-## Concept
+## What's new
 
-Productivity apps sell dashboards. DayFlow sells the **fridge door**.
+The current working version is **1.5.0**. Summary:
 
-A large ruled poster (think 21×30 magnetic board): seven day columns, “importante”, goals, birthdays, shopping lists, soft themes, and a **fibrón** that feels a little imperfect on purpose. Glance once, know the week.
+- The same board in the browser and on the desktop
+- On a phone: day or section view, system keyboard, and touch marker
+- **Ayuda** and **Acerca de…** in the menu
+- Retracing with the fibrón darkens only that part
+
+Each version is listed in the [changelog](CHANGELOG.md).
+
+The latest GitHub Release is **v1.3.3**. Later versions (1.4.x and 1.5.0) are documented and do not have a Release yet.
+
+## Download and install
+
+Get the files from **[GitHub Releases](https://github.com/alanjmrt94/dayflow/releases)**.
+
+### Ubuntu / Linux
+
+**`.deb`** (recommended):
+
+```bash
+sudo apt install ./dayflow_*_amd64.deb
+```
+
+You can also use the PPA once the package is published there:
+
+```bash
+sudo add-apt-repository ppa:alanjmrt94/ubuntu-tools
+sudo apt update
+sudo apt install dayflow
+```
+
+PPA series: jammy (22.04), noble (24.04), resolute (26.04).
+
+**AppImage** (needs `libwebkit2gtk-4.1-0` and `libgtk-3-0`):
+
+```bash
+chmod +x DayFlow-*-x86_64.AppImage
+./DayFlow-*-x86_64.AppImage
+```
+
+If the window is black, empty, or flickering:
+
+```bash
+DAYFLOW_WEBKIT_SAFE=1 dayflow
+```
+
+### Windows
+
+- 64-bit: `dayflow-amd64-installer.exe`
+- 32-bit: `dayflow-386-installer.exe`
+
+Standalone `.exe` files are also available if you skip the installer.
+
+### macOS
+
+When a build is published, open the `.dmg` or the app. The packaging script runs on a Mac.
+
+## How to use
+
+Type on any ruled line. Enter moves down; Tab jumps to the next day or checklist item. Turn the marker on with ON, top right. Retracing a stroke darkens only that part. DayFlow saves by itself. × sends the window to the tray; click the tray icon to bring it back.
+
+On a phone (browser) the view is by day or by section; typing uses the system keyboard. The panel includes **Ayuda** and **Acerca de…**.
+
+To load a plan, switch to Week view, open the panel and choose “Adjuntar plan de la semana…”. Use a `.csv` or `.xlsx` with columns Monday–Sunday, important, this week, goals, birthdays and shopping. It replaces this week’s text and keeps marker strokes. The browser imports CSV; XLSX stays on the desktop app.
+
+Ctrl+Z / Ctrl+Y in a line undoes the text. Outside a line they undo strokes and clearing. Ctrl+1 / Ctrl+2 switches Week or Month; Ctrl+← / Ctrl+→ moves the week or month; Ctrl+, opens the panel; Ctrl+I imports; Ctrl+S saves; F1 opens the guide; Escape closes. **Ayuda** in the panel reopens the short guide.
 
 ## Features
 
@@ -23,9 +86,11 @@ A large ruled poster (think 21×30 magnetic board): seven day columns, “import
 - **Ruled lines and lists** — Enter moves down, Tab cycles days or checklist items, automatic wrap, autocapitalize (can be turned off); Ctrl+Z in a field undoes the text
 - **Eight themes** — cats, cacti, llamas, dogs, botanical, minimal, unicorn, gopher
 - **Monthly almanac** — grid + free margin notes
-- **Marker ink** — thick strokes, worn mode, optional cap-click sound
-- **CSV / XLSX import** — attach a week plan file (desktop app)
+- **Marker tools** — fibrón ink that runs down along a stroke, dry-erase board marker, gray pencil, cloth eraser; pin-able palette; retracing darkens only that part; optional cap-click sound
+- **CSV / XLSX import** — attach a week plan file (CSV in the browser)
 - **Local only** — `~/.config/dayflow/`; saves on edit, hide and quit; tray + frameless window
+- **Browser and Android** — the same board in the browser; phone layout is day or section, native keyboard and touch marker
+- **Help and About** — usage guide, developer, Discord and GitHub
 
 ## Themes
 
@@ -40,29 +105,45 @@ A large ruled poster (think 21×30 magnetic board): seven day columns, “import
 | `unicorn` | Unicorn | Standard |
 | `gopher` | Golang | Standard (gopher row + Go accents) |
 
-## Stack
+## Concept
+
+Productivity apps sell dashboards. DayFlow sells the **fridge door**.
+
+A large ruled poster (think 21×30 magnetic board): seven day columns, “importante”, goals, birthdays, shopping lists, soft themes, and a **fibrón** that feels a little imperfect on purpose. Glance once, know the week.
+
+## Your data
+
+| File | Purpose |
+|------|---------|
+| `~/.config/dayflow/settings.json` | Theme, sound, view, marker color, autocapitalize, guide seen, window size |
+| `~/.config/dayflow/week-YYYY-Www.json` | Weekly board |
+| `~/.config/dayflow/month-YYYY-MM.json` | Monthly almanac |
+
+Windows and macOS use the same folder under the user home (`~/.config/dayflow/`).
+
+## Changelog
+
+All versions, changes and fixes: **[CHANGELOG.md](CHANGELOG.md)**.
+
+## License
+
+[MIT](LICENSE)
+
+---
+
+## For development
+
+From here on: clone, build, git and roadmap. Everyday users do not need this.
+
+### Stack
 
 - **Go** — domain, JSON store, Wails bindings
 - **Wails v2** — desktop shell + webview
 - **React + TypeScript + Vite** — board and almanac UI
 
-## Status
+Ubuntu (Linux) first; Windows amd64/x86 and macOS scripts.
 
-- [x] Weekly + monthly boards, themes, marker, tray
-- [x] Excel/CSV week import
-- [x] Save on quit · Enter/Tab/wrap/autocap on ruled lines and checklists
-- [x] Local `.deb` / AppImage / NSIS amd64+x86 / macOS scripts · CI Ubuntu + Windows release binaries
-- [x] App icon and project image
-- [x] First-use guide, import help and visible shortcuts
-- [x] `.deb` installed on Ubuntu · PPA destination `ubuntu-tools` (upload on request)
-- [x] Expanded shortcuts, basic accessibility and a lighter board
-- [x] Lab Authenticode signature on Windows `.exe` files at build time
-- [ ] Art polish · real Mac smoke · SignPath
-- [ ] Browser pack (evolution C)
-
-Versioning: SemVer **`vMAJOR.MINOR.PATCH`**. A new feature bumps MINOR and resets PATCH to 0; a bug, fix or improvement bumps PATCH. MAJOR only on request or a large redesign. This version is **v1.3.3**.
-
-## Requirements
+### Build requirements
 
 - Go 1.22+
 - Node.js / npm
@@ -73,51 +154,15 @@ Versioning: SemVer **`vMAJOR.MINOR.PATCH`**. A new feature bumps MINOR and reset
 make doctor   # go, wails, npm, webkit2gtk-4.1
 ```
 
-## Quick start
+### Build and run
 
 ```bash
+git clone https://github.com/alanjmrt94/dayflow.git
+cd dayflow
 make doctor
 make run          # frontend + binary (no Wails CLI sponsor footer)
 make dev          # hot reload
 ```
-
-Data: `~/.config/dayflow/` (`settings.json`, `week-*.json`, `month-*.json`).  
-Wayland: default `GDK_BACKEND=x11`. Override with `DAYFLOW_WAYLAND=1` or `DAYFLOW_GDK_BACKEND=…`.
-
-### Install on Ubuntu
-
-Local `.deb`:
-
-```bash
-sudo apt install ./dist/dayflow_*_amd64.deb
-```
-
-PPA (once published; upload stays on request):
-
-```bash
-sudo add-apt-repository ppa:alanjmrt94/ubuntu-tools
-sudo apt update
-sudo apt install dayflow
-```
-
-PPA series: jammy (22.04), noble (24.04), resolute (26.04). DayFlow is multi-OS and stays outside the umbrella repo; the `.deb` uses the same PPA as kps.
-
-AppImage (needs host `libwebkit2gtk-4.1-0` and `libgtk-3-0`):
-
-```bash
-chmod +x DayFlow-*-x86_64.AppImage
-./DayFlow-*-x86_64.AppImage
-```
-
-Windows: `dayflow-amd64-installer.exe` (64-bit) or `dayflow-386-installer.exe` (x86). `./scripts/build-windows.sh` Authenticode-signs the `.exe` files with the lab cert (`EMZ Apps`). macOS: `./scripts/build-macos.sh` on a Mac.
-
-## How to use
-
-Type on any ruled line. Enter moves down; Tab jumps to the next day or checklist item. Turn the marker on with ON, top right. DayFlow saves by itself. × sends the window to the tray; click the tray icon to bring it back.
-
-To load a plan, switch to Week view, open the panel and choose “Adjuntar plan de la semana…”. Use a `.csv` or `.xlsx` with columns Monday–Sunday, important, this week, goals, birthdays and shopping. It replaces this week’s text and keeps marker strokes. Import runs only in the desktop app.
-
-Ctrl+Z / Ctrl+Y in a line undoes the text. Outside a line they undo strokes and clearing. Ctrl+1 / Ctrl+2 switches Week or Month; Ctrl+← / Ctrl+→ moves the week or month; Ctrl+, opens the panel; Ctrl+I imports; Ctrl+S saves; F1 opens the guide; Escape closes. “Cómo se usa” in the panel reopens the short guide.
 
 UI-only mock (no Wails):
 
@@ -125,17 +170,47 @@ UI-only mock (no Wails):
 cd frontend && npm install && npm run dev
 ```
 
-### Config
+Local packages:
 
-| File | Purpose |
-|------|---------|
-| `~/.config/dayflow/settings.json` | Theme, sound, view, marker color, autocapitalize, guide seen, window size |
-| `~/.config/dayflow/week-YYYY-Www.json` | Weekly board |
-| `~/.config/dayflow/month-YYYY-MM.json` | Monthly almanac |
+```bash
+make deb                              # dist/dayflow_<VERSION>-1_amd64.deb
+./scripts/build-linux.sh
+./scripts/build-appimage.sh
+./scripts/build-windows.sh            # amd64 + 386 + NSIS installers
+./scripts/build-macos.sh              # macOS only
+```
 
-Entrypoint: root [`main.go`](main.go) (Wails `//go:embed`). See [`cmd/README.md`](cmd/README.md).
+`./scripts/build-windows.sh` Authenticode-signs the `.exe` files with the lab cert (`EMZ Apps`).
 
-## Layout
+### Linux / Ubuntu (startup)
+
+On Wayland, DayFlow uses XWayland (`GDK_BACKEND=x11`) for the frameless window. On hybrid Intel+NVIDIA PCs, Intel media-driver `DRM_IOCTL_VERSION` warnings are hidden by default: they are startup noise, not a board failure.
+
+| Variable | Effect |
+|----------|--------|
+| `DAYFLOW_WAYLAND=1` | Force the Wayland backend |
+| `DAYFLOW_X11=1` | Force X11 / XWayland |
+| `DAYFLOW_GDK_BACKEND=x11\|wayland` | Choose the GDK backend |
+| `DAYFLOW_VERBOSE=1` | Show the DRM warnings again |
+| `DAYFLOW_WEBKIT_SAFE=1` | Workaround if the window is black, empty or flickering (`WEBKIT_DISABLE_DMABUF_RENDERER=1`) |
+
+```bash
+DAYFLOW_VERBOSE=1 dayflow
+DAYFLOW_WEBKIT_SAFE=1 dayflow
+```
+
+### Versioning
+
+SemVer **`vMAJOR.MINOR.PATCH`**. A new feature bumps MINOR and resets PATCH to 0; a bug, fix or improvement bumps PATCH. MAJOR only on request or a large redesign. This version is **v1.5.0**.
+
+### Git
+
+- Remote: [github.com/alanjmrt94/dayflow](https://github.com/alanjmrt94/dayflow)
+- Commits: Conventional Commits (`feat`, `fix`, `chore`, `docs`, `refactor`, `test`)
+- Tag / GitHub Release / PPA: only on explicit request
+- CI: [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
+
+### Layout
 
 ```
 DayFlow/
@@ -143,7 +218,7 @@ DayFlow/
 ├── build/                   # Wails icons / Windows NSIS (bin/ gitignored)
 ├── debian/                  # .deb / PPA (upload only on request)
 ├── frontend/                # React + Vite + TypeScript
-├── internal/                # domain, store, themes, import/excel, app, trayicon
+├── internal/                # domain, store, themes, import/excel, app, display, trayicon
 ├── packaging/               # .desktop / AppImage AppStream
 ├── scripts/                 # linux / windows / macos / appimage / icon
 ├── VERSION
@@ -151,25 +226,25 @@ DayFlow/
 └── Makefile
 ```
 
-## Development
+Entrypoint: root [`main.go`](main.go) (Wails `//go:embed`). See [`cmd/README.md`](cmd/README.md).
+
+### Development
 
 ```bash
 make tidy && make test && make build
 ```
 
 - Identifiers: **English** · Product copy / [`README-es.md`](README-es.md): **Spanish**
-- Commits: Conventional Commits · Packaging: `make deb` / [`scripts/`](scripts/)
+- Packaging: `make deb` / [`scripts/`](scripts/)
 - Tray: Linux/macOS embed `internal/trayicon/trayicon.png`; Windows embeds `trayicon.ico` (`systray` cannot load PNG). Regenerate with `python3 scripts/generate-icon.py`
 
-## Roadmap
+### Roadmap
 
-1. Art polish / Gopher detail  
-2. PPA `ubuntu-tools`: upload only on request (`make ppa-series` / `dput`)  
-3. Real Mac smoke · SignPath when the project is accepted  
-4. Browser pack  
+1. Items, profiles, drag, yearly birthdays and text undo
+2. Week export, month import, ICS and calendar sync
+3. Art polish / Gopher detail · fridge / TV mode
+4. Flatpak, Snap, AppImageHub and Microsoft Store recipes (not publishing yet)
+5. PPA and GitHub Release: only on request
+6. Real Mac smoke · SignPath when the project is accepted
 
-Notes: undo = marker strokes / clear only; CSV/XLSX import = desktop app (not the Vite mock).
-
-## License
-
-[MIT](LICENSE)
+Notes: board undo = strokes / clear; text uses the field undo.

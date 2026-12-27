@@ -1,14 +1,50 @@
 # Changelog
 
-Formato Keep a Changelog + SemVer `vMAJOR.MINOR.PATCH` (tags `v1.x.y`).
+Novedades y cambios de DayFlow, de la versión más reciente a la más antigua.
 
-Desde **v1.0.0**:
-- Feature nueva → `MINOR + 1` y `PATCH = 0`
-- Bug, corrección o mejora → `PATCH + 1`
-- Tras publicar, los patch siguen sumando; una feature posterior sube MINOR y reinicia PATCH
-- MAJOR solo a pedido o tras un refactor / rediseño grande
+## [1.5.0] — 2026-12-27
 
-Cálculo desde `v1.0.0`: feature de edición → patch undo/import/tooltips/icono → feature de guía y ayudas (`v1.2.0`) → corrección de la lengua del icono (`v1.2.1`) → instalador Windows con alcance e idiomas (`1.2.2`) → AppImage, Windows x86 y scripts macOS (`1.3.0`) → atajos, accesibilidad y rendimiento (`1.3.1`) → firma Windows obligatoria al generar (`1.3.2`) → audit npm y allowScripts = **1.3.3**.
+Sin publicar. Browser pack junto a la app de escritorio, vista Android por día o sección, menú Ayuda / Acerca de, e import CSV en el navegador. El fibrón oscurece solo el tramo que se vuelve a pasar.
+
+### Añadido
+
+- Browser pack: la misma pizarra en el navegador; la app de escritorio conserva bandeja y diálogos nativos. En el browser los datos quedan en `localStorage`.
+- Import de semana en el navegador: selector de `.csv`. El `.xlsx` sigue en el diálogo nativo de escritorio.
+- Vista Android / mobile (solo browser o viewport chico): día o sección, teclado del sistema, fibrón táctil y menú a ancho completo. El escritorio Wails no cambia de layout.
+- Menú **Ayuda** y **Acerca de…**: icono del README, desarrollador, GitHub y Discord.
+
+### Corregido
+
+- El fibrón ya no toma un trazo nuevo (la barra de la A) como si se hubiera remarcado todo el contorno.
+- Al pasar de nuevo por el mismo lugar, solo esa parte se oscurece (`strengths[]` por punto).
+- La mancha del fibrón pide 320 ms quieto (antes 160 ms).
+
+## [1.4.1] — 2026-12-27
+
+Sin publicar. En Linux se ocultan los avisos DRM del driver Intel en PCs híbridas; hay workaround WebKit para Ubuntu.
+
+### Mejorado
+
+- Arranque Linux: se silencian por defecto las líneas `DRM_IOCTL_VERSION, unsupported drm device…` del driver de medios Intel. `DAYFLOW_VERBOSE=1` las vuelve a mostrar.
+- Workaround Ubuntu: `DAYFLOW_WEBKIT_SAFE=1` desactiva el renderer DMA-BUF de WebKit (ventana negra, vacía o parpadeo).
+- Documentación: variables `DAYFLOW_*` en README y detalle técnico en `.cursor/docs/display.md`.
+
+## [1.4.0] — 2026-12-27
+
+Sin publicar. Fibrón con tinta por tramo, marcador de pizarra, lápiz gris, borrador tipo paño, paleta pineable y trazo visible mientras se escribe.
+
+### Añadido
+
+- Herramienta **Marcador**: negro de pizarra, grosor con ~20% de diferencia según velocidad, más fácil de borrar.
+- Paleta del fibrón: rueda / selector; rojo, azul y verde se personalizan y quedan pineados; el negro es fijo.
+- Cursores distintos según la herramienta.
+
+### Corregido
+
+- El trazo se ve mientras se escribe, no solo al soltar.
+- La tinta del fibrón ya no aclara lo ya escrito: se gasta en el tramo siguiente. Rápido se vacía antes; lento conserva color. Apoyar deja mancha; pasar por un trazo lo oscurece. Al soltar y volver a apoyar, la tinta vuelve al 100%.
+- Con el menú abierto, un clic afuera o en la pizarra lo cierra y empieza a trazar.
+- El lápiz queda en gris oscuro, sin la paleta del fibrón.
 
 ## [1.3.3] — 2026-12-27
 
@@ -142,3 +178,17 @@ Primera versión pública del almanaque digital de heladera.
 - Deshacer/rehacer cubre trazos y «limpiar»; el texto usa el undo del campo.
 - El import de plan requiere la app de escritorio (no el mock Vite en browser).
 - Publicación PPA / instalador Windows: scripts listos; upload bajo pedido.
+
+---
+
+## Versionado (desarrollo)
+
+Formato Keep a Changelog + SemVer `vMAJOR.MINOR.PATCH` (tags `v1.x.y`).
+
+Desde **v1.0.0**:
+- Feature nueva → `MINOR + 1` y `PATCH = 0`
+- Bug, corrección o mejora → `PATCH + 1`
+- Tras publicar, los patch siguen sumando; una feature posterior sube MINOR y reinicia PATCH
+- MAJOR solo a pedido o tras un refactor / rediseño grande
+
+Cálculo desde `v1.0.0`: feature de edición → patch undo/import/tooltips/icono → feature de guía y ayudas (`v1.2.0`) → corrección de la lengua del icono (`v1.2.1`) → instalador Windows con alcance e idiomas (`1.2.2`) → AppImage, Windows x86 y scripts macOS (`1.3.0`) → atajos, accesibilidad y rendimiento (`1.3.1`) → firma Windows obligatoria al generar (`1.3.2`) → audit npm y allowScripts (`1.3.3`) → herramientas de pizarra y paleta (`1.4.0`) → arranque Linux más limpio (`1.4.1`) → browser pack, Android, Ayuda / Acerca de = **1.5.0**.
