@@ -1,23 +1,10 @@
 Unicode true
 
 ####
-## Please note: Template replacements don't work in this file. They are provided with default defines like
-## mentioned underneath.
-## If the keyword is not defined, "wails_tools.nsh" will populate them with the values from ProjectInfo.
-## If they are defined here, "wails_tools.nsh" will not touch them. This allows to use this project.nsi manually
-## from outside of Wails for debugging and development of the installer.
-##
-## For development first make a wails nsis build to populate the "wails_tools.nsh":
-## > wails build --target windows/amd64 --nsis
-## Then you can call makensis on this file with specifying the path to your binary:
-## For a AMD64 only installer:
-## > makensis -DARG_WAILS_AMD64_BINARY=..\..\bin\app.exe
-## For a ARM64 only installer:
-## > makensis -DARG_WAILS_ARM64_BINARY=..\..\bin\app.exe
-## For a installer with both architectures:
-## > makensis -DARG_WAILS_AMD64_BINARY=..\..\bin\app-amd64.exe -DARG_WAILS_ARM64_BINARY=..\..\bin\app-arm64.exe
-####
-## The following information is taken from the ProjectInfo file, but they can be overwritten here.
+## Plantilla NSIS de DayFlow.
+## Producto y arquitectura: dayflow.nsh (amd64 y 386). wails_tools.nsh lo regenera Wails.
+## El instalador arranca sin admin: por defecto instala solo para el usuario.
+## Program Files pide elevación en ese momento.
 ####
 ## !define INFO_PROJECTNAME    "MyProject" # Default "{{.Name}}"
 ## !define INFO_COMPANYNAME    "MyCompany" # Default "{{.Info.CompanyName}}"
@@ -28,11 +15,16 @@ Unicode true
 ## !define PRODUCT_EXECUTABLE  "Application.exe"      # Default "${INFO_PROJECTNAME}.exe"
 ## !define UNINST_KEY_NAME     "UninstKeyInRegistry"  # Default "${INFO_COMPANYNAME}${INFO_PRODUCTNAME}"
 ####
-## !define REQUEST_EXECUTION_LEVEL "admin"            # Default "admin"  see also https://nsis.sourceforge.io/Docs/Chapter4.html
+## !define REQUEST_EXECUTION_LEVEL "user"
 ####
-## Include the wails tools
-####
-!include "wails_tools.nsh"
+
+# Sin admin al abrir; la instalación de sistema se eleva si hace falta.
+!define REQUEST_EXECUTION_LEVEL "user"
+!define UNINST_KEY_NAME "EMZApps.DayFlow"
+
+!include "dayflow.nsh"
+!include "nsDialogs.nsh"
+!include "LogicLib.nsh"
 
 # The version information for this two must consist of 4 parts
 VIProductVersion "${INFO_PRODUCTVERSION}.0"
@@ -52,71 +44,257 @@ ManifestDPIAware true
 
 !define MUI_ICON "..\icon.ico"
 !define MUI_UNICON "..\icon.ico"
-# !define MUI_WELCOMEFINISHPAGE_BITMAP "resources\leftimage.bmp" #Include this to add a bitmap on the left side of the Welcome Page. Must be a size of 164x314
-!define MUI_FINISHPAGE_NOAUTOCLOSE # Wait on the INSTFILES page so the user can take a look into the details of the installation steps
-!define MUI_ABORTWARNING # This will warn the user if they exit from the installer.
+!define MUI_FINISHPAGE_NOAUTOCLOSE
+!define MUI_ABORTWARNING
 
-!insertmacro MUI_PAGE_WELCOME # Welcome to the installer page.
-# !insertmacro MUI_PAGE_LICENSE "resources\eula.txt" # Adds a EULA page to the installer
-!insertmacro MUI_PAGE_DIRECTORY # In which folder install page.
-!insertmacro MUI_PAGE_INSTFILES # Installing page.
-!insertmacro MUI_PAGE_FINISH # Finished installation page.
+!define MUI_LANGDLL_REGISTRY_ROOT "HKCU"
+!define MUI_LANGDLL_REGISTRY_KEY "Software\EMZ Apps\DayFlow"
+!define MUI_LANGDLL_REGISTRY_VALUENAME "Installer Language"
+!define MUI_LANGDLL_ALLLANGUAGES
 
-!insertmacro MUI_UNPAGE_INSTFILES # Uinstalling page
+Var InstallAllUsers
+Var InstallModeRadioUser
+Var InstallModeRadioAll
+Var IsElevated
 
-!insertmacro MUI_LANGUAGE "English" # Set the Language of the installer
+!insertmacro MUI_PAGE_WELCOME
+Page custom ShowInstallMode LeaveInstallMode
+!insertmacro MUI_PAGE_DIRECTORY
+!insertmacro MUI_PAGE_INSTFILES
+!insertmacro MUI_PAGE_FINISH
 
-## The following two statements can be used to sign the installer and the uninstaller. The path to the binaries are provided in %1
-#!uninstfinalize 'signtool --file "%1"'
-#!finalize 'signtool --file "%1"'
+!insertmacro MUI_UNPAGE_CONFIRM
+!insertmacro MUI_UNPAGE_INSTFILES
+
+!insertmacro MUI_LANGUAGE "Spanish"
+!insertmacro MUI_LANGUAGE "English"
+
+LangString InstallModeTitle ${LANG_SPANISH} "Tipo de instalación"
+LangString InstallModeTitle ${LANG_ENGLISH} "Installation type"
+LangString InstallModeSubtitle ${LANG_SPANISH} "Elegí si DayFlow queda solo en tu usuario o para todo el sistema."
+LangString InstallModeSubtitle ${LANG_ENGLISH} "Choose whether DayFlow is installed just for you or for everyone on this PC."
+LangString InstallModeIntro ${LANG_SPANISH} "La instalación local no pide administrador. Program Files sí, porque es para todos los usuarios."
+LangString InstallModeIntro ${LANG_ENGLISH} "A local install does not need administrator rights. Program Files does, because it is for every user."
+LangString InstallModeUser ${LANG_SPANISH} "Instalar solo para este usuario"
+LangString InstallModeUser ${LANG_ENGLISH} "Install just for this user"
+LangString InstallModeAll ${LANG_SPANISH} "Instalar para todos los usuarios (Program Files)"
+LangString InstallModeAll ${LANG_ENGLISH} "Install for all users (Program Files)"
+LangString NeedAdmin ${LANG_SPANISH} "Para instalar DayFlow en Program Files hace falta permiso de administrador. Windows va a pedirlo ahora."
+LangString NeedAdmin ${LANG_ENGLISH} "Installing DayFlow in Program Files needs administrator permission. Windows will ask for it now."
+LangString NeedAdminUninstall ${LANG_SPANISH} "Para desinstalar DayFlow de Program Files hace falta permiso de administrador."
+LangString NeedAdminUninstall ${LANG_ENGLISH} "Uninstalling DayFlow from Program Files needs administrator permission."
+LangString ElevationCancelled ${LANG_SPANISH} "No se pudo obtener permiso de administrador. Podés volver a intentar o instalar solo para este usuario."
+LangString ElevationCancelled ${LANG_ENGLISH} "Administrator permission was not granted. You can try again or install just for this user."
 
 Name "${INFO_PRODUCTNAME}"
-OutFile "..\..\bin\${INFO_PROJECTNAME}-${ARCH}-installer.exe" # Name of the installer's file.
-!ifdef WAILS_INSTALL_SCOPE
-  !if "${WAILS_INSTALL_SCOPE}" == "user"
-    InstallDir "$LOCALAPPDATA\Programs\${INFO_PRODUCTNAME}"
-  !else
-    InstallDir "$PROGRAMFILES64\${INFO_COMPANYNAME}\${INFO_PRODUCTNAME}"
-  !endif
-!else
-  InstallDir "$PROGRAMFILES64\${INFO_COMPANYNAME}\${INFO_PRODUCTNAME}"
-!endif # Default installing folder ($PROGRAMFILES is Program Files folder).
-ShowInstDetails show # This will always show the installation details.
+OutFile "..\..\bin\${INFO_PROJECTNAME}-${ARCH}-installer.exe"
+InstallDir "$LOCALAPPDATA\Programs\${INFO_PRODUCTNAME}"
+ShowInstDetails show
+
+Function IsProcessElevated
+  System::Call 'shell32::IsUserAnAdmin() i .r0'
+  StrCpy $IsElevated $0
+FunctionEnd
+
+Function ApplyInstallMode
+  ${If} $InstallAllUsers == "1"
+    SetShellVarContext all
+    StrCpy $INSTDIR "${DAYFLOW_PROGRAMFILES}\${INFO_COMPANYNAME}\${INFO_PRODUCTNAME}"
+  ${Else}
+    SetShellVarContext current
+    StrCpy $INSTDIR "$LOCALAPPDATA\Programs\${INFO_PRODUCTNAME}"
+  ${EndIf}
+FunctionEnd
+
+Function RelaunchElevated
+  ExecShell "runas" "$EXEPATH" "/AllUsers /LANG=$LANGUAGE"
+  ${If} ${Errors}
+    MessageBox MB_OK|MB_ICONEXCLAMATION "$(ElevationCancelled)"
+    Abort
+  ${EndIf}
+  Quit
+FunctionEnd
 
 Function .onInit
-   !insertmacro wails.checkArchitecture
+  !insertmacro dayflow.checkArchitecture
+  !insertmacro MUI_LANGDLL_DISPLAY
+
+  StrCpy $InstallAllUsers "0"
+  ${GetParameters} $R9
+  ClearErrors
+  ${GetOptions} $R9 "/AllUsers" $0
+  ${IfNot} ${Errors}
+    StrCpy $InstallAllUsers "1"
+  ${EndIf}
+
+  ${If} $InstallAllUsers == "1"
+    Call IsProcessElevated
+    ${If} $IsElevated != "1"
+      MessageBox MB_OK|MB_ICONINFORMATION "$(NeedAdmin)"
+      Call RelaunchElevated
+    ${EndIf}
+  ${EndIf}
+
+  Call ApplyInstallMode
+FunctionEnd
+
+Function ShowInstallMode
+  ${GetParameters} $R9
+  ClearErrors
+  ${GetOptions} $R9 "/AllUsers" $0
+  ${IfNot} ${Errors}
+    Abort
+  ${EndIf}
+
+  !insertmacro MUI_HEADER_TEXT "$(InstallModeTitle)" "$(InstallModeSubtitle)"
+
+  nsDialogs::Create 1018
+  Pop $0
+  ${If} $0 == error
+    Abort
+  ${EndIf}
+
+  ${NSD_CreateLabel} 0 0 100% 36u "$(InstallModeIntro)"
+  Pop $1
+
+  ${NSD_CreateRadioButton} 10u 46u 100% 12u "$(InstallModeUser)"
+  Pop $InstallModeRadioUser
+
+  ${NSD_CreateRadioButton} 10u 66u 100% 12u "$(InstallModeAll)"
+  Pop $InstallModeRadioAll
+
+  ${If} $InstallAllUsers == "1"
+    ${NSD_Check} $InstallModeRadioAll
+  ${Else}
+    ${NSD_Check} $InstallModeRadioUser
+  ${EndIf}
+
+  nsDialogs::Show
+FunctionEnd
+
+Function LeaveInstallMode
+  ${NSD_GetState} $InstallModeRadioAll $0
+  ${If} $0 == ${BST_CHECKED}
+    StrCpy $InstallAllUsers "1"
+    Call IsProcessElevated
+    ${If} $IsElevated != "1"
+      MessageBox MB_OK|MB_ICONINFORMATION "$(NeedAdmin)"
+      Call RelaunchElevated
+    ${EndIf}
+  ${Else}
+    StrCpy $InstallAllUsers "0"
+  ${EndIf}
+
+  Call ApplyInstallMode
+FunctionEnd
+
+Function WriteDayFlowUninstaller
+  WriteUninstaller "$INSTDIR\uninstall.exe"
+
+  SetRegView ${DAYFLOW_REGVIEW}
+  ${If} $InstallAllUsers == "1"
+    WriteRegStr HKLM "${UNINST_KEY}" "Publisher" "${INFO_COMPANYNAME}"
+    WriteRegStr HKLM "${UNINST_KEY}" "DisplayName" "${INFO_PRODUCTNAME}"
+    WriteRegStr HKLM "${UNINST_KEY}" "DisplayVersion" "${INFO_PRODUCTVERSION}"
+    WriteRegStr HKLM "${UNINST_KEY}" "DisplayIcon" "$INSTDIR\${PRODUCT_EXECUTABLE}"
+    WriteRegStr HKLM "${UNINST_KEY}" "UninstallString" "$\"$INSTDIR\uninstall.exe$\""
+    WriteRegStr HKLM "${UNINST_KEY}" "QuietUninstallString" "$\"$INSTDIR\uninstall.exe$\" /S"
+    WriteRegStr HKLM "${UNINST_KEY}" "InstallLocation" "$INSTDIR"
+  ${Else}
+    WriteRegStr HKCU "${UNINST_KEY}" "Publisher" "${INFO_COMPANYNAME}"
+    WriteRegStr HKCU "${UNINST_KEY}" "DisplayName" "${INFO_PRODUCTNAME}"
+    WriteRegStr HKCU "${UNINST_KEY}" "DisplayVersion" "${INFO_PRODUCTVERSION}"
+    WriteRegStr HKCU "${UNINST_KEY}" "DisplayIcon" "$INSTDIR\${PRODUCT_EXECUTABLE}"
+    WriteRegStr HKCU "${UNINST_KEY}" "UninstallString" "$\"$INSTDIR\uninstall.exe$\""
+    WriteRegStr HKCU "${UNINST_KEY}" "QuietUninstallString" "$\"$INSTDIR\uninstall.exe$\" /S"
+    WriteRegStr HKCU "${UNINST_KEY}" "InstallLocation" "$INSTDIR"
+  ${EndIf}
+
+  ${GetSize} "$INSTDIR" "/S=0K" $0 $1 $2
+  IntFmt $0 "0x%08X" $0
+  ${If} $InstallAllUsers == "1"
+    WriteRegDWORD HKLM "${UNINST_KEY}" "EstimatedSize" "$0"
+  ${Else}
+    WriteRegDWORD HKCU "${UNINST_KEY}" "EstimatedSize" "$0"
+  ${EndIf}
+FunctionEnd
+
+Function un.onInit
+  !insertmacro MUI_UNGETLANGUAGE
+
+  StrCpy $InstallAllUsers "0"
+  SetRegView ${DAYFLOW_REGVIEW}
+  ReadRegStr $0 HKLM "${UNINST_KEY}" "DisplayName"
+  ${If} $0 != ""
+    StrCpy $InstallAllUsers "1"
+  ${EndIf}
+
+  ${If} $InstallAllUsers == "1"
+    Call un.IsProcessElevated
+    ${If} $IsElevated != "1"
+      MessageBox MB_OK|MB_ICONINFORMATION "$(NeedAdminUninstall)"
+      Call un.RelaunchElevated
+    ${EndIf}
+    SetShellVarContext all
+  ${Else}
+    SetShellVarContext current
+  ${EndIf}
+FunctionEnd
+
+Function un.IsProcessElevated
+  System::Call 'shell32::IsUserAnAdmin() i .r0'
+  StrCpy $IsElevated $0
+FunctionEnd
+
+Function un.RelaunchElevated
+  ExecShell "runas" "$EXEPATH" "/LANG=$LANGUAGE"
+  ${If} ${Errors}
+    MessageBox MB_OK|MB_ICONEXCLAMATION "$(ElevationCancelled)"
+    Abort
+  ${EndIf}
+  Quit
 FunctionEnd
 
 Section
-    !insertmacro wails.setShellContext
+  Call ApplyInstallMode
 
-    !insertmacro wails.webview2runtime
+  !insertmacro dayflow.webview2runtime
 
-    SetOutPath $INSTDIR
+  SetOutPath $INSTDIR
 
-    !insertmacro wails.files
+  !insertmacro dayflow.files
 
-    CreateShortcut "$SMPROGRAMS\${INFO_PRODUCTNAME}.lnk" "$INSTDIR\${PRODUCT_EXECUTABLE}"
-    CreateShortCut "$DESKTOP\${INFO_PRODUCTNAME}.lnk" "$INSTDIR\${PRODUCT_EXECUTABLE}"
+  CreateShortcut "$SMPROGRAMS\${INFO_PRODUCTNAME}.lnk" "$INSTDIR\${PRODUCT_EXECUTABLE}"
+  CreateShortCut "$DESKTOP\${INFO_PRODUCTNAME}.lnk" "$INSTDIR\${PRODUCT_EXECUTABLE}"
 
-    !insertmacro wails.associateFiles
-    !insertmacro wails.associateCustomProtocols
+  !insertmacro dayflow.associateFiles
+  !insertmacro dayflow.associateCustomProtocols
 
-    !insertmacro wails.writeUninstaller
+  Call WriteDayFlowUninstaller
 SectionEnd
 
 Section "uninstall"
-    !insertmacro wails.setShellContext
+  ${If} $InstallAllUsers == "1"
+    SetShellVarContext all
+  ${Else}
+    SetShellVarContext current
+  ${EndIf}
 
-    RMDir /r "$AppData\${PRODUCT_EXECUTABLE}" # Remove the WebView2 DataPath
+  # No borrar ~/.config/dayflow: son los datos de la pizarra.
+  RMDir /r $INSTDIR
 
-    RMDir /r $INSTDIR
+  Delete "$SMPROGRAMS\${INFO_PRODUCTNAME}.lnk"
+  Delete "$DESKTOP\${INFO_PRODUCTNAME}.lnk"
 
-    Delete "$SMPROGRAMS\${INFO_PRODUCTNAME}.lnk"
-    Delete "$DESKTOP\${INFO_PRODUCTNAME}.lnk"
+  !insertmacro dayflow.unassociateFiles
+  !insertmacro dayflow.unassociateCustomProtocols
 
-    !insertmacro wails.unassociateFiles
-    !insertmacro wails.unassociateCustomProtocols
+  Delete "$INSTDIR\uninstall.exe"
 
-    !insertmacro wails.deleteUninstaller
+  SetRegView ${DAYFLOW_REGVIEW}
+  ${If} $InstallAllUsers == "1"
+    DeleteRegKey HKLM "${UNINST_KEY}"
+  ${Else}
+    DeleteRegKey HKCU "${UNINST_KEY}"
+  ${EndIf}
 SectionEnd
