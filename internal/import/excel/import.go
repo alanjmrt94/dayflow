@@ -33,6 +33,12 @@ func ImportWeek(path, weekID, themeID string) (domain.WeekPlan, error) {
 	plan.Shopping = nil
 	plan.DontForget = nil
 
+	if info, statErr := os.Stat(path); statErr != nil {
+		return domain.WeekPlan{}, statErr
+	} else if info.Size() > 8<<20 {
+		return domain.WeekPlan{}, fmt.Errorf("el archivo supera 8 MiB")
+	}
+
 	ext := strings.ToLower(filepath.Ext(path))
 	var rows [][]string
 	var err error
@@ -91,12 +97,18 @@ func readCSV(path string) ([][]string, error) {
 }
 
 func detectComma(path string) rune {
-	data, err := os.ReadFile(path)
-	if err != nil || len(data) == 0 {
+	f, err := os.Open(path)
+	if err != nil {
+		return ','
+	}
+	defer f.Close()
+	buf := make([]byte, 4096)
+	n, _ := f.Read(buf)
+	if n == 0 {
 		return ','
 	}
 	// Peek first line for ; vs ,
-	line := string(data)
+	line := string(buf[:n])
 	if i := strings.IndexAny(line, "\r\n"); i >= 0 {
 		line = line[:i]
 	}

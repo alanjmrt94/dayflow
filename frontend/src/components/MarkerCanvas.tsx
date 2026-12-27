@@ -110,34 +110,59 @@ function eraseAlong(strokes: MarkerStroke[], path: Point[]): MarkerStroke[] {
 
 export function MarkerCanvas({ strokes, color, tool, drawingEnabled, onChange, onStrokeStart }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const committedRef = useRef<HTMLCanvasElement | null>(null);
   const drawing = useRef(false);
   const current = useRef<MarkerStroke | null>(null);
   const erasePath = useRef<Point[]>([]);
   const lastTime = useRef(0);
   const lastPoint = useRef<Point | null>(null);
+  const rafRef = useRef(0);
   const strokesRef = useRef(strokes);
   strokesRef.current = strokes;
 
-  const paint = () => {
+  const viewSize = () => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    if (!canvas) return null;
     const rect = canvas.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
-    const w = rect.width;
-    const h = rect.height;
-    if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
-      canvas.width = Math.floor(w * dpr);
-      canvas.height = Math.floor(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { canvas, w: rect.width, h: rect.height, dpr: window.devicePixelRatio || 1 };
+  };
+
+  const syncCanvasSize = (canvas: HTMLCanvasElement, w: number, h: number, dpr: number) => {
+    const pw = Math.floor(w * dpr);
+    const ph = Math.floor(h * dpr);
+    if (canvas.width !== pw || canvas.height !== ph) {
+      canvas.width = pw;
+      canvas.height = ph;
     }
-    ctx.clearRect(0, 0, w, h);
+    const ctx = canvas.getContext("2d");
+    ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return ctx;
+  };
+
+  const paintCommitted = () => {
+    const size = viewSize();
+    if (!size) return;
+    if (!committedRef.current) committedRef.current = document.createElement("canvas");
+    const layer = committedRef.current;
+    const ctx = syncCanvasSize(layer, size.w, size.h, size.dpr);
+    if (!ctx) return;
+    ctx.clearRect(0, 0, size.w, size.h);
     for (const s of strokesRef.current) {
-      drawStroke(ctx, s, w, h);
+      drawStroke(ctx, s, size.w, size.h);
+    }
+  };
+
+  const paint = () => {
+    const size = viewSize();
+    if (!size) return;
+    const ctx = syncCanvasSize(size.canvas, size.w, size.h, size.dpr);
+    if (!ctx) return;
+    ctx.clearRect(0, 0, size.w, size.h);
+    if (committedRef.current) {
+      ctx.drawImage(committedRef.current, 0, 0, size.w, size.h);
     }
     if (current.current && tool !== "eraser") {
-      drawStroke(ctx, current.current, w, h);
+      drawStroke(ctx, current.current, size.w, size.h);
     }
     if (tool === "eraser" && erasePath.current.length > 1) {
       ctx.save();
@@ -146,18 +171,33 @@ export function MarkerCanvas({ strokes, color, tool, drawingEnabled, onChange, o
       ctx.lineCap = "round";
       ctx.beginPath();
       const ep = erasePath.current;
-      ctx.moveTo(ep[0].x * w, ep[0].y * h);
-      for (let i = 1; i < ep.length; i++) ctx.lineTo(ep[i].x * w, ep[i].y * h);
+      ctx.moveTo(ep[0].x * size.w, ep[0].y * size.h);
+      for (let i = 1; i < ep.length; i++) ctx.lineTo(ep[i].x * size.w, ep[i].y * size.h);
       ctx.stroke();
       ctx.restore();
     }
   };
 
+  const schedulePaint = () => {
+    if (rafRef.current) return;
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = 0;
+      paint();
+    });
+  };
+
   useEffect(() => {
+    paintCommitted();
     paint();
-    const onResize = () => paint();
+    const onResize = () => {
+      paintCommitted();
+      paint();
+    };
     window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
   }, [strokes, tool]);
 
   const toNorm = (e: React.PointerEvent): Point => {
@@ -180,7 +220,7 @@ export function MarkerCanvas({ strokes, color, tool, drawingEnabled, onChange, o
 
     if (tool === "eraser") {
       erasePath.current = [p];
-      paint();
+      schedulePaint();
       return;
     }
 
@@ -194,7 +234,7 @@ export function MarkerCanvas({ strokes, color, tool, drawingEnabled, onChange, o
       tool,
       strength: 1,
     };
-    paint();
+    schedulePaint();
   };
 
   const onPointerMove = (e: React.PointerEvent) => {
@@ -203,8 +243,7 @@ export function MarkerCanvas({ strokes, color, tool, drawingEnabled, onChange, o
 
     if (tool === "eraser") {
       erasePath.current.push(p);
-      // live erase preview by temporarily filtering
-      paint();
+      schedulePaint();
       return;
     }
 
@@ -220,7 +259,7 @@ export function MarkerCanvas({ strokes, color, tool, drawingEnabled, onChange, o
     current.current.points.push(p);
     lastPoint.current = p;
     lastTime.current = now;
-    paint();
+    schedulePaint();
   };
 
   const endStroke = () => {
@@ -234,6 +273,7 @@ export function MarkerCanvas({ strokes, color, tool, drawingEnabled, onChange, o
         onChange(eraseAlong(strokesRef.current, path));
       }
       lastPoint.current = null;
+      paintCommitted();
       paint();
       return;
     }
@@ -262,13 +302,11 @@ export function MarkerCanvas({ strokes, color, tool, drawingEnabled, onChange, o
           };
         });
         onChange(next);
-        paint();
         return;
       }
     }
 
     onChange([...strokesRef.current, draft]);
-    paint();
   };
 
   const cursor =
@@ -279,6 +317,8 @@ export function MarkerCanvas({ strokes, color, tool, drawingEnabled, onChange, o
       ref={canvasRef}
       className={`marker-canvas${drawingEnabled ? " marker-canvas--active" : ""}`}
       style={cursor ? { cursor } : undefined}
+      aria-hidden={!drawingEnabled}
+      aria-label={drawingEnabled ? "Lienzo del fibrón" : undefined}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={endStroke}

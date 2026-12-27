@@ -23,6 +23,15 @@ import "./App.css";
 const HIDE_MS = 2800;
 const SAVE_MS = 150;
 
+function afterIdle(fn: () => void) {
+  const ric = window.requestIdleCallback;
+  if (typeof ric === "function") {
+    ric(() => fn(), { timeout: 500 });
+    return;
+  }
+  window.setTimeout(fn, 0);
+}
+
 async function windowMinimise() {
   try {
     const rt = await import("../wailsjs/runtime/runtime");
@@ -154,7 +163,6 @@ export default function App() {
       }
       weekRef.current = next; // sync para flush inmediato (blur / cierre)
       setWeek(next);
-      setStatus("…");
     },
     [weekHistory],
   );
@@ -166,7 +174,6 @@ export default function App() {
       }
       monthRef.current = next;
       setMonth(next);
-      setStatus("…");
     },
     [monthHistory],
   );
@@ -191,16 +198,30 @@ export default function App() {
       if (typeof s.guideSeen !== "boolean") s.guideSeen = false;
       setSettings(s);
       if (!s.guideSeen) setHelpOpen(true);
-      setView(s.defaultView || "week");
+      const initialView = s.defaultView || "week";
+      setView(initialView);
       setWeekId(wId);
       setMonthId(mId);
-      const [w, m] = await Promise.all([api.getWeek(wId), api.getMonth(mId)]);
-      if (!w.themeId) w.themeId = s.themeId;
-      skipWeekSave.current = true;
-      skipMonthSave.current = true;
-      setWeek(w);
-      setMonth(m);
-      setReady(true);
+      // Primero la vista visible; la otra se carga después.
+      if (initialView === "month") {
+        const m = await api.getMonth(mId);
+        skipMonthSave.current = true;
+        setMonth(m);
+        setReady(true);
+        const w = await api.getWeek(wId);
+        if (!w.themeId) w.themeId = s.themeId;
+        skipWeekSave.current = true;
+        setWeek(w);
+      } else {
+        const w = await api.getWeek(wId);
+        if (!w.themeId) w.themeId = s.themeId;
+        skipWeekSave.current = true;
+        setWeek(w);
+        setReady(true);
+        const m = await api.getMonth(mId);
+        skipMonthSave.current = true;
+        setMonth(m);
+      }
     })();
   }, []);
 
@@ -213,7 +234,9 @@ export default function App() {
     if (weekTimer.current) window.clearTimeout(weekTimer.current);
     weekTimer.current = window.setTimeout(() => {
       weekTimer.current = null;
-      void flushWeek();
+      afterIdle(() => {
+        void flushWeek();
+      });
     }, SAVE_MS);
     return () => {
       if (weekTimer.current) {
@@ -232,7 +255,9 @@ export default function App() {
     if (monthTimer.current) window.clearTimeout(monthTimer.current);
     monthTimer.current = window.setTimeout(() => {
       monthTimer.current = null;
-      void flushMonth();
+      afterIdle(() => {
+        void flushMonth();
+      });
     }, SAVE_MS);
     return () => {
       if (monthTimer.current) {
@@ -334,13 +359,75 @@ export default function App() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Tab") {
+        setChromeVisible(true);
+        if (hideTimer.current) window.clearTimeout(hideTimer.current);
+      }
+
+      if (e.key === "Escape") {
+        if (helpOpen) return;
+        if (panelOpen) {
+          e.preventDefault();
+          setPanelOpen(false);
+          bumpChrome();
+          return;
+        }
+        if (drawMode) {
+          e.preventDefault();
+          setDrawMode(false);
+        }
+        return;
+      }
+
+      if (e.key === "F1") {
+        e.preventDefault();
+        setHelpOpen(true);
+        setPanelOpen(false);
+        setChromeVisible(true);
+        return;
+      }
+
       const mod = e.ctrlKey || e.metaKey;
       if (!mod) return;
       const t = e.target;
-      if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement) {
+      const inField = t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement;
+      const key = e.key.toLowerCase();
+
+      if (key === "s") {
+        e.preventDefault();
+        void flushAll();
+        return;
+      }
+      if (key === "," || key === ".") {
+        e.preventDefault();
+        togglePanel();
+        return;
+      }
+      if (key === "1") {
+        e.preventDefault();
+        setViewAndPersist("week");
+        return;
+      }
+      if (key === "2") {
+        e.preventDefault();
+        setViewAndPersist("month");
+        return;
+      }
+      if (key === "i") {
+        e.preventDefault();
+        void importWeekPlan();
+        return;
+      }
+      if (!inField && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+        e.preventDefault();
+        const delta = e.key === "ArrowLeft" ? -1 : 1;
+        if (view === "week") void goWeek(delta);
+        else void goMonth(delta);
+        return;
+      }
+      if (inField) {
         return; // undo nativo del renglón
       }
-      const key = e.key.toLowerCase();
       if (key === "z" && !e.shiftKey) {
         e.preventDefault();
         doUndo();
@@ -351,7 +438,7 @@ export default function App() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [doUndo, doRedo]);
+  }, [doUndo, doRedo, helpOpen, panelOpen, drawMode, view, weekId, monthId, bumpChrome, flushAll]);
 
   const theme = useMemo(() => {
     const id = settings?.themeId || "minimal";
@@ -433,6 +520,7 @@ export default function App() {
       return;
     }
     try {
+      setStatus("Importando…");
       const plan = await api.importWeekDialog(weekId);
       if (!plan) {
         setStatus("Importación cancelada (solo app de escritorio)");
@@ -454,6 +542,9 @@ export default function App() {
     await api.hideToTray();
   };
 
+  const onWeekText = useCallback((p: WeekPlan) => commitWeek(p, false), [commitWeek]);
+  const onMonthText = useCallback((p: MonthPlan) => commitMonth(p, false), [commitMonth]);
+
   const persistWindowSize = (w: number, h: number) => {
     if (!settings) return;
     const next = { ...settings, windowWidth: w, windowHeight: h };
@@ -461,13 +552,15 @@ export default function App() {
     void api.saveSettings(next).catch(console.error);
   };
 
-  const closeHelp = () => {
+  const closeHelp = useCallback(() => {
     setHelpOpen(false);
-    if (!settings || settings.guideSeen) return;
-    const next = { ...settings, guideSeen: true };
-    setSettings(next);
-    void api.saveSettings(next).catch(console.error);
-  };
+    setSettings((prev) => {
+      if (!prev || prev.guideSeen) return prev;
+      const next = { ...prev, guideSeen: true };
+      void api.saveSettings(next).catch(console.error);
+      return next;
+    });
+  }, []);
 
   const openHelp = () => {
     setHelpOpen(true);
@@ -496,7 +589,7 @@ export default function App() {
     if (hideTimer.current) window.clearTimeout(hideTimer.current);
   };
 
-  if (!ready || !settings || !week || !month) {
+  if (!ready || !settings || (view === "week" && !week) || (view === "month" && !month)) {
     return (
       <div className="boot">
         <p>Cargando DayFlow…</p>
@@ -535,14 +628,19 @@ export default function App() {
         onPointerLeave={() => {
           if (!panelOpen) bumpChrome();
         }}
+        onFocusCapture={() => {
+          setChromeVisible(true);
+          if (hideTimer.current) window.clearTimeout(hideTimer.current);
+        }}
       >
         <div className="chrome-bar" style={{ ["--wails-draggable" as string]: "no-drag" }}>
           <button
             type="button"
             className={`fibron-btn${drawMode ? " active" : ""}${panelOpen ? " open" : ""}`}
             onClick={togglePanel}
-            title="Herramientas y opciones"
+            title="Herramientas y opciones (Ctrl+,)"
             aria-expanded={panelOpen}
+            aria-controls="dayflow-panel"
           >
             <span className="fibron-swatch" style={{ background: markerColor }} />
             {toolLabel}
@@ -557,6 +655,7 @@ export default function App() {
               else enableDraw(drawTool);
             }}
             title={drawMode ? "Dejar de dibujar" : "Empezar a dibujar"}
+            aria-pressed={drawMode}
           >
             {drawMode ? "ON" : "OFF"}
           </button>
@@ -564,6 +663,7 @@ export default function App() {
           <span
             className="chrome-status"
             role="status"
+            aria-live="polite"
             title="Estado del guardado y de las acciones"
           >
             {status}
@@ -583,7 +683,13 @@ export default function App() {
         </div>
 
         {panelOpen && (
-          <div className="chrome-panel" style={{ ["--wails-draggable" as string]: "no-drag" }}>
+          <div
+            id="dayflow-panel"
+            className="chrome-panel"
+            role="region"
+            aria-label="Herramientas y opciones"
+            style={{ ["--wails-draggable" as string]: "no-drag" }}
+          >
             <div className="panel-row">
               <span className="panel-label">Herramienta</span>
               <div className="seg seg--tools">
@@ -592,6 +698,7 @@ export default function App() {
                   className={drawTool === "marker" && drawMode ? "active" : ""}
                   onClick={() => enableDraw("marker")}
                   title="Fibrón: remarcar refuerza el trazo (hasta 6)"
+                  aria-pressed={drawTool === "marker" && drawMode}
                 >
                   Fibrón
                 </button>
@@ -600,6 +707,7 @@ export default function App() {
                   className={drawTool === "pencil" && drawMode ? "active" : ""}
                   onClick={() => enableDraw("pencil")}
                   title="Lápiz: trazo fino para anotar"
+                  aria-pressed={drawTool === "pencil" && drawMode}
                 >
                   Lápiz
                 </button>
@@ -608,6 +716,7 @@ export default function App() {
                   className={drawTool === "eraser" && drawMode ? "active" : ""}
                   onClick={() => enableDraw("eraser")}
                   title="Borrador: borra los trazos que toca"
+                  aria-pressed={drawTool === "eraser" && drawMode}
                 >
                   Borrador
                 </button>
@@ -638,7 +747,8 @@ export default function App() {
                   type="button"
                   className={view === "week" ? "active" : ""}
                   onClick={() => setViewAndPersist("week")}
-                  title="Pizarra semanal: días, metas y notas"
+                  title="Pizarra semanal: días, metas y notas (Ctrl+1)"
+                  aria-pressed={view === "week"}
                 >
                   Semana
                 </button>
@@ -646,7 +756,8 @@ export default function App() {
                   type="button"
                   className={view === "month" ? "active" : ""}
                   onClick={() => setViewAndPersist("month")}
-                  title="Almanaque del mes y notas en el margen"
+                  title="Almanaque del mes y notas en el margen (Ctrl+2)"
+                  aria-pressed={view === "month"}
                 >
                   Mes
                 </button>
@@ -790,22 +901,22 @@ export default function App() {
 
       <main className="stage">
         <div className="board-frame">
-          {view === "week" ? (
+          {view === "week" && week ? (
             <WeeklyBoard
               plan={week}
               theme={theme}
               autoCapitalize={settings.autoCapitalize !== false}
-              onChange={(p) => commitWeek(p, false) /* texto: undo nativo del input */}
+              onChange={onWeekText /* texto: undo nativo del input */}
             />
-          ) : (
+          ) : month ? (
             <MonthAlmanac
               plan={month}
               autoCapitalize={settings.autoCapitalize !== false}
-              onChange={(p) => commitMonth(p, false)}
+              onChange={onMonthText}
             />
-          )}
+          ) : null}
           <MarkerCanvas
-            strokes={view === "week" ? week.strokes : month.strokes}
+            strokes={view === "week" ? week?.strokes || [] : month?.strokes || []}
             color={markerColor}
             tool={drawTool}
             drawingEnabled={drawMode}

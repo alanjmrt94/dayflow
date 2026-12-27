@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { memo, useCallback, useMemo, useRef } from "react";
 import type { MonthPlan } from "../types";
 import { RuledLines } from "./RuledLines";
 
@@ -9,6 +9,7 @@ type Props = {
 };
 
 const WEEKDAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+const EMPTY_LINES = ["", ""];
 
 function buildGrid(monthId: string): { date: string | null; dayNum: number | null }[] {
   const [y, m] = monthId.split("-").map(Number);
@@ -37,24 +38,65 @@ function monthTitle(monthId: string): string {
   return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
+const MonthCell = memo(function MonthCell({
+  date,
+  dayNum,
+  lines,
+  autoCapitalize,
+  onSetLines,
+}: {
+  date: string;
+  dayNum: number | null;
+  lines: string[];
+  autoCapitalize: boolean;
+  onSetLines: (date: string, lines: string[]) => void;
+}) {
+  return (
+    <div className="almanac-cell">
+      <span className="almanac-daynum">{dayNum}</span>
+      <RuledLines
+        autoCapitalize={autoCapitalize}
+        values={lines}
+        onChange={(next) => onSetLines(date, next)}
+        className="almanac-lines"
+      />
+    </div>
+  );
+}, (prev, next) =>
+  prev.date === next.date &&
+  prev.dayNum === next.dayNum &&
+  prev.lines === next.lines &&
+  prev.autoCapitalize === next.autoCapitalize &&
+  prev.onSetLines === next.onSetLines,
+);
+
 export function MonthAlmanac({ plan, onChange, autoCapitalize = true }: Props) {
   const grid = useMemo(() => buildGrid(plan.monthId), [plan.monthId]);
+  const planRef = useRef(plan);
+  planRef.current = plan;
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
 
   const linesFor = (date: string): string[] => {
     const cell = plan.cells.find((c) => c.date === date);
-    return cell?.lines?.length ? cell.lines : ["", ""];
+    return cell?.lines?.length ? cell.lines : EMPTY_LINES;
   };
 
-  const setLines = (date: string, lines: string[]) => {
-    const others = plan.cells.filter((c) => c.date !== date);
-    onChange({ ...plan, cells: [...others, { date, lines }] });
-  };
+  const setLines = useCallback((date: string, lines: string[]) => {
+    const current = planRef.current;
+    const others = current.cells.filter((c) => c.date !== date);
+    onChangeRef.current({ ...current, cells: [...others, { date, lines }] });
+  }, []);
+
+  const setMarginNotes = useCallback((marginNotes: string[]) => {
+    onChangeRef.current({ ...planRef.current, marginNotes });
+  }, []);
 
   return (
     <div className="almanac">
       <header className="almanac-header">
         <h1 className="almanac-title">{monthTitle(plan.monthId)}</h1>
-        <p className="almanac-sub">Almanaque de la heladera · vista mensual</p>
+        <p className="almanac-sub">Almanaque de heladera · vista mensual</p>
       </header>
       <div className="almanac-body">
         <div className="almanac-grid-wrap">
@@ -68,15 +110,14 @@ export function MonthAlmanac({ plan, onChange, autoCapitalize = true }: Props) {
           <div className="almanac-grid">
             {grid.map((cell, i) =>
               cell.date ? (
-                <div key={cell.date} className="almanac-cell">
-                  <span className="almanac-daynum">{cell.dayNum}</span>
-                  <RuledLines
-                    autoCapitalize={autoCapitalize}
-                    values={linesFor(cell.date)}
-                    onChange={(lines) => setLines(cell.date!, lines)}
-                    className="almanac-lines"
-                  />
-                </div>
+                <MonthCell
+                  key={cell.date}
+                  date={cell.date}
+                  dayNum={cell.dayNum}
+                  lines={linesFor(cell.date)}
+                  autoCapitalize={autoCapitalize}
+                  onSetLines={setLines}
+                />
               ) : (
                 <div key={`e-${i}`} className="almanac-cell almanac-cell--empty" />
               ),
@@ -89,7 +130,7 @@ export function MonthAlmanac({ plan, onChange, autoCapitalize = true }: Props) {
           <RuledLines
             autoCapitalize={autoCapitalize}
             values={plan.marginNotes}
-            onChange={(marginNotes) => onChange({ ...plan, marginNotes })}
+            onChange={setMarginNotes}
           />
         </aside>
       </div>

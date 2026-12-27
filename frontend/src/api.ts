@@ -24,6 +24,15 @@ function hasWails(): boolean {
   return typeof window !== "undefined" && !!(window as unknown as { go?: unknown }).go;
 }
 
+let appModule: Promise<typeof import("../wailsjs/go/app/App")> | null = null;
+
+function loadApp() {
+  if (!appModule) {
+    appModule = import("../wailsjs/go/app/App");
+  }
+  return appModule;
+}
+
 /** Reads: Wails if available, else localStorage mock (browser-only). */
 async function bindRead<T>(fn: () => Promise<T>, fallback: () => T | Promise<T>): Promise<T> {
   if (!hasWails()) {
@@ -116,12 +125,12 @@ function asJSON<T>(value: unknown): T {
 }
 
 export async function listThemes(): Promise<ThemeInfo[]> {
-  const mod = await import("../wailsjs/go/app/App");
+  const mod = await loadApp();
   return bindRead(() => mod.ListThemes().then(asJSON<ThemeInfo[]>), () => THEMES);
 }
 
 export async function getSettings(): Promise<Settings> {
-  const mod = await import("../wailsjs/go/app/App");
+  const mod = await loadApp();
   return bindRead(
     () =>
       mod.GetSettings().then((raw) => {
@@ -149,7 +158,7 @@ export async function getSettings(): Promise<Settings> {
 }
 
 export async function hideToTray(): Promise<void> {
-  const mod = await import("../wailsjs/go/app/App");
+  const mod = await loadApp();
   try {
     await mod.HideToTray();
   } catch {
@@ -158,7 +167,7 @@ export async function hideToTray(): Promise<void> {
 }
 
 export async function saveSettings(settings: Settings): Promise<void> {
-  const mod = await import("../wailsjs/go/app/App");
+  const mod = await loadApp();
   return bindWrite(
     () => mod.SaveSettings(settings as never),
     () => {
@@ -168,26 +177,28 @@ export async function saveSettings(settings: Settings): Promise<void> {
 }
 
 export async function currentWeekId(): Promise<string> {
-  const mod = await import("../wailsjs/go/app/App");
+  const mod = await loadApp();
   return bindRead(() => mod.CurrentWeekID(), () => isoWeekId());
 }
 
 export async function currentMonthId(): Promise<string> {
-  const mod = await import("../wailsjs/go/app/App");
+  const mod = await loadApp();
   return bindRead(() => mod.CurrentMonthID(), () => monthId());
 }
 
 export async function getWeek(weekId: string): Promise<WeekPlan> {
-  const mod = await import("../wailsjs/go/app/App");
-  const settings = await getSettings();
+  const mod = await loadApp();
   return bindRead(
     () => mod.GetWeek(weekId).then(asJSON<WeekPlan>),
-    () => lsGet(`dayflow.week.${weekId}`, emptyWeek(weekId, settings.themeId)),
+    async () => {
+      const settings = await getSettings();
+      return lsGet(`dayflow.week.${weekId}`, emptyWeek(weekId, settings.themeId));
+    },
   );
 }
 
 export async function saveWeek(plan: WeekPlan): Promise<void> {
-  const mod = await import("../wailsjs/go/app/App");
+  const mod = await loadApp();
   return bindWrite(
     () => mod.SaveWeek(plan as never),
     () => {
@@ -197,7 +208,7 @@ export async function saveWeek(plan: WeekPlan): Promise<void> {
 }
 
 export async function getMonth(monthIdValue: string): Promise<MonthPlan> {
-  const mod = await import("../wailsjs/go/app/App");
+  const mod = await loadApp();
   return bindRead(
     () => mod.GetMonth(monthIdValue).then(asJSON<MonthPlan>),
     () => lsGet(`dayflow.month.${monthIdValue}`, emptyMonth(monthIdValue)),
@@ -205,7 +216,7 @@ export async function getMonth(monthIdValue: string): Promise<MonthPlan> {
 }
 
 export async function saveMonth(plan: MonthPlan): Promise<void> {
-  const mod = await import("../wailsjs/go/app/App");
+  const mod = await loadApp();
   return bindWrite(
     () => mod.SaveMonth(plan as never),
     () => {
@@ -215,7 +226,7 @@ export async function saveMonth(plan: MonthPlan): Promise<void> {
 }
 
 export async function shiftWeek(weekId: string, delta: number): Promise<string> {
-  const mod = await import("../wailsjs/go/app/App");
+  const mod = await loadApp();
   return bindRead(
     () => mod.ShiftWeek(weekId, delta),
     () => {
@@ -227,7 +238,7 @@ export async function shiftWeek(weekId: string, delta: number): Promise<string> 
 }
 
 export async function shiftMonth(id: string, delta: number): Promise<string> {
-  const mod = await import("../wailsjs/go/app/App");
+  const mod = await loadApp();
   return bindRead(
     () => mod.ShiftMonth(id, delta),
     () => {
@@ -241,7 +252,7 @@ export async function shiftMonth(id: string, delta: number): Promise<string> {
 /** Where JSON files live when running under Wails. */
 export async function configDir(): Promise<string> {
   if (!hasWails()) return "(localStorage — modo browser)";
-  const mod = await import("../wailsjs/go/app/App");
+  const mod = await loadApp();
   return mod.ConfigDir();
 }
 
@@ -253,7 +264,7 @@ export async function importWeekDialog(weekId: string): Promise<WeekPlan | null>
   if (!hasWails()) {
     return null;
   }
-  const mod = await import("../wailsjs/go/app/App");
+  const mod = await loadApp();
   const plan = await mod.ImportWeekDialog(weekId).then(asJSON<WeekPlan>);
   if (!plan?.weekId) {
     return null; // cancelado

@@ -1,6 +1,6 @@
-import { useRef, type KeyboardEvent, type ChangeEvent } from "react";
+import { memo, useRef, type KeyboardEvent, type ChangeEvent } from "react";
 import type { DayName } from "../types";
-import { DAY_ORDER } from "../types";
+import { DAY_LABELS, DAY_ORDER } from "../types";
 import { applyAutoCap, focusRuledInput, splitToFit } from "../ruledEdit";
 
 type Props = {
@@ -19,7 +19,7 @@ function focusDayFirst(day: DayName) {
   el?.focus();
 }
 
-export function RuledLines({
+function RuledLinesInner({
   values,
   onChange,
   className,
@@ -103,6 +103,9 @@ export function RuledLines({
           onKeyDown={(e) => handleKeyDown(i, e)}
           spellCheck={false}
           autoCapitalize={autoCapitalize ? "sentences" : "off"}
+          aria-label={
+            dayKey ? `${DAY_LABELS[dayKey]}, renglón ${i + 1}` : `Renglón ${i + 1}`
+          }
           title={
             v
               ? undefined
@@ -115,3 +118,13 @@ export function RuledLines({
     </div>
   );
 }
+
+export const RuledLines = memo(RuledLinesInner, (prev, next) => {
+  return (
+    prev.values === next.values &&
+    prev.onChange === next.onChange &&
+    prev.className === next.className &&
+    prev.autoCapitalize === next.autoCapitalize &&
+    prev.dayKey === next.dayKey
+  );
+});

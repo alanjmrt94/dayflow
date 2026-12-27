@@ -111,7 +111,8 @@ body,
     transform 0.28s ease;
 }
 
-.chrome-float--visible {
+.chrome-float--visible,
+.chrome-float:focus-within {
   opacity: 1;
   transform: translateY(0);
   pointer-events: auto;
@@ -770,6 +771,21 @@ body,
 
 .ruled-input:focus {
   background: rgba(255, 255, 200, 0.25);
+}
+
+button:focus-visible,
+.ruled-input:focus-visible,
+.theme-picker-btn:focus-visible,
+.help-close:focus-visible,
+.checklist input:focus-visible {
+  outline: 2px solid #2f6f7a;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chrome-float {
+    transition: none;
+  }
 }
 
 .important-col {

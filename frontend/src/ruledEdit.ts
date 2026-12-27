@@ -11,13 +11,18 @@ export function applyAutoCap(text: string): string {
 
 function measureWidth(input: HTMLInputElement, text: string): number {
   const style = getComputedStyle(input);
+  const font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
   const canvas = measureWidth.canvas || (measureWidth.canvas = document.createElement("canvas"));
   const ctx = canvas.getContext("2d");
   if (!ctx) return 0;
-  ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+  if (measureWidth.font !== font) {
+    ctx.font = font;
+    measureWidth.font = font;
+  }
   return ctx.measureText(text).width;
 }
 measureWidth.canvas = null as HTMLCanvasElement | null;
+measureWidth.font = "";
 
 function maxContentWidth(input: HTMLInputElement): number {
   const style = getComputedStyle(input);
@@ -30,6 +35,10 @@ function maxContentWidth(input: HTMLInputElement): number {
 export function splitToFit(input: HTMLInputElement, text: string): { left: string; right: string } | null {
   if (input.clientWidth < 8) return null;
   const max = maxContentWidth(input);
+  // Atajo barato: si el input no desborda, no hace falta medir glifo a glifo.
+  if (input.scrollWidth <= input.clientWidth + 1 && measureWidth(input, text) <= max) {
+    return null;
+  }
   if (measureWidth(input, text) <= max) return null;
 
   let cut = -1;

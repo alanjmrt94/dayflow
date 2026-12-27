@@ -1,4 +1,4 @@
-import { useRef, type ChangeEvent, type KeyboardEvent } from "react";
+import { memo, useRef, type ChangeEvent, type KeyboardEvent } from "react";
 import type { ChecklistItem } from "../types";
 import { applyAutoCap, focusRuledInput, splitToFit } from "../ruledEdit";
 
@@ -14,7 +14,7 @@ function emptyItem(): ChecklistItem {
   return { text: "", checked: false };
 }
 
-export function CheckList({
+function CheckListInner({
   items,
   onChange,
   autoCapitalize = true,
@@ -83,12 +83,13 @@ export function CheckList({
     }
 
     if (e.key === "Tab") {
-      e.preventDefault();
       const delta = e.shiftKey ? -1 : 1;
       const next = index + delta;
       if (next >= 0 && next < items.length) {
+        e.preventDefault();
         focusRuledInput(rootRef.current, next);
       }
+      // En el borde, Tab sale de la lista (panel, casillas, otros bloques).
     }
   };
 
@@ -115,6 +116,7 @@ export function CheckList({
             onKeyDown={(e) => handleKeyDown(i, e)}
             spellCheck={false}
             autoCapitalize={autoCapitalize ? "sentences" : "off"}
+            aria-label={`Ítem ${i + 1}`}
             title={item.text ? undefined : "Escribí acá · Enter baja · Tab cambia de ítem"}
           />
         </label>
@@ -122,3 +124,12 @@ export function CheckList({
     </div>
   );
 }
+
+export const CheckList = memo(CheckListInner, (prev, next) => {
+  return (
+    prev.items === next.items &&
+    prev.onChange === next.onChange &&
+    prev.autoCapitalize === next.autoCapitalize &&
+    prev.allowGrow === next.allowGrow
+  );
+});

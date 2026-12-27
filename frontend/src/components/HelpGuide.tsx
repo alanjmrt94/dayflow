@@ -1,9 +1,31 @@
+import { useEffect, useRef } from "react";
+
 type Props = {
   open: boolean;
   onClose: () => void;
 };
 
 export function HelpGuide({ open, onClose }: Props) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const lastFocus = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    lastFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      lastFocus.current?.focus();
+    };
+  }, [open, onClose]);
+
   if (!open) return null;
 
   return (
@@ -30,11 +52,23 @@ export function HelpGuide({ open, onClose }: Props) {
         <h3>Atajos</h3>
         <ul>
           <li>Ctrl+Z / Ctrl+Y en un renglón: deshacer o rehacer el texto</li>
-          <li>Deshacer y Rehacer del panel: trazos y limpiar</li>
+          <li>Ctrl+Z / Ctrl+Y fuera de un renglón: trazos y limpiar</li>
+          <li>Ctrl+1 / Ctrl+2: vista Semana o Mes</li>
+          <li>Ctrl+← / Ctrl+→: semana o mes anterior / siguiente</li>
+          <li>Ctrl+,: abrir o cerrar el panel</li>
+          <li>Ctrl+I: adjuntar plan de la semana</li>
+          <li>Ctrl+S: guardar ahora</li>
+          <li>F1: esta guía · Escape: cerrar guía, panel o fibrón</li>
           <li>Cerrar: a la bandeja; Salir está en el menú del icono</li>
         </ul>
 
-        <button type="button" className="help-close" onClick={onClose} title="Cerrar esta guía">
+        <button
+          ref={closeRef}
+          type="button"
+          className="help-close"
+          onClick={onClose}
+          title="Cerrar esta guía"
+        >
           Listo
         </button>
       </div>
