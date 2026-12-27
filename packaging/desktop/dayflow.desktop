@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=DayFlow
-Comment=Almanaque digital de la heladera
+Comment=Almanaque digital de heladera
 Comment[en]=Digital fridge almanac
 Exec=dayflow
 Icon=dayflow

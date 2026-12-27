@@ -1,7 +1,7 @@
 
 #!/usr/bin/env python3
 
-"""Generate DayFlow app icons in PNG and ICO formats."""
+"""Genera iconos de DayFlow: app PNG/ICO y bandeja PNG (Linux/macOS) + ICO (Windows)."""
 
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
@@ -33,6 +33,7 @@ TONGUE = "#E8707A"
 GRID = "#B0BEC4"
 SHADOW = "#A8DDE2"
 WHITE = "#FFFFFF"
+SMILE_BOX = (696, 727, 816, 798)
 
 
 def p(v):
@@ -60,6 +61,48 @@ def ellipse(draw, coords, fill, outline=None, width=0):
         outline=outline,
         width=p(width) if width else 0,
     )
+
+
+def smile_curve_y(x):
+    """Y of the lower smile arc at horizontal position x, in icon pixels."""
+    x0, y0, x1, y1 = SMILE_BOX
+    cx = (x0 + x1) / 2
+    cy = (y0 + y1) / 2
+    rx = (x1 - x0) / 2
+    ry = (y1 - y0) / 2
+    nx = (x - cx) / rx
+    if abs(nx) >= 1:
+        return None
+    return cy + ry * (1 - nx * nx) ** 0.5
+
+
+def draw_tongue_below_smile(dog):
+    """Draw the tongue and clip it where the smile curve crosses."""
+    tongue = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    td = ImageDraw.Draw(tongue)
+    rounded(td, (740, 758, 782, 842), 18, TONGUE)
+    td.line(
+        box((761, 786, 761, 826)),
+        fill="#C44E5D",
+        width=p(4),
+    )
+
+    mask = Image.new("L", (S, S), 0)
+    md = ImageDraw.Draw(mask)
+    x0, _, x1, y1 = SMILE_BOX
+    curve = []
+    for x in range(p(x0), p(x1) + 1):
+        y_curve = smile_curve_y(x / SS)
+        if y_curve is None:
+            continue
+        curve.append((x, p(y_curve)))
+    if curve:
+        bottom = p(y1) + p(56)
+        md.polygon(curve + [(curve[-1][0], bottom), (curve[0][0], bottom)], fill=255)
+
+    clipped = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    clipped.paste(tongue, (0, 0), mask)
+    dog.alpha_composite(clipped)
 
 
 def draw_puppy(img):
@@ -93,21 +136,16 @@ def draw_puppy(img):
     # Nose
     ellipse(d, (728, 706, 786, 750), INK)
 
-    # Smile
+    # Tongue behind the smile: only the part below the curve stays visible.
+    draw_tongue_below_smile(dog)
+
+    # Smile drawn last so the curve cuts across the tongue.
     d.arc(
-        box((696, 727, 816, 798)),
+        box(SMILE_BOX),
         start=5,
         end=175,
         fill=INK,
         width=p(10),
-    )
-
-    # Tongue
-    rounded(d, (740, 758, 782, 814), 18, TONGUE)
-    d.line(
-        box((761, 770, 761, 798)),
-        fill="#C44E5D",
-        width=p(4),
     )
 
     # Paws resting on the planner
@@ -272,6 +310,14 @@ def main():
         tray,
     )
 
+    # Windows tray: systray.SetIcon exige .ico (LoadImage IMAGE_ICON).
+    tray_ico = ROOT / "internal" / "trayicon" / "trayicon.ico"
+    tray.save(
+        tray_ico,
+        format="ICO",
+        sizes=[(n, n) for n in (64, 48, 32, 24, 16)],
+    )
+
     # Windows multi-resolution icon
     ico_sizes = (256, 128, 64, 48, 32, 24, 16)
 
@@ -286,6 +332,8 @@ def main():
 
     print("DayFlow icons generated successfully.")
     print(f"Main icon: {OUT / 'appicon.png'}")
+    print(f"Tray icon: {ROOT / 'internal' / 'trayicon' / 'trayicon.png'}")
+    print(f"Windows tray icon: {tray_ico}")
     print(f"Windows icon: {ico_path}")
 
 
