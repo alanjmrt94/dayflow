@@ -1,25 +1,54 @@
 #!/usr/bin/make -f
 
 export DH_VERBOSE = 1
-export PATH := $(PATH):$(shell go env GOPATH 2>/dev/null)/bin
+# Launchpad/sbuild deja HOME=/sbuild-nonexistent; Go necesita cache escribible.
+export HOME := $(CURDIR)/.home
+export GOCACHE := $(CURDIR)/.cache/go-build
+export GOPATH := $(CURDIR)/.gopath
+export GOTMPDIR := $(CURDIR)/.gotmp
+# Launchpad no tiene red: vendor + tarball de Go fuera del módulo.
+TOOLCHAIN_TAR := $(CURDIR)/build/ppa-go.linux-amd64.tar.gz
+TOOLCHAIN_DIR := /tmp/dayflow-ppa-go
+export PATH := $(PATH):$(GOPATH)/bin
+export GOTOOLCHAIN := local
+ifneq ($(wildcard vendor/modules.txt),)
+export GOPROXY := off
+export GOFLAGS := -mod=vendor
+endif
+
+define use_bundled_go
+	if [ -f "$(TOOLCHAIN_TAR)" ]; then \
+		mkdir -p "$(TOOLCHAIN_DIR)"; \
+		if [ ! -x "$(TOOLCHAIN_DIR)/bin/go" ]; then \
+			tar -C "$(TOOLCHAIN_DIR)" --strip-components=1 -xzf "$(TOOLCHAIN_TAR)"; \
+		fi; \
+		export PATH="$(TOOLCHAIN_DIR)/bin:$$PATH"; \
+	fi
+endef
 
 %:
 	dh $@
 
 override_dh_auto_clean:
 	$(MAKE) clean-build || true
+	rm -rf "$(HOME)" "$(GOCACHE)" "$(GOPATH)" "$(GOTMPDIR)" "$(CURDIR)/.cache"
 
 override_dh_auto_build:
-	# Si frontend/dist ya está (tarball de release), no hace falta npm.
-	@if [ ! -f frontend/dist/index.html ]; then \
+	mkdir -p "$(HOME)" "$(GOCACHE)" "$(GOPATH)" "$(GOTMPDIR)"
+	$(use_bundled_go); \
+	if [ ! -f frontend/dist/index.html ]; then \
 		$(MAKE) frontend; \
-	fi
+	fi; \
 	$(MAKE) go-build
 
 override_dh_auto_test:
+	mkdir -p "$(HOME)" "$(GOCACHE)" "$(GOPATH)" "$(GOTMPDIR)"
+	$(use_bundled_go); \
 	$(MAKE) test
 
 override_dh_auto_install:
+	mkdir -p "$(HOME)" "$(GOCACHE)" "$(GOPATH)" "$(GOTMPDIR)"
+	$(use_bundled_go); \
 	$(MAKE) install-system DESTDIR=$(CURDIR)/debian/dayflow PREFIX=/usr
 
 # Binarios Go suelen fallar con dwz (debug_aranges comprimido).

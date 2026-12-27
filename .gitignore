@@ -9,6 +9,8 @@
 build/windows/installer/tmp/
 build/appimage/
 build/tools/
+build/ppa-go/
+build/ppa-go.linux-amd64.tar.gz
 squashfs-root/
 *.ddeb
 /dayflow
@@ -58,6 +60,7 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+/run
 
 # Copias locales de datos de usuario (nunca versionar ~/.config/dayflow/)
 /settings.json

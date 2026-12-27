@@ -38,6 +38,41 @@ if [[ -z "$VERSION" ]]; then
   exit 1
 fi
 
+# Wails pide Go 1.25; jammy/noble traen uno más viejo. Launchpad no tiene red.
+PPA_GO_VERSION="${PPA_GO_VERSION:-1.26.12}"
+PPA_GO_SHA256="${PPA_GO_SHA256:-625e6b3f7170876645a980a9c5813c1bba8b3182ba2d06f002b8dcbb599b9f1f}"
+PPA_GO_TAR="$ROOT_DIR/build/ppa-go.linux-amd64.tar.gz"
+
+ensure_frontend() {
+  if [[ ! -f frontend/dist/index.html ]]; then
+    make frontend
+  fi
+}
+
+ensure_vendor() {
+  # El árbol extraído de Go no puede vivir dentro del módulo.
+  rm -rf "$ROOT_DIR/build/ppa-go"
+  echo "Vendoreando módulos Go para el build offline del PPA..."
+  go mod vendor
+}
+
+ensure_ppa_go() {
+  mkdir -p "$ROOT_DIR/build"
+  if [[ -f "$PPA_GO_TAR" ]] && echo "${PPA_GO_SHA256}  $PPA_GO_TAR" | sha256sum -c - >/dev/null; then
+    echo "Toolchain PPA: tarball ya presente"
+    return 0
+  fi
+  local tarball="go${PPA_GO_VERSION}.linux-amd64.tar.gz"
+  local url="https://go.dev/dl/${tarball}"
+  echo "Descargando ${tarball} para builds jammy/noble..."
+  curl -fsSL -o "$PPA_GO_TAR" "$url"
+  echo "${PPA_GO_SHA256}  $PPA_GO_TAR" | sha256sum -c -
+}
+
+ensure_frontend
+ensure_vendor
+ensure_ppa_go
+
 CHANGELOG_BAK="$(mktemp)"
 cp debian/changelog "$CHANGELOG_BAK"
 
@@ -73,9 +108,7 @@ EOF
 
   make clean-build >/dev/null
   mkdir -p dist
-  if [ ! -f frontend/dist/index.html ]; then
-    make frontend
-  fi
+  ensure_frontend
   dpkg-buildpackage -S -us -uc -d
 
   shopt -s nullglob

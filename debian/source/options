@@ -1,6 +1,19 @@
 # Exclude bulky / local-only paths from source packages.
 tar-ignore = .git
+tar-ignore = .github
+tar-ignore = .cursor
+tar-ignore = .tmp
 tar-ignore = frontend/node_modules
 tar-ignore = build/bin
-tar-ignore = dist
+tar-ignore = build/appimage
+tar-ignore = build/tools
+tar-ignore = build/ppa-go
+# `dist` solo coincidiría también con frontend/dist; anclar al directorio fuente.
+tar-ignore = DayFlow/dist
+tar-ignore = squashfs-root
 tar-ignore = *.exe
+tar-ignore = *.AppImage
+tar-ignore = .home
+tar-ignore = .cache
+tar-ignore = .gopath
+tar-ignore = .gotmp
