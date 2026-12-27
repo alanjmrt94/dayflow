@@ -3,6 +3,9 @@
 /bin/
 /dist/
 *.exe
+*.AppImage
+*.dmg
+*.ddeb
 /dayflow
 
 # Debian / dpkg artefacts (local)
@@ -28,9 +31,10 @@ vendor/
 *.test
 *.out
 coverage.*
-
-# Referencias visuales privadas (no publicar)
-assets/references/
+__pycache__/
+*.py[cod]
+*.log
+.wails/
 
 # Frontend (dist se regenera; puede ir en tarball de release generado por script)
 frontend/dist/
@@ -49,3 +53,12 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# Copias locales de datos de usuario (nunca versionar ~/.config/dayflow/)
+/settings.json
+/week-*.json
+/month-*.json
+
+# Temporal local: capturas y referencias visuales (no publicar)
+.tmp/
+
