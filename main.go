@@ -17,7 +17,7 @@ import (
 var assets embed.FS
 
 func main() {
-	display.ConfigureBackend()
+	display.Configure()
 
 	application, err := app.New()
 	if err != nil {
