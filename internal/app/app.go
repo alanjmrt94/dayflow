@@ -113,6 +113,10 @@ func (a *App) SaveSettings(settings domain.Settings) error {
 	if settings.ThemeID != "" && !themes.Valid(settings.ThemeID) {
 		return fmt.Errorf("unknown theme: %s", settings.ThemeID)
 	}
+	// El almanaque de la abuela solo vale con el easter egg activo.
+	if settings.ThemeID == "grandma" && !settings.GrandmaAlmanac {
+		settings.ThemeID = "minimal"
+	}
 	return a.store.SaveSettings(settings)
 }
 

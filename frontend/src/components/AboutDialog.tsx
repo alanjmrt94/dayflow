@@ -4,13 +4,15 @@ import { openExternal } from "../openExternal";
 type Props = {
   open: boolean;
   onClose: () => void;
+  grandmaAlmanac: boolean;
+  onGrandmaAlmanac: (enabled: boolean) => void;
 };
 
 const DISCORD_URL = "https://discord.com/invite/rycbB7FnP5";
 const GITHUB_USER = "https://github.com/alanjmrt94";
 const GITHUB_REPO = "https://github.com/alanjmrt94/dayflow";
 
-export function AboutDialog({ open, onClose }: Props) {
+export function AboutDialog({ open, onClose, grandmaAlmanac, onGrandmaAlmanac }: Props) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
 
@@ -38,6 +40,7 @@ export function AboutDialog({ open, onClose }: Props) {
       <div className="help-card about-card">
         <img className="about-icon" src="./dayflow.png" alt="" width={72} height={72} />
         <h2 id="about-title">Acerca de DayFlow</h2>
+        <p className="about-version">Versión {__APP_VERSION__}</p>
         <p>
           Almanaque digital de heladera. Desarrollado por <strong>alanjmrt94</strong> (EMZ Apps).
           Licencia MIT.
@@ -53,9 +56,19 @@ export function AboutDialog({ open, onClose }: Props) {
             Discord
           </button>
         </p>
-        <button ref={closeRef} type="button" className="help-close" onClick={onClose} title="Cerrar">
-          Listo
-        </button>
+        <div className="about-actions">
+          <label className="about-classic">
+            <input
+              type="checkbox"
+              checked={grandmaAlmanac}
+              onChange={(e) => onGrandmaAlmanac(e.target.checked)}
+            />
+            prefiero el almanaque de toda la vida
+          </label>
+          <button ref={closeRef} type="button" className="help-close" onClick={onClose} title="Cerrar">
+            Listo
+          </button>
+        </div>
       </div>
     </div>
   );

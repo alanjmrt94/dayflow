@@ -38,6 +38,8 @@ export function HelpGuide({ open, onClose }: Props) {
           también están el marcador de pizarra, el lápiz y el borrador. Si el menú
           está abierto, un clic en la pizarra lo cierra y ya podés trazar. Si
           volvés a pasar el fibrón por el mismo lugar, solo se oscurece esa parte.
+          El click derecho borra lo que tocás, según la herramienta; sobre un
+          renglón abre el menú de copiar y pegar.
         </p>
         <p>
           DayFlow guarda solo. En la app de escritorio, la × manda la ventana a la

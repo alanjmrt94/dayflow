@@ -1,6 +1,7 @@
 import type {
   ChecklistItem,
   DayName,
+  DrawTool,
   MonthPlan,
   Settings,
   ThemeInfo,
@@ -8,16 +9,31 @@ import type {
 } from "./types";
 import { DAY_ORDER } from "./types";
 
+function isDrawTool(value: unknown): value is DrawTool {
+  return value === "marker" || value === "whiteboard" || value === "pencil" || value === "eraser";
+}
+
+/** El tema grandma solo vale con el easter egg activo. */
+function coerceGrandmaTheme(s: Settings): Settings {
+  if (s.themeId === "grandma" && s.grandmaAlmanac !== true) {
+    return { ...s, themeId: "minimal" };
+  }
+  return s;
+}
+
 /** Espejo de internal/themes.Catalog — canónico en Go; mantener alineado. */
 const THEMES: ThemeInfo[] = [
   { id: "cats", name: "Gatos", description: "Etiquetas amarillas, pie rojo y gatitos doodle.", layout: "standard" },
+  { id: "cats2", name: "Gatos 2", description: "Gatitos de la pizarra de referencia, ovillo y gato grande.", layout: "standard" },
   { id: "cacti", name: "Cactus", description: "Banda rosa con suculentas y frasco decorativo.", layout: "standard" },
   { id: "llamas", name: "Llamas", description: "Días de colores y lista DEBO COMPRAR!", layout: "shopping" },
   { id: "dogs", name: "Pichichos", description: "Perritos pastel y burbuja HOLA PICHICHOS.", layout: "standard" },
+  { id: "dogs2", name: "Pichichos 2", description: "Perritos de la pizarra de referencia y burbuja HOLA PICHICHOS.", layout: "standard" },
   { id: "botanical", name: "Botánico", description: "Lun–Vie + fin de semana apilado, hojas tropicales.", layout: "botanical" },
   { id: "minimal", name: "Minimal pasteles", description: "Rosa y teal limpios, sin mascotas pesadas.", layout: "standard" },
   { id: "unicorn", name: "Unicornio", description: "Arcoíris, unicornio y pasteles.", layout: "standard" },
-  { id: "gopher", name: "Golang", description: "Fila de gophers + acentos Go (#00ADD8 / #CE3262).", layout: "standard" },
+  { id: "gopher", name: "Golang", description: "Nueve gophers recortados y acentos Go (#00ADD8 / #CE3262).", layout: "standard" },
+  { id: "grandma", name: "El almanaque de la abuela", description: "Almanaque de papel. No se escribe: la abuela usa lápiz.", layout: "paper" },
 ];
 
 export function hasWails(): boolean {
@@ -76,6 +92,51 @@ function emptyWeek(weekId: string, themeId: string): WeekPlan {
 
 function emptyMonth(monthId: string): MonthPlan {
   return { monthId, cells: [], marginNotes: Array(6).fill(""), strokes: [] };
+}
+
+function padStrings(inList: string[] | undefined, n: number): string[] {
+  const src = Array.isArray(inList) ? inList : [];
+  if (src.length >= n) return src.slice();
+  return [...src, ...Array(n - src.length).fill("")];
+}
+
+function padChecks(inList: ChecklistItem[] | undefined, n: number): ChecklistItem[] {
+  const src = Array.isArray(inList) ? inList : [];
+  if (src.length >= n) return src.slice();
+  return [...src, ...emptyChecks(n - src.length)];
+}
+
+function normalizeWeek(plan: WeekPlan | null | undefined, weekId: string, themeId: string): WeekPlan {
+  const base = emptyWeek(weekId, themeId);
+  if (!plan || typeof plan !== "object") return base;
+  const days = { ...base.days };
+  for (const d of DAY_ORDER) {
+    days[d] = padStrings(plan.days?.[d], 6);
+  }
+  return {
+    weekId: plan.weekId || weekId,
+    themeId: plan.themeId || themeId,
+    days,
+    important: padStrings(plan.important, 8),
+    mustDo: padStrings(plan.mustDo, 4),
+    goals: padChecks(plan.goals, 4),
+    birthdays: padStrings(plan.birthdays, 4),
+    shopping: padChecks(plan.shopping, 12),
+    dontForget: padChecks(plan.dontForget, 4),
+    notes: padStrings(plan.notes, 4),
+    strokes: Array.isArray(plan.strokes) ? plan.strokes : [],
+  };
+}
+
+function normalizeMonth(plan: MonthPlan | null | undefined, monthIdValue: string): MonthPlan {
+  const base = emptyMonth(monthIdValue);
+  if (!plan || typeof plan !== "object") return base;
+  return {
+    monthId: plan.monthId || monthIdValue,
+    cells: Array.isArray(plan.cells) ? plan.cells : [],
+    marginNotes: padStrings(plan.marginNotes, 6),
+    strokes: Array.isArray(plan.strokes) ? plan.strokes : [],
+  };
 }
 
 /** ISO week YYYY-Www (lunes); alineado a domain.WeekIDFromTime / time.ISOWeek. */
@@ -140,6 +201,9 @@ export async function getSettings(): Promise<Settings> {
         if (!s.markerRedHex) s.markerRedHex = "#c82828";
         if (!s.markerBlueHex) s.markerBlueHex = "#1e5ac8";
         if (!s.markerGreenHex) s.markerGreenHex = "#288c46";
+        if (!isDrawTool(s.drawTool)) s.drawTool = "marker";
+        if (typeof s.drawMode !== "boolean") s.drawMode = false;
+        if (typeof s.grandmaAlmanac !== "boolean") s.grandmaAlmanac = false;
         return s;
       }),
     () => {
@@ -155,12 +219,18 @@ export async function getSettings(): Promise<Settings> {
         guideSeen: false,
         windowWidth: 1180,
         windowHeight: 780,
+        drawTool: "marker",
+        drawMode: false,
+        grandmaAlmanac: false,
       });
       if (typeof s.autoCapitalize !== "boolean") s.autoCapitalize = true;
       if (typeof s.guideSeen !== "boolean") s.guideSeen = false;
       if (!s.markerRedHex) s.markerRedHex = "#c82828";
       if (!s.markerBlueHex) s.markerBlueHex = "#1e5ac8";
       if (!s.markerGreenHex) s.markerGreenHex = "#288c46";
+      if (!isDrawTool(s.drawTool)) s.drawTool = "marker";
+      if (typeof s.drawMode !== "boolean") s.drawMode = false;
+      if (typeof s.grandmaAlmanac !== "boolean") s.grandmaAlmanac = false;
       return s;
     },
   );
@@ -176,11 +246,12 @@ export async function hideToTray(): Promise<void> {
 }
 
 export async function saveSettings(settings: Settings): Promise<void> {
+  const next = coerceGrandmaTheme(settings);
   const mod = await loadApp();
   return bindWrite(
-    () => mod.SaveSettings(settings as never),
+    () => mod.SaveSettings(next as never),
     () => {
-      lsSet("dayflow.settings", settings);
+      lsSet("dayflow.settings", next);
     },
   );
 }
@@ -201,7 +272,11 @@ export async function getWeek(weekId: string): Promise<WeekPlan> {
     () => mod.GetWeek(weekId).then(asJSON<WeekPlan>),
     async () => {
       const settings = await getSettings();
-      return lsGet(`dayflow.week.${weekId}`, emptyWeek(weekId, settings.themeId));
+      return normalizeWeek(
+        lsGet<WeekPlan | null>(`dayflow.week.${weekId}`, null),
+        weekId,
+        settings.themeId,
+      );
     },
   );
 }
@@ -220,7 +295,7 @@ export async function getMonth(monthIdValue: string): Promise<MonthPlan> {
   const mod = await loadApp();
   return bindRead(
     () => mod.GetMonth(monthIdValue).then(asJSON<MonthPlan>),
-    () => lsGet(`dayflow.month.${monthIdValue}`, emptyMonth(monthIdValue)),
+    () => normalizeMonth(lsGet<MonthPlan | null>(`dayflow.month.${monthIdValue}`, null), monthIdValue),
   );
 }
 

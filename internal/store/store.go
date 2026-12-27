@@ -76,6 +76,11 @@ func (s *Store) LoadSettings() (domain.Settings, error) {
 	if settings.MarkerGreenHex == "" {
 		settings.MarkerGreenHex = domain.DefaultMarkerGreenHex
 	}
+	switch settings.DrawTool {
+	case domain.ToolMarker, domain.ToolWhiteboard, domain.ToolPencil, domain.ToolEraser:
+	default:
+		settings.DrawTool = domain.ToolMarker
+	}
 	// Campo nuevo: si el JSON viejo no lo trae, default ON.
 	var probe map[string]json.RawMessage
 	if json.Unmarshal(data, &probe) == nil {

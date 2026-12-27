@@ -238,3 +238,25 @@ func TestLoadSettingsMissingPaletteDefaults(t *testing.T) {
 		t.Fatalf("palette defaults: %+v", s)
 	}
 }
+
+func TestLoadSettingsMissingDrawDefaults(t *testing.T) {
+	dir := t.TempDir()
+	st, err := New(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	legacy := []byte(`{"themeId":"cats","soundEnabled":true,"defaultView":"week","markerColor":"red"}`)
+	if err := os.WriteFile(filepath.Join(dir, "settings.json"), legacy, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s, err := st.LoadSettings()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.DrawTool != domain.ToolMarker || s.DrawMode {
+		t.Fatalf("draw defaults: %+v", s)
+	}
+	if s.GrandmaAlmanac {
+		t.Fatalf("grandma easter egg should default off: %+v", s)
+	}
+}

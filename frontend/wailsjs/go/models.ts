@@ -145,6 +145,9 @@ export namespace domain {
 	    guideSeen: boolean;
 	    windowWidth?: number;
 	    windowHeight?: number;
+	    drawTool?: string;
+	    drawMode: boolean;
+	    grandmaAlmanac: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new Settings(source);
@@ -163,6 +166,9 @@ export namespace domain {
 	        this.guideSeen = source["guideSeen"];
 	        this.windowWidth = source["windowWidth"];
 	        this.windowHeight = source["windowHeight"];
+	        this.drawTool = source["drawTool"];
+	        this.drawMode = source["drawMode"];
+	        this.grandmaAlmanac = source["grandmaAlmanac"];
 	    }
 	}
 	export class ThemeInfo {

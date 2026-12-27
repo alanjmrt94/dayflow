@@ -9,7 +9,7 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
-const frontendFlushWait = 800 * time.Millisecond
+const frontendFlushWait = 1500 * time.Millisecond
 
 // requestFrontendFlush pide a la UI que persista y espera dayflow:flushed.
 func (a *App) requestFrontendFlush() {

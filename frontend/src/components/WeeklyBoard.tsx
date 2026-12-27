@@ -3,7 +3,9 @@ import type { DayName, ThemeInfo, WeekPlan } from "../types";
 import { DAY_LABELS, DAY_ORDER } from "../types";
 import { CheckList } from "./CheckList";
 import { RuledLines } from "./RuledLines";
-import { ThemeDecor } from "./ThemeDecor";
+import { ThemeDecor, themeCornerArt } from "./ThemeDecor";
+import unicornHero from "../assets/themes/unicorn-hero.png";
+import unicornRainbow from "../assets/themes/unicorn-rainbow.png";
 
 type Props = {
   plan: WeekPlan;
@@ -224,11 +226,32 @@ export function WeeklyBoard({ plan, theme, onChange, autoCapitalize = true }: Pr
     );
   }
 
+  const cornerArt = themeCornerArt(theme.id);
+
   return (
     <div className={`board board--standard theme-${theme.id}`}>
-      <header className={`board-header${theme.id === "cacti" ? " board-header--band" : ""}`}>
-        <ThemeDecor themeId={theme.id} />
-        <h1 className="board-title">Mis planes para esta semana</h1>
+      <header
+        className={`board-header${theme.id === "cacti" ? " board-header--band" : ""}${
+          theme.id === "dogs2" ? " board-header--dogs2" : ""
+        }${theme.id === "unicorn" ? " board-header--unicorn" : ""}`}
+      >
+        {theme.id === "dogs2" ? (
+          <>
+            <h1 className="board-title board-title--left">Mis planes para esta semana</h1>
+            <ThemeDecor themeId={theme.id} />
+          </>
+        ) : theme.id === "unicorn" ? (
+          <>
+            <img className="decor-unicorn-rainbow" src={unicornRainbow} alt="" />
+            <h1 className="board-title">Mis planes para esta semana</h1>
+            <img className="decor-unicorn-hero" src={unicornHero} alt="" />
+          </>
+        ) : (
+          <>
+            <ThemeDecor themeId={theme.id} />
+            <h1 className="board-title">Mis planes para esta semana</h1>
+          </>
+        )}
       </header>
 
       <div className="board-main">
@@ -252,6 +275,7 @@ export function WeeklyBoard({ plan, theme, onChange, autoCapitalize = true }: Pr
             values={plan.important}
             onChange={setImportant}
           />
+          {cornerArt && <img className="theme-corner-art" src={cornerArt} alt="" />}
         </aside>
       </div>
 
@@ -274,8 +298,9 @@ export function WeeklyBoard({ plan, theme, onChange, autoCapitalize = true }: Pr
         </section>
       </div>
 
-      {theme.id === "cats" && <div className="footer-bar footer-bar--dashed" />}
-      {theme.id === "dogs" && <div className="footer-bar footer-bar--blue" />}
+      {(theme.id === "cats" || theme.id === "cats2") && <div className="footer-bar footer-bar--dashed" />}
+      {(theme.id === "dogs" || theme.id === "dogs2") && <div className="footer-bar footer-bar--blue" />}
+      {theme.id === "cacti" && <div className="footer-bar" />}
     </div>
   );
 }

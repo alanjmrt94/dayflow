@@ -1,3 +1,73 @@
+dayflow (1.7.9-1) resolute; urgency=medium
+
+  * Collapse the menu bar horizontally while drawing, same as while writing.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Sun, 27 Dec 2026 18:40:00 -0300
+
+dayflow (1.7.8-1) resolute; urgency=medium
+
+  * Collapse the menu bar horizontally while writing and keep it at 50% opacity.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Sun, 27 Dec 2026 17:40:00 -0300
+
+dayflow (1.7.7-1) resolute; urgency=medium
+
+  * Show the app version in the About dialog.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Sun, 27 Dec 2026 17:19:00 -0300
+
+dayflow (1.7.6-1) resolute; urgency=medium
+
+  * Shrink and fade the menu bar while writing; Tab no longer restores opacity.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Sun, 27 Dec 2026 17:15:00 -0300
+
+dayflow (1.7.5-1) resolute; urgency=medium
+
+  * Shrink the menu bar while writing; expand it again when the pointer
+    approaches.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Sun, 27 Dec 2026 17:07:00 -0300
+
+dayflow (1.7.4-1) resolute; urgency=medium
+
+  * Keep the menu bar at 50% opacity after idle; board pointer moves no longer
+    restore full opacity.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Sun, 27 Dec 2026 17:05:00 -0300
+
+dayflow (1.7.3-1) resolute; urgency=medium
+
+  * Fade the menu bar to 50% opacity after idle or pointer leave.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Sun, 27 Dec 2026 17:01:00 -0300
+
+dayflow (1.7.2-1) resolute; urgency=medium
+
+  * Keep the chrome menu visible in the grandma paper almanac so the theme
+    can be changed.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Sun, 27 Dec 2026 16:57:00 -0300
+
+dayflow (1.7.1-1) resolute; urgency=medium
+
+  * Fix startup, save rollback, week/month navigation, browser plan shape,
+    right-click erase, and grandma almanac guards.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Sun, 27 Dec 2026 16:50:00 -0300
+
+dayflow (1.7.0-1) resolute; urgency=medium
+
+  * Right-click erases strokes by tool; editable lines keep the copy/paste menu.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Sun, 27 Dec 2026 16:10:00 -0300
+
+dayflow (1.6.0-1) resolute; urgency=medium
+
+  * Easter egg: classic paper almanac theme unlocked from About.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Sun, 27 Dec 2026 15:56:00 -0300
+
 dayflow (1.5.0-1) resolute; urgency=medium
 
   * Browser pack alongside the desktop app; CSV week import in the browser.

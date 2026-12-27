@@ -4,7 +4,7 @@
 
 # DayFlow
 
-**v1.5.0** · Open source · [English](README.md) · [Novedades](CHANGELOG.md) · [Descargas](https://github.com/alanjmrt94/dayflow/releases)  
+**v1.7.9** · Open source · [English](README.md) · [Novedades](CHANGELOG.md) · [Descargas](https://github.com/alanjmrt94/dayflow/releases)  
 por [alanjmrt94](https://github.com/alanjmrt94) · Licencia [MIT](LICENSE)
 
 El **almanaque digital de heladera**: la pizarra familiar de la puerta del refrigerador — semanas con tema, el mes de un vistazo, notas al margen y trazo de fibrón.
@@ -13,8 +13,16 @@ Sin cuenta. Sin nube. Los datos quedan en tu equipo.
 
 ## Novedades
 
-La última versión de trabajo es **1.5.0**. Resumen:
+La última versión de trabajo es **1.7.9**. Resumen:
 
+- Al escribir o dibujar, la barra de menú se contrae a lo ancho, sigue al 50% y al acercar el mouse se ve completa
+- Acerca de… muestra la versión de la app
+- Al escribir, la barra de menú se contrae y no vuelve a opaca; al acercar el mouse se agranda
+- La barra de menú en reposo queda al 50% transparente y sigue usable
+- En el almanaque de la abuela el menú no se oculta, para poder salir
+- Correcciones de arranque, guardado, navegación de semana/mes y click derecho
+- Click derecho borra según la herramienta; sobre un renglón abre copiar / pegar
+- Easter egg: el almanaque de papel de la abuela, detrás de un checkbox en Acerca de…
 - Misma pizarra en el navegador y en el escritorio
 - En el teléfono: vista por día o por sección, teclado del sistema y fibrón táctil
 - Menú **Ayuda** y **Acerca de…**
@@ -22,7 +30,7 @@ La última versión de trabajo es **1.5.0**. Resumen:
 
 El detalle de cada versión está en el [changelog](CHANGELOG.md).
 
-La última publicada en GitHub es **v1.3.3**. Las posteriores (1.4.x y 1.5.0) están documentadas y todavía no tienen Release.
+La última publicada en GitHub es **v1.3.3**. Las posteriores (1.4.x, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.7.3, 1.7.4, 1.7.5, 1.7.6, 1.7.7, 1.7.8 y 1.7.9) están documentadas y todavía no tienen Release.
 
 ## Descargar e instalar
 
@@ -72,7 +80,7 @@ Cuando haya build publicado, abrí el `.dmg` o la app. El script de empaquetado 
 
 ## Cómo se usa
 
-Escribí en cualquier renglón. Enter baja de línea y Tab pasa al día o al ítem siguiente. El fibrón se prende con ON, arriba a la derecha. Si volvés a pasar por el mismo trazo, solo se oscurece esa parte. DayFlow guarda solo. La × manda la ventana a la bandeja; un clic en el icono la vuelve a abrir.
+Escribí en cualquier renglón. Enter baja de línea y Tab pasa al día o al ítem siguiente. El fibrón se prende con ON, arriba a la derecha. Si volvés a pasar por el mismo trazo, solo se oscurece esa parte. El click derecho borra lo que tocás, según la herramienta; sobre un renglón abre copiar y pegar. DayFlow guarda solo. La × manda la ventana a la bandeja; un clic en el icono la vuelve a abrir.
 
 En el teléfono (navegador) la vista es por día o por sección; el teclado es el del sistema. En el panel están **Ayuda** y **Acerca de…**.
 
@@ -84,9 +92,10 @@ Ctrl+Z / Ctrl+Y en un renglón deshace el texto. Fuera del renglón, deshacen tr
 
 - **Pizarra semanal** — siete columnas + Importante / metas / cumpleaños (layouts llamas y botánico)
 - **Renglones y listas** — Enter baja de línea, Tab cambia de día o de ítem, wrap automático, autocapitalizar (se puede apagar); Ctrl+Z en el campo deshace el texto
-- **Ocho temas** — gatos, cactus, llamas, pichichos, botánico, minimal, unicornio, gopher
+- **Diez temas** — gatos, gatos 2, cactus, llamas, pichichos, pichichos 2, botánico, minimal, unicornio, gopher
+- **Easter egg** — en Acerca de…, «prefiero el almanaque de toda la vida» habilita **El almanaque de la abuela**
 - **Almanaque mensual** — grilla + notas sueltas en el margen
-- **Fibrón, marcador, lápiz y borrador** — tinta que se gasta en el trazo, marcador de pizarra, lápiz gris, paño para borrar; paleta pineable; remarcar oscurece solo esa parte; sonido de tapita opcional
+- **Fibrón, marcador, lápiz y borrador** — tinta que se gasta en el trazo, marcador de pizarra, lápiz gris, paño para borrar; paleta pineable; remarcar oscurece solo esa parte; sonido de tapita opcional; click derecho borra según la herramienta
 - **Import CSV / XLSX** — adjuntar el plan de la semana (en el navegador: CSV)
 - **Solo local** — `~/.config/dayflow/`; se guarda al escribir, ocultar o salir; bandeja + ventana frameless
 - **Navegador y Android** — la misma pizarra en el browser; en el teléfono vista por día o sección, teclado nativo y fibrón táctil
@@ -97,13 +106,16 @@ Ctrl+Z / Ctrl+Y en un renglón deshace el texto. Fuera del renglón, deshacen tr
 | ID | Nombre | Layout |
 |----|--------|--------|
 | `cats` | Gatos | Estándar (etiquetas amarillas, pie rojo) |
+| `cats2` | Gatos 2 | Estándar (gatitos de referencia, ovillo y gato grande) |
 | `cacti` | Cactus | Estándar (banda rosa) |
 | `llamas` | Llamas | Compras (`DEBO COMPRAR!`) |
 | `dogs` | Pichichos | Estándar |
+| `dogs2` | Pichichos 2 | Estándar (perritos de referencia y burbuja) |
 | `botanical` | Botánico | Lun–Vie + Sáb/Dom apilados |
 | `minimal` | Minimal pasteles | Estándar limpio |
 | `unicorn` | Unicornio | Estándar |
-| `gopher` | Golang | Estándar (fila de gophers + acentos Go) |
+| `gopher` | Golang | Estándar (nueve gophers recortados + acentos Go) |
+| `grandma` | El almanaque de la abuela | Papel (easter egg; no se escribe) |
 
 ## Concepto
 
@@ -115,7 +127,7 @@ Un cartel grande con cuadraditos (papel mate / pizarra magnética 21×30): siete
 
 | Archivo | Uso |
 |---------|-----|
-| `~/.config/dayflow/settings.json` | Tema, sonido, vista, color de fibrón, autocapitalizar, guía vista, tamaño de ventana |
+| `~/.config/dayflow/settings.json` | Tema, sonido, vista, color de fibrón, herramienta, autocapitalizar, guía vista, tamaño de ventana, easter egg |
 | `~/.config/dayflow/week-YYYY-Www.json` | Pizarra semanal |
 | `~/.config/dayflow/month-YYYY-MM.json` | Almanaque mensual |
 
@@ -201,7 +213,7 @@ DAYFLOW_WEBKIT_SAFE=1 dayflow
 
 ### Versionado
 
-SemVer **`vMAJOR.MINOR.PATCH`**. Feature nueva sube MINOR y pone PATCH en 0; bug, corrección o mejora sube PATCH. MAJOR solo a pedido o rediseño grande. Esta versión es **v1.5.0**.
+SemVer **`vMAJOR.MINOR.PATCH`**. Feature nueva sube MINOR y pone PATCH en 0; bug, corrección o mejora sube PATCH. MAJOR solo a pedido o rediseño grande. Esta versión es **v1.7.9**.
 
 ### Git
 

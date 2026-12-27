@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as api from "./api";
 import { AboutDialog } from "./components/AboutDialog";
+import { GrandmaAlmanac } from "./components/GrandmaAlmanac";
+import { GrandmaNudge } from "./components/GrandmaNudge";
 import { HelpGuide } from "./components/HelpGuide";
 import { MarkerCanvas } from "./components/MarkerCanvas";
 import { MobileMonthBoard, MobileWeekBoard, type MobileWeekSection } from "./components/MobileBoard";
@@ -24,10 +26,15 @@ import type {
 } from "./types";
 import { DAY_ORDER } from "./types";
 import { paletteHex } from "./types";
+import { GRANDMA_THEME_ID } from "./grandmaAlmanac";
 import "./App.css";
 
 const HIDE_MS = 2800;
 const SAVE_MS = 150;
+
+function isDrawTool(value: unknown): value is DrawTool {
+  return value === "marker" || value === "whiteboard" || value === "pencil" || value === "eraser";
+}
 
 function afterIdle(fn: () => void) {
   const ric = window.requestIdleCallback;
@@ -95,18 +102,25 @@ export default function App() {
   const [drawTool, setDrawTool] = useState<DrawTool>("marker");
   const [panelOpen, setPanelOpen] = useState(false);
   const [chromeVisible, setChromeVisible] = useState(true);
+  const [boardWriting, setBoardWriting] = useState(false);
+  const [chromeNear, setChromeNear] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [grandmaNudge, setGrandmaNudge] = useState(false);
   const [status, setStatus] = useState("");
+  const [bootError, setBootError] = useState("");
   const [mobileDay, setMobileDay] = useState<DayName>(() => DAY_ORDER[(new Date().getDay() + 6) % 7]);
   const [mobilePane, setMobilePane] = useState<"day" | "section">("day");
   const [mobileSection, setMobileSection] = useState<MobileWeekSection>("important");
   const [mobileMonthDate, setMobileMonthDate] = useState("");
 
   const hideTimer = useRef<number | null>(null);
+  const chromeRef = useRef<HTMLDivElement>(null);
+  const writingRef = useRef(false);
   const colorInputRef = useRef<HTMLInputElement>(null);
   const weekRef = useRef<WeekPlan | null>(null);
   const monthRef = useRef<MonthPlan | null>(null);
+  const settingsRef = useRef<Settings | null>(null);
   const weekTimer = useRef<number | null>(null);
   const monthTimer = useRef<number | null>(null);
   const skipWeekSave = useRef(true);
@@ -121,6 +135,8 @@ export default function App() {
 
   weekRef.current = week;
   monthRef.current = month;
+  settingsRef.current = settings;
+  writingRef.current = boardWriting || drawMode;
 
   const playCap = useMarkerSound(!!settings?.soundEnabled);
 
@@ -131,6 +147,15 @@ export default function App() {
       setChromeVisible(false);
       setPanelOpen(false);
     }, HIDE_MS);
+  }, []);
+
+  const fadeChrome = useCallback(() => {
+    if (hideTimer.current) {
+      window.clearTimeout(hideTimer.current);
+      hideTimer.current = null;
+    }
+    setChromeVisible(false);
+    setPanelOpen(false);
   }, []);
 
   const flushWeek = useCallback(async () => {
@@ -194,51 +219,57 @@ export default function App() {
 
   useEffect(() => {
     bumpChrome();
+    const onWindowBlur = () => fadeChrome();
+    window.addEventListener("blur", onWindowBlur);
     return () => {
+      window.removeEventListener("blur", onWindowBlur);
       if (hideTimer.current) window.clearTimeout(hideTimer.current);
     };
-  }, [bumpChrome]);
+  }, [bumpChrome, fadeChrome]);
 
   useEffect(() => {
     void (async () => {
-      const [themeList, s, wId, mId] = await Promise.all([
-        api.listThemes(),
-        api.getSettings(),
-        api.currentWeekId(),
-        api.currentMonthId(),
-      ]);
-      setThemes(themeList);
-      if (typeof s.autoCapitalize !== "boolean") s.autoCapitalize = true;
-      if (typeof s.guideSeen !== "boolean") s.guideSeen = false;
-      setSettings(s);
-      if (!s.guideSeen) setHelpOpen(true);
-      const initialView = s.defaultView || "week";
-      setView(initialView);
-      setWeekId(wId);
-      setMonthId(mId);
-      // Primero la vista visible; la otra se carga después.
-      if (initialView === "month") {
-        const m = await api.getMonth(mId);
-        skipMonthSave.current = true;
-        setMonth(m);
-        setReady(true);
-        const w = await api.getWeek(wId);
+      try {
+        const [themeList, s, wId, mId] = await Promise.all([
+          api.listThemes(),
+          api.getSettings(),
+          api.currentWeekId(),
+          api.currentMonthId(),
+        ]);
+        setThemes(themeList);
+        if (typeof s.autoCapitalize !== "boolean") s.autoCapitalize = true;
+        if (typeof s.guideSeen !== "boolean") s.guideSeen = false;
+        if (typeof s.grandmaAlmanac !== "boolean") s.grandmaAlmanac = false;
+        let settingsDirty = false;
+        if (!s.grandmaAlmanac && s.themeId === GRANDMA_THEME_ID) {
+          s.themeId = "minimal";
+          settingsDirty = true;
+        }
+        setSettings(s);
+        if (settingsDirty) {
+          void api.saveSettings(s).catch(console.error);
+        }
+        setDrawTool(isDrawTool(s.drawTool) ? s.drawTool : "marker");
+        setDrawMode(s.drawMode === true);
+        if (!s.guideSeen) setHelpOpen(true);
+        const initialView = s.defaultView || "week";
+        setView(initialView);
+        setWeekId(wId);
+        setMonthId(mId);
+        const [w, m] = await Promise.all([api.getWeek(wId), api.getMonth(mId)]);
         if (!w.themeId) w.themeId = s.themeId;
         skipWeekSave.current = true;
-        setWeek(w);
-      } else {
-        const w = await api.getWeek(wId);
-        if (!w.themeId) w.themeId = s.themeId;
-        skipWeekSave.current = true;
-        setWeek(w);
-        setReady(true);
-        const m = await api.getMonth(mId);
         skipMonthSave.current = true;
+        setWeek(w);
         setMonth(m);
+        setReady(true);
+        const today = new Date();
+        const jsDay = today.getDay();
+        setMobileDay(DAY_ORDER[jsDay === 0 ? 6 : jsDay - 1]);
+      } catch (e) {
+        console.error(e);
+        setBootError("No se pudo abrir DayFlow");
       }
-      const today = new Date();
-      const jsDay = today.getDay();
-      setMobileDay(DAY_ORDER[jsDay === 0 ? 6 : jsDay - 1]);
     })();
   }, []);
 
@@ -324,15 +355,74 @@ export default function App() {
 
   // Blur de un campo de texto → guardar ya (cubre Ctrl+C poco después de escribir).
   useEffect(() => {
+    const isBoardField = (el: EventTarget | null) => {
+      if (!(el instanceof Element)) return false;
+      if (el.closest(".chrome-float, .help-overlay, .about-card")) return false;
+      return !!el.closest("input.ruled-input, textarea");
+    };
+    const syncWriting = () => setBoardWriting(isBoardField(document.activeElement));
+    const beginWriting = (el: EventTarget | null, resetNear = false) => {
+      if (!isBoardField(el) && !isBoardField(document.activeElement)) return;
+      setBoardWriting(true);
+      if (resetNear) setChromeNear(false);
+      fadeChrome();
+    };
+    const onFocusIn = (e: FocusEvent) => {
+      beginWriting(e.target, true);
+      syncWriting();
+    };
     const onFocusOut = (e: FocusEvent) => {
       const t = e.target;
-      if (!(t instanceof HTMLInputElement) && !(t instanceof HTMLTextAreaElement)) return;
-      if (!t.classList.contains("ruled-input")) return;
-      void flushAll();
+      if (t instanceof Element && t.closest("input.ruled-input")) void flushAll();
+      window.setTimeout(syncWriting, 0);
     };
+    const onPointerDown = (e: Event) => {
+      if (isBoardField(e.target)) beginWriting(e.target, true);
+      else window.setTimeout(syncWriting, 0);
+    };
+    const onKeyOrInput = (e: Event) => {
+      beginWriting(e.target);
+      window.setTimeout(syncWriting, 0);
+    };
+    document.addEventListener("focusin", onFocusIn);
     document.addEventListener("focusout", onFocusOut);
-    return () => document.removeEventListener("focusout", onFocusOut);
-  }, [flushAll]);
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyOrInput);
+    document.addEventListener("input", onKeyOrInput);
+    return () => {
+      document.removeEventListener("focusin", onFocusIn);
+      document.removeEventListener("focusout", onFocusOut);
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyOrInput);
+      document.removeEventListener("input", onKeyOrInput);
+    };
+  }, [flushAll, fadeChrome]);
+
+  useEffect(() => {
+    if (mobile) {
+      setChromeNear(false);
+      return;
+    }
+    const onMove = (e: PointerEvent | MouseEvent) => {
+      const box = chromeRef.current?.getBoundingClientRect();
+      if (!box) return;
+      const pad = writingRef.current ? 56 : 28;
+      setChromeNear(
+        e.clientX >= box.left - pad &&
+          e.clientX <= box.right + pad &&
+          e.clientY >= box.top - pad &&
+          e.clientY <= box.bottom + pad,
+      );
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("mousemove", onMove);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("mousemove", onMove);
+    };
+  }, [mobile]);
 
   const doUndo = useCallback(() => {
     if (view === "week" && weekRef.current) {
@@ -374,15 +464,44 @@ export default function App() {
     }
   }, [view, weekHistory, monthHistory]);
 
+  const visibleThemes = useMemo(() => {
+    if (settings?.grandmaAlmanac) return themes;
+    return themes.filter((t) => t.id !== GRANDMA_THEME_ID);
+  }, [themes, settings?.grandmaAlmanac]);
+
+  const theme = useMemo(() => {
+    const id = settings?.themeId || "minimal";
+    return (
+      visibleThemes.find((t) => t.id === id) ||
+      visibleThemes[0] || {
+        id: "minimal",
+        name: "Minimal",
+        description: "",
+        layout: "standard",
+      }
+    );
+  }, [visibleThemes, settings]);
+
+  const grandmaMode = theme.id === GRANDMA_THEME_ID;
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Tab") {
-        setChromeVisible(true);
-        if (hideTimer.current) window.clearTimeout(hideTimer.current);
+        const t = e.target;
+        const inField = t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement;
+        if (!inField) {
+          setChromeVisible(true);
+          if (hideTimer.current) window.clearTimeout(hideTimer.current);
+        }
       }
 
       if (e.key === "Escape") {
         if (helpOpen || aboutOpen) return;
+        if (grandmaNudge) {
+          e.preventDefault();
+          setGrandmaNudge(false);
+          return;
+        }
         if (panelOpen) {
           e.preventDefault();
           setPanelOpen(false);
@@ -391,7 +510,7 @@ export default function App() {
         }
         if (drawMode) {
           e.preventDefault();
-          setDrawMode(false);
+          persistDraw(drawTool, false);
         }
         return;
       }
@@ -402,6 +521,16 @@ export default function App() {
         setPanelOpen(false);
         setChromeVisible(true);
         return;
+      }
+
+      if (grandmaMode && !helpOpen && !aboutOpen && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const writing =
+          e.key.length === 1 || e.key === "Backspace" || e.key === "Enter" || e.key === "Delete";
+        if (writing) {
+          e.preventDefault();
+          setGrandmaNudge(true);
+          return;
+        }
       }
 
       const mod = e.ctrlKey || e.metaKey;
@@ -422,21 +551,22 @@ export default function App() {
       }
       if (key === "1") {
         e.preventDefault();
-        setViewAndPersist("week");
+        if (!grandmaMode) setViewAndPersist("week");
         return;
       }
       if (key === "2") {
         e.preventDefault();
-        setViewAndPersist("month");
+        if (!grandmaMode) setViewAndPersist("month");
         return;
       }
       if (key === "i") {
         e.preventDefault();
-        void importWeekPlan();
+        if (!grandmaMode) void importWeekPlan();
         return;
       }
       if (!inField && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
         e.preventDefault();
+        if (grandmaMode) return;
         const delta = e.key === "ArrowLeft" ? -1 : 1;
         if (view === "week") void goWeek(delta);
         else void goMonth(delta);
@@ -445,6 +575,7 @@ export default function App() {
       if (inField) {
         return; // undo nativo del renglón
       }
+      if (grandmaMode) return;
       if (key === "z" && !e.shiftKey) {
         e.preventDefault();
         doUndo();
@@ -455,29 +586,29 @@ export default function App() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [doUndo, doRedo, helpOpen, aboutOpen, panelOpen, drawMode, view, weekId, monthId, bumpChrome, flushAll]);
+  }, [doUndo, doRedo, helpOpen, aboutOpen, grandmaNudge, grandmaMode, panelOpen, drawMode, view, weekId, monthId, bumpChrome, flushAll]);
 
-  const theme = useMemo(() => {
-    const id = settings?.themeId || "minimal";
-    return (
-      themes.find((t) => t.id === id) ||
-      themes[0] || {
-        id: "minimal",
-        name: "Minimal",
-        description: "",
-        layout: "standard",
-      }
-    );
-  }, [themes, settings]);
+  const persistDraw = (tool: DrawTool, mode: boolean) => {
+    setDrawTool(tool);
+    setDrawMode(mode);
+    const current = settingsRef.current;
+    if (!current) return;
+    if (current.drawTool === tool && current.drawMode === mode) return;
+    void persistSettings({ ...current, drawTool: tool, drawMode: mode });
+  };
 
   const persistSettings = async (next: Settings) => {
+    const prev = settingsRef.current;
     setSettings(next);
     try {
       await api.saveSettings(next);
       setStatus("Ajustes guardados");
     } catch (e) {
       console.error(e);
+      if (prev) setSettings(prev);
       setStatus("Error ajustes");
+      bumpChrome();
+      return;
     }
     if (weekRef.current && weekRef.current.themeId !== next.themeId) {
       commitWeek({ ...weekRef.current, themeId: next.themeId });
@@ -495,26 +626,43 @@ export default function App() {
   };
 
   const goWeek = async (delta: number) => {
-    await flushWeek();
-    weekHistory.clear();
-    const next = await api.shiftWeek(weekId, delta);
-    skipWeekSave.current = true;
-    setWeekId(next);
-    setWeek(await api.getWeek(next));
-    bumpChrome();
+    if (grandmaMode) return;
+    try {
+      await flushWeek();
+      const next = await api.shiftWeek(weekId, delta);
+      const plan = await api.getWeek(next);
+      weekHistory.clear();
+      skipWeekSave.current = true;
+      setWeekId(next);
+      setWeek(plan);
+      bumpChrome();
+    } catch (e) {
+      console.error(e);
+      setStatus("No se pudo cambiar de semana");
+      bumpChrome();
+    }
   };
 
   const goMonth = async (delta: number) => {
-    await flushMonth();
-    monthHistory.clear();
-    const next = await api.shiftMonth(monthId, delta);
-    skipMonthSave.current = true;
-    setMonthId(next);
-    setMonth(await api.getMonth(next));
-    bumpChrome();
+    if (grandmaMode) return;
+    try {
+      await flushMonth();
+      const next = await api.shiftMonth(monthId, delta);
+      const plan = await api.getMonth(next);
+      monthHistory.clear();
+      skipMonthSave.current = true;
+      setMonthId(next);
+      setMonth(plan);
+      bumpChrome();
+    } catch (e) {
+      console.error(e);
+      setStatus("No se pudo cambiar de mes");
+      bumpChrome();
+    }
   };
 
   const clearBoard = () => {
+    if (grandmaMode) return;
     const ok = window.confirm(
       view === "week"
         ? "¿Limpiar toda la pizarra de esta semana (textos y trazos)?"
@@ -532,6 +680,7 @@ export default function App() {
   };
 
   const importWeekPlan = async () => {
+    if (grandmaMode) return;
     if (view !== "week") {
       setStatus("Cambiá a vista Semana para importar");
       bumpChrome();
@@ -610,8 +759,7 @@ export default function App() {
   };
 
   const enableDraw = (tool: DrawTool) => {
-    setDrawTool(tool);
-    setDrawMode(true);
+    persistDraw(tool, true);
     setPanelOpen(true);
     setChromeVisible(true);
     if (hideTimer.current) window.clearTimeout(hideTimer.current);
@@ -619,7 +767,7 @@ export default function App() {
 
   const beginBoardDraw = () => {
     if (panelOpen) setPanelOpen(false);
-    if (!drawMode) setDrawMode(true);
+    if (!drawMode) persistDraw(drawTool, true);
     bumpChrome();
   };
 
@@ -633,7 +781,15 @@ export default function App() {
     void persistSettings(next);
   };
 
-  if (!ready || !settings || (view === "week" && !week) || (view === "month" && !month)) {
+  if (bootError) {
+    return (
+      <div className="boot">
+        <p>{bootError}</p>
+      </div>
+    );
+  }
+
+  if (!ready || !settings || !week || !month) {
     return (
       <div className="boot">
         <p>Cargando DayFlow…</p>
@@ -643,7 +799,10 @@ export default function App() {
 
   const markerColor = settings.markerColor as MarkerColor;
   const markerInk = paletteHex(settings, markerColor);
-  const chromeShown = mobile || chromeVisible || panelOpen;
+  const chromeBusy = boardWriting || drawMode;
+  const chromeCompact = !mobile && chromeBusy && !panelOpen && !chromeNear;
+  const chromeShown =
+    mobile || chromeNear || ((chromeVisible || panelOpen) && !chromeBusy);
   const todayIso = (() => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -665,7 +824,7 @@ export default function App() {
           : "Borrador";
 
   return (
-    <div className={`viewport${mobile ? " viewport--mobile" : ""}`}>
+    <div className={`viewport${mobile ? " viewport--mobile" : ""}${grandmaMode ? " viewport--grandma" : ""}`}>
       <div
         className={mobile ? "mobile-stage" : "scale-stage"}
         style={
@@ -680,23 +839,21 @@ export default function App() {
       >
         <div
           className={`app-shell app-shell--sticky${mobile ? " app-shell--mobile" : ""}`}
-          onPointerMove={mobile ? undefined : bumpChrome}
-          onPointerDown={mobile ? undefined : bumpChrome}
         >
       {!mobile && <div className="drag-strip" title="Arrastrar DayFlow" />}
 
       <div
-        className={`chrome-float${chromeShown ? " chrome-float--visible" : ""}${mobile ? " chrome-float--mobile" : ""}`}
+        ref={chromeRef}
+        className={`chrome-float${chromeShown ? " chrome-float--visible" : ""}${chromeCompact ? " chrome-float--compact" : ""}${chromeBusy && !mobile ? " chrome-float--busy" : ""}${mobile ? " chrome-float--mobile" : ""}`}
         onPointerEnter={() => {
-          setChromeVisible(true);
-          if (hideTimer.current) window.clearTimeout(hideTimer.current);
+          setChromeNear(true);
+          bumpChrome();
         }}
         onPointerLeave={() => {
-          if (!panelOpen) bumpChrome();
+          if (!panelOpen) fadeChrome();
         }}
         onFocusCapture={() => {
-          setChromeVisible(true);
-          if (hideTimer.current) window.clearTimeout(hideTimer.current);
+          bumpChrome();
         }}
       >
         <div className="chrome-bar" style={{ ["--wails-draggable" as string]: "no-drag" }}>
@@ -709,7 +866,7 @@ export default function App() {
             aria-controls="dayflow-panel"
           >
             <span className="fibron-swatch" style={{ background: markerInk }} />
-            {toolLabel}
+            <span className="fibron-label">{toolLabel}</span>
             <span className="fibron-caret">{panelOpen ? "▴" : "▾"}</span>
           </button>
 
@@ -717,7 +874,7 @@ export default function App() {
             type="button"
             className={drawMode ? "active tool-btn" : "tool-btn"}
             onClick={() => {
-              if (drawMode) setDrawMode(false);
+              if (drawMode) persistDraw(drawTool, false);
               else enableDraw(drawTool);
             }}
             title={drawMode ? "Dejar de dibujar" : "Empezar a dibujar"}
@@ -760,7 +917,7 @@ export default function App() {
             aria-label="Herramientas y opciones"
             style={{ ["--wails-draggable" as string]: "no-drag" }}
           >
-            <div className="panel-row">
+            <div className="panel-row panel-row--tools">
               <span className="panel-label">Herramienta</span>
               <div className="seg seg--tools">
                 <button
@@ -897,6 +1054,7 @@ export default function App() {
                   onClick={() => setViewAndPersist("week")}
                   title="Pizarra semanal: días, metas y notas (Ctrl+1)"
                   aria-pressed={view === "week"}
+                  disabled={grandmaMode}
                 >
                   Semana
                 </button>
@@ -906,6 +1064,7 @@ export default function App() {
                   onClick={() => setViewAndPersist("month")}
                   title="Almanaque del mes y notas en el margen (Ctrl+2)"
                   aria-pressed={view === "month"}
+                  disabled={grandmaMode}
                 >
                   Mes
                 </button>
@@ -922,6 +1081,7 @@ export default function App() {
                       onClick={() => void goWeek(-1)}
                       aria-label="Anterior"
                       title="Semana anterior"
+                      disabled={grandmaMode}
                     >
                       ‹
                     </button>
@@ -933,6 +1093,7 @@ export default function App() {
                       onClick={() => void goWeek(1)}
                       aria-label="Siguiente"
                       title="Semana siguiente"
+                      disabled={grandmaMode}
                     >
                       ›
                     </button>
@@ -944,6 +1105,7 @@ export default function App() {
                       onClick={() => void goMonth(-1)}
                       aria-label="Anterior"
                       title="Mes anterior"
+                      disabled={grandmaMode}
                     >
                       ‹
                     </button>
@@ -955,6 +1117,7 @@ export default function App() {
                       onClick={() => void goMonth(1)}
                       aria-label="Siguiente"
                       title="Mes siguiente"
+                      disabled={grandmaMode}
                     >
                       ›
                     </button>
@@ -966,7 +1129,7 @@ export default function App() {
             <div className="panel-row panel-row--theme">
               <span className="panel-label">Tema</span>
               <ThemePicker
-                themes={themes}
+                themes={visibleThemes}
                 value={settings.themeId}
                 onChange={(themeId) => void persistSettings({ ...settings, themeId })}
               />
@@ -1022,7 +1185,7 @@ export default function App() {
                     ? "Cargar un .csv o .xlsx: pisa el texto de esta semana y deja los trazos"
                     : "Cambiá a vista Semana para importar"
                 }
-                disabled={view !== "week"}
+                disabled={view !== "week" || grandmaMode}
               >
                 Adjuntar plan de la semana…
               </button>
@@ -1031,6 +1194,7 @@ export default function App() {
                 className="action-btn"
                 onClick={doUndo}
                 title="Ctrl+Z — solo trazos y limpiar (el texto usa deshacer del campo)"
+                disabled={grandmaMode}
               >
                 Deshacer
               </button>
@@ -1039,6 +1203,7 @@ export default function App() {
                 className="action-btn"
                 onClick={doRedo}
                 title="Ctrl+Y — solo trazos y limpiar"
+                disabled={grandmaMode}
               >
                 Rehacer
               </button>
@@ -1047,6 +1212,7 @@ export default function App() {
                 className="action-btn action-btn--danger"
                 onClick={clearBoard}
                 title="Borra textos y trazos de esta vista; pide confirmación"
+                disabled={grandmaMode}
               >
                 Limpiar todo
               </button>
@@ -1057,7 +1223,7 @@ export default function App() {
 
       <main className="stage">
         <div className="board-frame">
-          {view === "week" && week ? (
+          {grandmaMode ? null : view === "week" && week ? (
             mobile ? (
               <MobileWeekBoard
                 plan={week}
@@ -1103,7 +1269,8 @@ export default function App() {
             color={markerColor}
             ink={markerInk}
             tool={drawTool}
-            drawingEnabled={drawArmed}
+            drawingEnabled={drawArmed && !grandmaMode}
+            eraseEnabled={!grandmaMode}
             palette={{
               red: paletteHex(settings, "red"),
               blue: paletteHex(settings, "blue"),
@@ -1124,11 +1291,22 @@ export default function App() {
           />
         </div>
       </main>
+      {grandmaMode && <GrandmaAlmanac onWriteAttempt={() => setGrandmaNudge(true)} />}
         </div>
       </div>
       {desktopApp && !mobile && <ResizeGrip onResizeEnd={persistWindowSize} />}
       <HelpGuide open={helpOpen} onClose={closeHelp} />
-      <AboutDialog open={aboutOpen} onClose={closeAbout} />
+      <AboutDialog
+        open={aboutOpen}
+        onClose={closeAbout}
+        grandmaAlmanac={settings.grandmaAlmanac === true}
+        onGrandmaAlmanac={(enabled) => {
+          const next = { ...settings, grandmaAlmanac: enabled };
+          if (!enabled && next.themeId === GRANDMA_THEME_ID) next.themeId = "minimal";
+          void persistSettings(next);
+        }}
+      />
+      <GrandmaNudge open={grandmaNudge} onClose={() => setGrandmaNudge(false)} />
     </div>
   );
 }

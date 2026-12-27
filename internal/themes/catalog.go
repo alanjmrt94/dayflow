@@ -12,6 +12,12 @@ func Catalog() []domain.ThemeInfo {
 			Layout:      "standard",
 		},
 		{
+			ID:          "cats2",
+			Name:        "Gatos 2",
+			Description: "Gatitos de la pizarra de referencia, ovillo y gato grande.",
+			Layout:      "standard",
+		},
+		{
 			ID:          "cacti",
 			Name:        "Cactus",
 			Description: "Banda rosa con suculentas y frasco decorativo.",
@@ -27,6 +33,12 @@ func Catalog() []domain.ThemeInfo {
 			ID:          "dogs",
 			Name:        "Pichichos",
 			Description: "Perritos pastel y burbuja HOLA PICHICHOS.",
+			Layout:      "standard",
+		},
+		{
+			ID:          "dogs2",
+			Name:        "Pichichos 2",
+			Description: "Perritos de la pizarra de referencia y burbuja HOLA PICHICHOS.",
 			Layout:      "standard",
 		},
 		{
@@ -50,8 +62,14 @@ func Catalog() []domain.ThemeInfo {
 		{
 			ID:          "gopher",
 			Name:        "Golang",
-			Description: "Fila de gophers + acentos Go (#00ADD8 / #CE3262).",
+			Description: "Nueve gophers recortados y acentos Go (#00ADD8 / #CE3262).",
 			Layout:      "standard",
+		},
+		{
+			ID:          "grandma",
+			Name:        "El almanaque de la abuela",
+			Description: "Almanaque de papel. No se escribe: la abuela usa lápiz.",
+			Layout:      "paper",
 		},
 	}
 }

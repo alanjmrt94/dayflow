@@ -1,22 +1,40 @@
 import {
   CatFace,
-  CactusPot,
   DogFace,
-  GoGopher,
-  LlamaHead,
   MonsteraLeaf,
-  RainbowCloud,
-  UnicornHead,
   YarnBall,
 } from "../themes/HeaderMascots";
+import cactiHeader from "../assets/themes/cacti-header.png";
+import cactiJar from "../assets/themes/cacti-jar.png";
+import cats2Header from "../assets/themes/cats2-header.png";
+import cats2Sit from "../assets/themes/cats2-sit.png";
+import dogs2Header from "../assets/themes/dogs2-header.png";
+import dogs2Pup from "../assets/themes/dogs2-pup.png";
+import gopherHeader from "../assets/themes/gopher-header.png";
+import llamasHeader from "../assets/themes/llamas-header.png";
+import unicornHero from "../assets/themes/unicorn-hero.png";
+import unicornRainbow from "../assets/themes/unicorn-rainbow.png";
+import unicornStickers from "../assets/themes/unicorn-stickers.png";
 
 type Props = { themeId: string };
 
-const CAT_FILLS = ["#fff", "#2a2a2a", "#fff", "#c8c8c8", "#fff", "#3a3a3a", "#fff", "#f5f0e8"];
+const CAT_FILLS = ["#fff", "#2a2a2a", "#fff", "#f0a050", "#f3e0c0", "#f4efe6", "#fff", "#c8c8c8"];
 const DOG_FILLS = ["#f0c8a0", "#b8d4e8", "#c8c8c8", "#a8d4a0", "#f0b0c0", "#fffaf0", "#f0e080"];
-const LLAMA_BG = ["#f5a0b8", "#9fd4f0", "#b8e08a", "#f0c070", "#f5a0b8", "#9fd4f0", "#b8e08a"];
-const CACTUS_POTS = ["#c4a574", "#e8c8a0", "#d0a878", "#b8956a", "#e0b888", "#c4a574", "#d8b890"];
-const GOPHER_SHIRTS = ["#fff", "#ce3262", "#00add8", "#f6e27a", "#fff", "#7dd3e8"];
+
+export function themeCornerArt(themeId: string): string | null {
+  switch (themeId) {
+    case "cats2":
+      return cats2Sit;
+    case "dogs2":
+      return dogs2Pup;
+    case "cacti":
+      return cactiJar;
+    case "unicorn":
+      return unicornStickers;
+    default:
+      return null;
+  }
+}
 
 export function ThemeDecor({ themeId }: Props) {
   switch (themeId) {
@@ -28,38 +46,23 @@ export function ThemeDecor({ themeId }: Props) {
               key={i}
               className="decor-icon decor-icon--lg"
               fill={fill}
-              stroke={fill === "#2a2a2a" || fill === "#3a3a3a" ? "#111" : "#2a2a2a"}
+              stroke={fill === "#2a2a2a" ? "#d8d8d8" : "#2a2a2a"}
               variant={i}
             />
           ))}
           <YarnBall className="decor-icon decor-yarn" />
-          <CatFace className="decor-icon decor-icon--hero" fill="#7ec8a0" stroke="#2a4a30" variant={2} />
+          <CatFace className="decor-icon decor-icon--hero" fill="#3f9a62" stroke="#1e4a30" variant={2} />
         </div>
       );
+
+    case "cats2":
+      return <img className="decor-strip decor-strip--cats2" src={cats2Header} alt="" />;
 
     case "cacti":
-      return (
-        <div className="decor-band decor-band--pink" aria-hidden>
-          {CACTUS_POTS.map((pot, i) => (
-            <CactusPot
-              key={i}
-              className="decor-icon decor-icon--lg"
-              pot={pot}
-              plant={i % 2 === 0 ? "#5aaa5a" : "#6bbf6b"}
-              kind={i}
-            />
-          ))}
-        </div>
-      );
+      return <img className="decor-strip decor-strip--cacti" src={cactiHeader} alt="" />;
 
     case "llamas":
-      return (
-        <div className="decor-row decor-llamas" aria-hidden>
-          {LLAMA_BG.map((bg, i) => (
-            <LlamaHead key={i} className="decor-llama" bg={bg} accessory={i % 6} />
-          ))}
-        </div>
-      );
+      return <img className="decor-strip decor-strip--llamas" src={llamasHeader} alt="" />;
 
     case "dogs":
       return (
@@ -71,6 +74,9 @@ export function ThemeDecor({ themeId }: Props) {
         </div>
       );
 
+    case "dogs2":
+      return <img className="decor-strip decor-strip--dogs2" src={dogs2Header} alt="" />;
+
     case "botanical":
       return (
         <div className="decor-botanical" aria-hidden>
@@ -81,26 +87,14 @@ export function ThemeDecor({ themeId }: Props) {
 
     case "unicorn":
       return (
-        <div className="decor-row decor-unicorn" aria-hidden>
-          <RainbowCloud className="decor-icon decor-icon--wide" />
-          <UnicornHead className="decor-icon decor-icon--hero" />
-          <span className="sparkle" />
-          <span className="sparkle sparkle--2" />
+        <div className="decor-unicorn-ref" aria-hidden>
+          <img className="decor-unicorn-rainbow" src={unicornRainbow} alt="" />
+          <img className="decor-unicorn-hero" src={unicornHero} alt="" />
         </div>
       );
 
     case "gopher":
-      return (
-        <div className="decor-row decor-gopher" aria-hidden>
-          {GOPHER_SHIRTS.map((shirt, i) => (
-            <GoGopher key={i} className="decor-gopher-icon" shirt={shirt} pose={i % 3} />
-          ))}
-          <div className="gopher-badge">
-            <span className="gopher-mark">Go</span>
-            <span>DayFlow</span>
-          </div>
-        </div>
-      );
+      return <img className="decor-strip decor-strip--gopher" src={gopherHeader} alt="" />;
 
     case "minimal":
       return (

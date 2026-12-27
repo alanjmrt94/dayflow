@@ -2,6 +2,101 @@
 
 Novedades y cambios de DayFlow, de la versión más reciente a la más antigua.
 
+## [1.7.9] — 2026-12-27
+
+Sin publicar. Al dibujar, la barra se contrae igual que al escribir.
+
+### Cambiado
+
+- Con el fibrón, el marcador, el lápiz o el borrador activos, la barra de menú se contrae a lo ancho y sigue al 50% transparente. Al acercar el mouse se agranda y se ve completa.
+
+## [1.7.8] — 2026-12-27
+
+Sin publicar. Al escribir, la barra se contrae a lo ancho y se mantiene al 50%.
+
+### Corregido
+
+- Mientras se escribe, la barra de menú se contrae en horizontal hasta ocupar poco espacio y sigue al 50% transparente. Al acercar el mouse se agranda y se ve completa.
+
+## [1.7.7] — 2026-12-27
+
+Sin publicar. Acerca de muestra la versión de la app.
+
+### Añadido
+
+- El diálogo **Acerca de…** muestra la versión actual de DayFlow.
+
+## [1.7.6] — 2026-12-27
+
+Sin publicar. Al escribir, la barra se achica y no vuelve a opaca.
+
+### Corregido
+
+- Al escribir en un renglón, la barra se contrae y se mantiene al 50% transparente. Tab ya no la vuelve opaca. Al acercar el mouse, se agranda de nuevo.
+
+## [1.7.5] — 2026-12-27
+
+Sin publicar. Al escribir, la barra de menú se contrae y al acercar el mouse se agranda.
+
+### Cambiado
+
+- Mientras se escribe en un renglón, la barra de menú se minimiza con una animación de contracción. Al acercar el mouse, vuelve a su tamaño.
+
+## [1.7.4] — 2026-12-27
+
+Sin publicar. La barra de menú sí queda al 50% en reposo.
+
+### Corregido
+
+- Mover el mouse por la pizarra o dejar un botón con foco ya no mantiene la barra opaca. Tras unos segundos o al sacar el mouse, se ve al 50% transparente.
+
+## [1.7.3] — 2026-12-27
+
+Sin publicar. La barra de menú en reposo queda al 50% de opacidad.
+
+### Cambiado
+
+- Tras unos segundos o al desenfocar el mouse, la barra de menú se ve al 50% transparente y sigue usable. Al pasar el mouse o enfocarla vuelve a opaca.
+
+## [1.7.2] — 2026-12-27
+
+Sin publicar. El menú queda visible en el almanaque de la abuela.
+
+### Corregido
+
+- En **El almanaque de la abuela** el menú no se oculta y queda por encima del papel, para poder cambiar de tema y salir.
+
+## [1.7.1] — 2026-12-27
+
+Sin publicar. Correcciones de arranque, guardado, dibujo y del almanaque de la abuela.
+
+### Corregido
+
+- Si falla la carga inicial, DayFlow muestra el error en lugar de quedarse en «Cargando…». Semana y mes se cargan antes de marcar la app lista.
+- Cambiar de semana o de mes ya no deja el id adelantado si falla la lectura del plan.
+- Si el guardado de ajustes falla, la pantalla vuelve al tema y a los valores anteriores.
+- En el navegador, una semana o un mes incompletos en `localStorage` se rellenan como en el escritorio.
+- El click derecho no pisa un trazo que todavía se está dibujando. Con Borrador, el click derecho usa el mismo paño que el click izquierdo.
+- El tema de la abuela bloquea importar, limpiar, deshacer y cambiar de semana o de mes. El mes y el año del papel se recalculan si la app queda abierta. Si el easter egg está apagado, no se guarda el tema oculto.
+- La bandeja espera hasta 1,5 s el flush del frontend al ocultar o salir.
+
+## [1.7.0] — 2026-12-27
+
+Sin publicar. Click derecho para borrar según la herramienta.
+
+### Añadido
+
+- Click derecho en la pizarra borra el trazo que se toca. El fibrón invierte la punta blanca, el lápiz usa goma y el marcador borra más grande. Sobre un renglón editable se abre el menú de copiar / pegar.
+
+## [1.6.0] — 2026-12-27
+
+Sin publicar. Easter egg del almanaque de la abuela.
+
+### Añadido
+
+- En **Acerca de…**, el checkbox «prefiero el almanaque de toda la vida» habilita el tema **El almanaque de la abuela**.
+- Ese tema muestra un almanaque de papel al 50% de la ventana, con el año al día (en diciembre, el año siguiente) y no deja escribir: aparece la abuela tejiendo y el aviso de lápiz y papel.
+
 ## [1.5.0] — 2026-12-27
 
 Sin publicar. Browser pack junto a la app de escritorio, vista Android por día o sección, menú Ayuda / Acerca de, e import CSV en el navegador. El fibrón oscurece solo el tramo que se vuelve a pasar.
@@ -191,4 +286,4 @@ Desde **v1.0.0**:
 - Tras publicar, los patch siguen sumando; una feature posterior sube MINOR y reinicia PATCH
 - MAJOR solo a pedido o tras un refactor / rediseño grande
 
-Cálculo desde `v1.0.0`: feature de edición → patch undo/import/tooltips/icono → feature de guía y ayudas (`v1.2.0`) → corrección de la lengua del icono (`v1.2.1`) → instalador Windows con alcance e idiomas (`1.2.2`) → AppImage, Windows x86 y scripts macOS (`1.3.0`) → atajos, accesibilidad y rendimiento (`1.3.1`) → firma Windows obligatoria al generar (`1.3.2`) → audit npm y allowScripts (`1.3.3`) → herramientas de pizarra y paleta (`1.4.0`) → arranque Linux más limpio (`1.4.1`) → browser pack, Android, Ayuda / Acerca de = **1.5.0**.
+Cálculo desde `v1.0.0`: feature de edición → patch undo/import/tooltips/icono → feature de guía y ayudas (`v1.2.0`) → corrección de la lengua del icono (`v1.2.1`) → instalador Windows con alcance e idiomas (`1.2.2`) → AppImage, Windows x86 y scripts macOS (`1.3.0`) → atajos, accesibilidad y rendimiento (`1.3.1`) → firma Windows obligatoria al generar (`1.3.2`) → audit npm y allowScripts (`1.3.3`) → herramientas de pizarra y paleta (`1.4.0`) → arranque Linux más limpio (`1.4.1`) → browser pack, Android, Ayuda / Acerca de = **1.5.0** → easter egg del almanaque de la abuela = **1.6.0** → click derecho para borrar = **1.7.0** → correcciones de arranque, guardado y dibujo = **1.7.1** → menú visible en el almanaque de la abuela = **1.7.2** → barra de menú al 50% en reposo = **1.7.3** → la barra sí se atenúa en reposo = **1.7.4** → la barra se contrae al escribir = **1.7.5** → al escribir la barra se achica y no vuelve a opaca = **1.7.6** → Acerca de muestra la versión = **1.7.7** → al escribir la barra se contrae a lo ancho y sigue al 50% = **1.7.8** → al dibujar la barra se contrae igual = **1.7.9**.

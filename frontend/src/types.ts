@@ -102,6 +102,12 @@ export type Settings = {
   guideSeen?: boolean;
   windowWidth?: number;
   windowHeight?: number;
+  /** Última herramienta de dibujo. */
+  drawTool?: DrawTool;
+  /** Último estado ON/OFF del fibrón. */
+  drawMode?: boolean;
+  /** Easter egg: muestra el tema del almanaque de la abuela. */
+  grandmaAlmanac?: boolean;
 };
 
 export type ThemeInfo = {

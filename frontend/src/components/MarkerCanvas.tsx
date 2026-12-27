@@ -10,6 +10,7 @@ type Props = {
   ink: string;
   tool: DrawTool;
   drawingEnabled: boolean;
+  eraseEnabled?: boolean;
   onChange: (strokes: MarkerStroke[]) => void;
   onStrokeStart?: () => void;
   palette?: Palette;
@@ -18,6 +19,7 @@ type Props = {
 const OVERLAP_DIST = 0.018;
 const SELF_SKIP = 12;
 const ERASE_HARD = 0.016;
+const ERASE_PENCIL = 0.012;
 const ERASE_CLOTH = 0.055;
 const INK_MIN = 0.08;
 const HOLD_MS = 320;
@@ -49,6 +51,23 @@ const CURSORS: Record<DrawTool, string> = {
     16,
     "cell",
   ),
+};
+
+const RIGHT_ERASE_CURSORS: Record<DrawTool, string> = {
+  marker: cursorUrl(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><path d="M6 26 L14 8 L20 10 L12 28 Z" fill="#f4f1ea" stroke="#1a1a1a" stroke-width="1.2"/><path d="M14 8 L17 3 L23 5 L20 10 Z" fill="#c82828" stroke="#1a1a1a" stroke-width="1"/></svg>`,
+    6,
+    28,
+    "crosshair",
+  ),
+  whiteboard: cursorUrl(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle cx="16" cy="16" r="13" fill="rgba(230,230,230,0.88)" stroke="#555" stroke-width="1.5"/><circle cx="16" cy="16" r="5" fill="none" stroke="#888"/></svg>`,
+    16,
+    16,
+    "cell",
+  ),
+  pencil: CURSORS.eraser,
+  eraser: CURSORS.eraser,
 };
 
 function cursorUrl(svg: string, x: number, y: number, fallback: string): string {
@@ -250,10 +269,48 @@ function eraseRadius(stroke: MarkerStroke): number {
   return (stroke.tool || "marker") === "whiteboard" ? ERASE_CLOTH : ERASE_HARD;
 }
 
-function eraseAlong(strokes: MarkerStroke[], path: Point[]): MarkerStroke[] {
+function rightEraseRadius(tool: DrawTool): number | undefined {
+  if (tool === "eraser") return undefined;
+  if (tool === "whiteboard") return ERASE_CLOTH;
+  if (tool === "pencil") return ERASE_PENCIL;
+  return ERASE_HARD;
+}
+
+function isEditableTarget(el: Element | null): boolean {
+  if (!(el instanceof HTMLElement)) return false;
+  if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) {
+    return !el.disabled && !el.readOnly;
+  }
+  if (el.isContentEditable) return true;
+  return !!el.closest("input, textarea, [contenteditable='true']");
+}
+
+function editableAt(x: number, y: number, canvas: HTMLCanvasElement | null): boolean {
+  if (!canvas) {
+    return isEditableTarget(document.elementFromPoint(x, y));
+  }
+  const prev = canvas.style.pointerEvents;
+  canvas.style.pointerEvents = "none";
+  const el = document.elementFromPoint(x, y);
+  canvas.style.pointerEvents = prev;
+  return isEditableTarget(el);
+}
+
+function overBoardChrome(x: number, y: number, canvas: HTMLCanvasElement | null): boolean {
+  if (canvas) {
+    const prev = canvas.style.pointerEvents;
+    canvas.style.pointerEvents = "none";
+    const el = document.elementFromPoint(x, y);
+    canvas.style.pointerEvents = prev;
+    return !!el?.closest(".chrome-float, .help-overlay, .grandma-nudge, .grandma-stage, .about-card");
+  }
+  return !!document.elementFromPoint(x, y)?.closest(".chrome-float, .help-overlay, .grandma-nudge, .grandma-stage");
+}
+
+function eraseAlong(strokes: MarkerStroke[], path: Point[], radiusOverride?: number): MarkerStroke[] {
   if (path.length < 1) return strokes;
   return strokes.filter((s) => {
-    const radius = eraseRadius(s);
+    const radius = radiusOverride ?? eraseRadius(s);
     for (const p of s.points) {
       for (const q of path) {
         if (dist(p, q) < radius) return false;
@@ -276,6 +333,7 @@ export function MarkerCanvas({
   ink,
   tool,
   drawingEnabled,
+  eraseEnabled = true,
   onChange,
   onStrokeStart,
   palette,
@@ -283,6 +341,8 @@ export function MarkerCanvas({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const committedRef = useRef<HTMLCanvasElement | null>(null);
   const drawing = useRef(false);
+  const rightErase = useRef(false);
+  const eraseRadiusOverride = useRef<number | undefined>(undefined);
   const current = useRef<MarkerStroke | null>(null);
   const erasePath = useRef<Point[]>([]);
   const lastTime = useRef(0);
@@ -321,9 +381,11 @@ export function MarkerCanvas({
     return ctx;
   };
 
+  const erasingNow = () => toolRef.current === "eraser" || rightErase.current;
+
   const visibleStrokes = () => {
-    if (toolRef.current === "eraser" && erasePath.current.length > 0) {
-      return eraseAlong(strokesRef.current, erasePath.current);
+    if (erasingNow() && erasePath.current.length > 0) {
+      return eraseAlong(strokesRef.current, erasePath.current, eraseRadiusOverride.current);
     }
     return strokesRef.current;
   };
@@ -351,7 +413,7 @@ export function MarkerCanvas({
     const ctx = syncCanvasSize(size.canvas, size.w, size.h, size.dpr);
     if (!ctx) return;
     ctx.clearRect(0, 0, size.w, size.h);
-    if (toolRef.current === "eraser" && drawing.current) {
+    if (erasingNow() && drawing.current) {
       for (const s of visibleStrokes()) {
         drawStroke(ctx, s, size.w, size.h, paletteRef.current);
       }
@@ -362,18 +424,19 @@ export function MarkerCanvas({
       ctx.restore();
       ctx.setTransform(size.dpr, 0, 0, size.dpr, 0, 0);
     }
-    if (current.current && toolRef.current !== "eraser") {
+    if (current.current && !erasingNow()) {
       drawStroke(ctx, current.current, size.w, size.h, paletteRef.current);
     }
-    if (toolRef.current === "eraser" && erasePath.current.length > 0) {
+    if (erasingNow() && erasePath.current.length > 0) {
       const size2 = size;
+      const radius = eraseRadiusOverride.current ?? ERASE_CLOTH;
       ctx.save();
       ctx.strokeStyle = "rgba(210,210,210,0.35)";
       ctx.fillStyle = "rgba(230,230,230,0.22)";
       ctx.lineWidth = 2;
       const last = erasePath.current[erasePath.current.length - 1];
       ctx.beginPath();
-      ctx.arc(last.x * size2.w, last.y * size2.h, ERASE_CLOTH * Math.min(size2.w, size2.h), 0, Math.PI * 2);
+      ctx.arc(last.x * size2.w, last.y * size2.h, radius * Math.min(size2.w, size2.h), 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.restore();
@@ -442,6 +505,81 @@ export function MarkerCanvas({
     };
   }, [strokes, tool, palette?.red, palette?.blue, palette?.green, palette?.black]);
 
+  useEffect(() => {
+    if (!eraseEnabled) return;
+
+    const canvasPoint = (clientX: number, clientY: number): Point | null => {
+      const canvas = canvasRef.current;
+      if (!canvas) return null;
+      const rect = canvas.getBoundingClientRect();
+      if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) {
+        return null;
+      }
+      return {
+        x: (clientX - rect.left) / rect.width,
+        y: (clientY - rect.top) / rect.height,
+      };
+    };
+
+    const onContextMenu = (e: MouseEvent) => {
+      const canvas = canvasRef.current;
+      if (!canvasPoint(e.clientX, e.clientY)) return;
+      if (editableAt(e.clientX, e.clientY, canvas)) return;
+      if (overBoardChrome(e.clientX, e.clientY, canvas)) return;
+      e.preventDefault();
+    };
+
+    const onRightDown = (e: PointerEvent) => {
+      if (e.pointerType === "mouse" && e.button !== 2) return;
+      if (e.pointerType !== "mouse") return;
+      const canvas = canvasRef.current;
+      const p = canvasPoint(e.clientX, e.clientY);
+      if (!p || !canvas) return;
+      if (editableAt(e.clientX, e.clientY, canvas)) return;
+      if (overBoardChrome(e.clientX, e.clientY, canvas)) return;
+      if (drawing.current && !rightErase.current) return;
+      e.preventDefault();
+      canvas.setPointerCapture?.(e.pointerId);
+      drawing.current = true;
+      rightErase.current = true;
+      eraseRadiusOverride.current = rightEraseRadius(toolRef.current);
+      erasePath.current = [p];
+      lastPoint.current = p;
+      canvas.style.cursor = RIGHT_ERASE_CURSORS[toolRef.current];
+      schedulePaint();
+    };
+
+    const onRightMove = (e: PointerEvent) => {
+      if (!rightErase.current || !drawing.current) return;
+      const p = canvasPoint(e.clientX, e.clientY);
+      if (!p) return;
+      erasePath.current.push(p);
+      lastPoint.current = p;
+      schedulePaint();
+    };
+
+    const onRightUp = (e: PointerEvent) => {
+      if (!rightErase.current) return;
+      if (e.pointerType === "mouse" && e.button !== 2 && e.type !== "pointercancel") return;
+      endStroke();
+      const canvas = canvasRef.current;
+      if (canvas) canvas.style.cursor = drawingEnabled ? CURSORS[toolRef.current] : "";
+    };
+
+    window.addEventListener("contextmenu", onContextMenu);
+    window.addEventListener("pointerdown", onRightDown);
+    window.addEventListener("pointermove", onRightMove);
+    window.addEventListener("pointerup", onRightUp);
+    window.addEventListener("pointercancel", onRightUp);
+    return () => {
+      window.removeEventListener("contextmenu", onContextMenu);
+      window.removeEventListener("pointerdown", onRightDown);
+      window.removeEventListener("pointermove", onRightMove);
+      window.removeEventListener("pointerup", onRightUp);
+      window.removeEventListener("pointercancel", onRightUp);
+    };
+  }, [eraseEnabled, drawingEnabled]);
+
   const toNorm = (e: React.PointerEvent): Point => {
     const canvas = canvasRef.current!;
     const rect = canvas.getBoundingClientRect();
@@ -454,6 +592,7 @@ export function MarkerCanvas({
   const onPointerDown = (e: React.PointerEvent) => {
     if (!drawingEnabled) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (rightErase.current) return;
     e.preventDefault();
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
     drawing.current = true;
@@ -504,7 +643,7 @@ export function MarkerCanvas({
     }
     const p = toNorm(e);
 
-    if (tool === "eraser") {
+    if (toolRef.current === "eraser" || rightErase.current) {
       erasePath.current.push(p);
       schedulePaint();
       return;
@@ -562,11 +701,14 @@ export function MarkerCanvas({
     stopHoldLoop();
     recoverAt.current = performance.now();
 
-    if (tool === "eraser") {
+    if (toolRef.current === "eraser" || rightErase.current) {
       const path = erasePath.current;
+      const radius = eraseRadiusOverride.current;
       erasePath.current = [];
+      rightErase.current = false;
+      eraseRadiusOverride.current = undefined;
       if (path.length >= 1) {
-        const next = eraseAlong(strokesRef.current, path);
+        const next = eraseAlong(strokesRef.current, path, radius);
         strokesRef.current = next;
         onChange(next);
       }
@@ -616,6 +758,11 @@ export function MarkerCanvas({
       onPointerMove={onPointerMove}
       onPointerUp={endStroke}
       onPointerCancel={endStroke}
+      onContextMenu={(e) => {
+        if (!eraseEnabled) return;
+        if (editableAt(e.clientX, e.clientY, canvasRef.current)) return;
+        e.preventDefault();
+      }}
     />
   );
 }

@@ -2,49 +2,99 @@
 
 type IconProps = { className?: string };
 
+function CatWhiskers({ stroke }: { stroke: string }) {
+  return (
+    <g stroke={stroke} strokeWidth="1" strokeLinecap="round" fill="none">
+      <path d="M4 21.5h8M4.5 24.5h7.5M28 21.5h8M28 24.5h7.5" />
+    </g>
+  );
+}
+
 export function CatFace({
   className,
   fill = "#fff",
   stroke = "#2a2a2a",
   variant = 0,
 }: IconProps & { fill?: string; stroke?: string; variant?: number }) {
-  const eyes =
-    variant % 4 === 1 ? (
-      <>
-        <ellipse cx="14" cy="20" rx="2.2" ry="2.6" fill={stroke} />
-        <ellipse cx="26" cy="20" rx="2.2" ry="2.6" fill={stroke} />
-        <path d="M11 16h6M23 16h6" stroke={stroke} strokeWidth="1.2" />
-      </>
-    ) : variant % 4 === 2 ? (
-      <>
-        <circle cx="14" cy="20" r="1.6" fill={stroke} />
-        <circle cx="26" cy="20" r="1.6" fill={stroke} />
-        <path d="M18 24c1.2 1.4 2.8 1.4 4 0" fill="none" stroke={stroke} strokeWidth="1.2" />
-      </>
-    ) : (
-      <>
-        <circle cx="14" cy="20" r="1.5" fill={stroke} />
-        <circle cx="26" cy="20" r="1.5" fill={stroke} />
-        <path d="M19 24h2" stroke={stroke} strokeWidth="1.3" strokeLinecap="round" />
-      </>
-    );
+  const look = ((variant % 8) + 8) % 8;
   return (
     <svg viewBox="0 0 40 38" className={className} aria-hidden>
       <path d="M9 16 L11 4 L17 14" fill={fill} stroke={stroke} strokeWidth="1.4" strokeLinejoin="round" />
       <path d="M23 14 L29 4 L31 16" fill={fill} stroke={stroke} strokeWidth="1.4" strokeLinejoin="round" />
       <ellipse cx="20" cy="22" rx="13" ry="11" fill={fill} stroke={stroke} strokeWidth="1.4" />
-      {variant % 5 === 3 && (
-        <path d="M10 18 Q20 14 30 18" fill="none" stroke={stroke} strokeWidth="1" opacity="0.35" />
-      )}
-      {eyes}
-      {variant % 4 === 3 && (
-        <g stroke={stroke} strokeWidth="1.2" fill="none">
-          <circle cx="20" cy="22" r="7" />
-          <path d="M14 19h4M22 19h4" />
+
+      {look === 3 && (
+        <g opacity="0.95">
+          <path d="M16 12.5 L18.2 17 L14.2 16.2Z" fill="#c46a28" />
+          <path d="M20 12 L21.4 17.2 L18.6 17.2Z" fill="#c46a28" />
+          <path d="M24 12.5 L25.8 16.2 L21.8 17Z" fill="#c46a28" />
+          <path d="M9.5 20.5h5.2M9.2 23.2h5M25.3 20.5h5.2M25.8 23.2h5" fill="none" stroke="#c46a28" strokeWidth="1.15" strokeLinecap="round" />
         </g>
       )}
-      {variant === 4 && (
-        <path d="M14 8 Q20 2 26 8" fill="#f6e27a" stroke={stroke} strokeWidth="1.1" />
+      {look === 4 && (
+        <g fill="#c4a06a">
+          <circle cx="12.5" cy="18" r="1.5" />
+          <circle cx="27.2" cy="19.2" r="1.7" />
+          <circle cx="16.5" cy="27.5" r="1.3" />
+        </g>
+      )}
+      {look === 5 && (
+        <>
+          <path d="M9 16 L11 4 L17 14" fill="#3a3a3a" stroke={stroke} strokeWidth="1.4" strokeLinejoin="round" />
+          <path d="M23 14 L29 4 L31 16" fill="#3a3a3a" stroke={stroke} strokeWidth="1.4" strokeLinejoin="round" />
+          <ellipse cx="20" cy="24.5" rx="7.5" ry="6.2" fill="#fff8f0" />
+        </>
+      )}
+      {look === 6 && (
+        <g>
+          <path d="M9 16 L11 4 L17 14" fill="#e8a04a" stroke={stroke} strokeWidth="1.4" strokeLinejoin="round" />
+          <ellipse cx="12.2" cy="20" rx="4.2" ry="5" fill="#e8a04a" />
+          <ellipse cx="27.5" cy="24" rx="4" ry="4.4" fill="#2a2a2a" />
+        </g>
+      )}
+      {look === 7 && (
+        <g stroke="#6a6a6a" strokeWidth="1.15" strokeLinecap="round" fill="none">
+          <path d="M15 13.5 L16.4 17.5 M20 12.8 L20 17.2 M25 13.5 L23.6 17.5" />
+          <path d="M9.4 21h5.2M9.2 23.6h5.4M25.4 21h5.2M25.4 23.6h5.4" />
+        </g>
+      )}
+
+      {look === 1 ? (
+        <>
+          <ellipse cx="14" cy="20" rx="2.3" ry="2.7" fill="#3dcc62" />
+          <ellipse cx="26" cy="20" rx="2.3" ry="2.7" fill="#3dcc62" />
+          <ellipse cx="14" cy="20.2" rx="0.9" ry="1.5" fill="#1a1a1a" />
+          <ellipse cx="26" cy="20.2" rx="0.9" ry="1.5" fill="#1a1a1a" />
+          <path d="M17.6 23.6 L20 26.8 L22.4 23.6Z" fill="#a33d58" />
+        </>
+      ) : look === 2 ? (
+        <>
+          <circle cx="14" cy="20" r="1.6" fill={stroke} />
+          <circle cx="26" cy="20" r="1.6" fill={stroke} />
+          <path d="M18 24c1.2 1.4 2.8 1.4 4 0" fill="none" stroke={stroke} strokeWidth="1.2" />
+          <CatWhiskers stroke={stroke} />
+        </>
+      ) : look === 5 ? (
+        <>
+          <ellipse cx="14.2" cy="20.2" rx="1.8" ry="2.1" fill="#5aa0d8" />
+          <ellipse cx="25.8" cy="20.2" rx="1.8" ry="2.1" fill="#5aa0d8" />
+          <circle cx="14.2" cy="20.4" r="0.8" fill="#1a1a1a" />
+          <circle cx="25.8" cy="20.4" r="0.8" fill="#1a1a1a" />
+          <path d="M18.6 25.2 L20 26.6 L21.4 25.2Z" fill="#d08090" />
+        </>
+      ) : look === 6 ? (
+        <>
+          <circle cx="14" cy="20" r="1.5" fill={stroke} />
+          <circle cx="26" cy="20" r="1.5" fill={stroke} />
+          <path d="M18.2 24.4c1.1 1.2 2.5 1.2 3.6 0" fill="none" stroke={stroke} strokeWidth="1.15" />
+          <CatWhiskers stroke={stroke} />
+        </>
+      ) : (
+        <>
+          <circle cx="14" cy="20" r="1.5" fill={stroke} />
+          <circle cx="26" cy="20" r="1.5" fill={stroke} />
+          <path d="M19 24h2" stroke={stroke} strokeWidth="1.3" strokeLinecap="round" />
+        </>
       )}
     </svg>
   );

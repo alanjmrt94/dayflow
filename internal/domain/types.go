@@ -131,6 +131,9 @@ type Settings struct {
 	GuideSeen      bool        `json:"guideSeen"`
 	WindowWidth    int         `json:"windowWidth,omitempty"`
 	WindowHeight   int         `json:"windowHeight,omitempty"`
+	DrawTool       DrawTool    `json:"drawTool,omitempty"`
+	DrawMode       bool        `json:"drawMode"`
+	GrandmaAlmanac bool        `json:"grandmaAlmanac"`
 }
 
 // ThemeInfo is catalog metadata exposed to the UI.
@@ -138,7 +141,7 @@ type ThemeInfo struct {
 	ID          string `json:"id"`
 	Name        string `json:"name"`
 	Description string `json:"description"`
-	Layout      string `json:"layout"` // standard | shopping | botanical
+	Layout      string `json:"layout"` // standard | shopping | botanical | paper
 }
 
 // EmptyWeek returns a blank week plan for the given IDs.
@@ -193,5 +196,8 @@ func DefaultSettings() Settings {
 		AutoCapitalize: true,
 		WindowWidth:    1180,
 		WindowHeight:   780,
+		DrawTool:       ToolMarker,
+		DrawMode:       false,
+		GrandmaAlmanac: false,
 	}
 }

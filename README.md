@@ -4,7 +4,7 @@
 
 # DayFlow
 
-**v1.5.0** · Open source · [Español](README-es.md) · [What's new](CHANGELOG.md) · [Downloads](https://github.com/alanjmrt94/dayflow/releases)  
+**v1.7.9** · Open source · [Español](README-es.md) · [What's new](CHANGELOG.md) · [Downloads](https://github.com/alanjmrt94/dayflow/releases)  
 by [alanjmrt94](https://github.com/alanjmrt94) · License [MIT](LICENSE)
 
 The **digital fridge almanac**: the family board that used to live on the refrigerator door — themed weeks, a month at a glance, margin notes, and marker ink.
@@ -13,8 +13,16 @@ No account. No cloud. Your data stays on your machine.
 
 ## What's new
 
-The current working version is **1.5.0**. Summary:
+The current working version is **1.7.9**. Summary:
 
+- While writing or drawing, the menu bar collapses horizontally, stays at 50% opacity, and expands fully when the pointer approaches
+- About shows the app version
+- While writing, the menu bar shrinks and stays faded; approaching with the pointer expands it again
+- The idle menu bar stays at 50% opacity and remains usable
+- Grandma’s paper almanac keeps the menu visible so you can leave the theme
+- Fixes for startup, save, week/month navigation, and right-click erase
+- Right-click erases by tool; editable lines keep the copy/paste menu
+- Easter egg: grandma’s paper almanac, unlocked from a checkbox in About
 - The same board in the browser and on the desktop
 - On a phone: day or section view, system keyboard, and touch marker
 - **Ayuda** and **Acerca de…** in the menu
@@ -22,7 +30,7 @@ The current working version is **1.5.0**. Summary:
 
 Each version is listed in the [changelog](CHANGELOG.md).
 
-The latest GitHub Release is **v1.3.3**. Later versions (1.4.x and 1.5.0) are documented and do not have a Release yet.
+The latest GitHub Release is **v1.3.3**. Later versions (1.4.x, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.7.3, 1.7.4, 1.7.5, 1.7.6, 1.7.7, 1.7.8 and 1.7.9) are documented and do not have a Release yet.
 
 ## Download and install
 
@@ -72,7 +80,7 @@ When a build is published, open the `.dmg` or the app. The packaging script runs
 
 ## How to use
 
-Type on any ruled line. Enter moves down; Tab jumps to the next day or checklist item. Turn the marker on with ON, top right. Retracing a stroke darkens only that part. DayFlow saves by itself. × sends the window to the tray; click the tray icon to bring it back.
+Type on any ruled line. Enter moves down; Tab jumps to the next day or checklist item. Turn the marker on with ON, top right. Retracing a stroke darkens only that part. Right-click erases what you touch, by tool; on a ruled line it opens copy and paste. DayFlow saves by itself. × sends the window to the tray; click the tray icon to bring it back.
 
 On a phone (browser) the view is by day or by section; typing uses the system keyboard. The panel includes **Ayuda** and **Acerca de…**.
 
@@ -84,9 +92,10 @@ Ctrl+Z / Ctrl+Y in a line undoes the text. Outside a line they undo strokes and 
 
 - **Weekly board** — seven columns + Important / goals / birthdays (special layouts for llamas & botanical)
 - **Ruled lines and lists** — Enter moves down, Tab cycles days or checklist items, automatic wrap, autocapitalize (can be turned off); Ctrl+Z in a field undoes the text
-- **Eight themes** — cats, cacti, llamas, dogs, botanical, minimal, unicorn, gopher
+- **Ten themes** — cats, cats 2, cacti, llamas, dogs, dogs 2, botanical, minimal, unicorn, gopher
+- **Easter egg** — in About, “prefiero el almanaque de toda la vida” unlocks **El almanaque de la abuela**
 - **Monthly almanac** — grid + free margin notes
-- **Marker tools** — fibrón ink that runs down along a stroke, dry-erase board marker, gray pencil, cloth eraser; pin-able palette; retracing darkens only that part; optional cap-click sound
+- **Marker tools** — fibrón ink that runs down along a stroke, dry-erase board marker, gray pencil, cloth eraser; pin-able palette; retracing darkens only that part; optional cap-click sound; right-click erases by tool
 - **CSV / XLSX import** — attach a week plan file (CSV in the browser)
 - **Local only** — `~/.config/dayflow/`; saves on edit, hide and quit; tray + frameless window
 - **Browser and Android** — the same board in the browser; phone layout is day or section, native keyboard and touch marker
@@ -97,13 +106,16 @@ Ctrl+Z / Ctrl+Y in a line undoes the text. Outside a line they undo strokes and 
 | ID | Name | Layout |
 |----|------|--------|
 | `cats` | Cats | Standard (yellow labels, red footer) |
+| `cats2` | Cats 2 | Standard (reference cats, yarn and large cat) |
 | `cacti` | Cacti | Standard (pink band) |
 | `llamas` | Llamas | Shopping (`DEBO COMPRAR!`) |
 | `dogs` | Pichichos | Standard |
+| `dogs2` | Pichichos 2 | Standard (reference dogs and speech bubble) |
 | `botanical` | Botanical | Mon–Fri + Sat/Sun stacked |
 | `minimal` | Minimal pastels | Clean standard |
 | `unicorn` | Unicorn | Standard |
-| `gopher` | Golang | Standard (gopher row + Go accents) |
+| `gopher` | Golang | Standard (nine cropped gophers + Go accents) |
+| `grandma` | El almanaque de la abuela | Paper (easter egg; no writing) |
 
 ## Concept
 
@@ -115,7 +127,7 @@ A large ruled poster (think 21×30 magnetic board): seven day columns, “import
 
 | File | Purpose |
 |------|---------|
-| `~/.config/dayflow/settings.json` | Theme, sound, view, marker color, autocapitalize, guide seen, window size |
+| `~/.config/dayflow/settings.json` | Theme, sound, view, marker color, tool, autocapitalize, guide seen, window size, easter egg |
 | `~/.config/dayflow/week-YYYY-Www.json` | Weekly board |
 | `~/.config/dayflow/month-YYYY-MM.json` | Monthly almanac |
 
@@ -201,7 +213,7 @@ DAYFLOW_WEBKIT_SAFE=1 dayflow
 
 ### Versioning
 
-SemVer **`vMAJOR.MINOR.PATCH`**. A new feature bumps MINOR and resets PATCH to 0; a bug, fix or improvement bumps PATCH. MAJOR only on request or a large redesign. This version is **v1.5.0**.
+SemVer **`vMAJOR.MINOR.PATCH`**. A new feature bumps MINOR and resets PATCH to 0; a bug, fix or improvement bumps PATCH. MAJOR only on request or a large redesign. This version is **v1.7.9**.
 
 ### Git
 

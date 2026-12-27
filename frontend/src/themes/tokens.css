@@ -13,7 +13,8 @@
   --df-font-sans: "Nunito", "Trebuchet MS", "Segoe UI", sans-serif;
 }
 
-.theme-cats {
+.theme-cats,
+.theme-cats2 {
   --df-day: #4eb8c4;
   --df-label-bg: #f6e27a;
   --df-sidebar: #d7f0f4;
@@ -38,7 +39,8 @@
   --df-title: #2a2a2a;
 }
 
-.theme-dogs {
+.theme-dogs,
+.theme-dogs2 {
   --df-day: #5a5a5a;
   --df-accent: #e89ab0;
   --df-sidebar: #f7c4d4;
@@ -90,4 +92,15 @@
   margin: -0.75rem -1rem 0;
   padding: 0.45rem 1rem 0.35rem;
   border-radius: 0;
+}
+
+.theme-grandma {
+  --df-day: #3a2a8c;
+  --df-accent: #e23b12;
+  --df-sidebar: #f7f4ee;
+  --df-label-bg: #f15a22;
+  --df-footer-bar: #f15a22;
+  --df-title: #3a2a8c;
+  --df-paper: #d9cbb3;
+  --df-line: #6b5bb5;
 }
