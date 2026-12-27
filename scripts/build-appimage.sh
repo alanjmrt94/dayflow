@@ -77,14 +77,16 @@ from PIL import Image
 
 src = Path(sys.argv[1])
 appdir = Path(sys.argv[2])
+# Pillow 9 (Ubuntu 22.04 / CI) no tiene Image.Resampling; LANCZOS sigue ahí.
+resample = getattr(getattr(Image, "Resampling", Image), "LANCZOS")
 im = Image.open(src).convert("RGBA")
-im.resize((256, 256), Image.Resampling.LANCZOS).save(appdir / "dayflow.png", format="PNG")
-diricon = im.resize((256, 256), Image.Resampling.LANCZOS)
+im.resize((256, 256), resample).save(appdir / "dayflow.png", format="PNG")
+diricon = im.resize((256, 256), resample)
 diricon.save(appdir / ".DirIcon", format="PNG")
-im.resize((256, 256), Image.Resampling.LANCZOS).save(
+im.resize((256, 256), resample).save(
     appdir / "usr/share/icons/hicolor/256x256/apps/dayflow.png", format="PNG"
 )
-im.resize((128, 128), Image.Resampling.LANCZOS).save(
+im.resize((128, 128), resample).save(
     appdir / "usr/share/icons/hicolor/128x128/apps/dayflow.png", format="PNG"
 )
 PY
