@@ -30,7 +30,7 @@ La última versión de trabajo es **1.7.9**. Resumen:
 
 El detalle de cada versión está en el [changelog](CHANGELOG.md).
 
-La última publicada en GitHub es **v1.3.3**. Las posteriores (1.4.x, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.7.3, 1.7.4, 1.7.5, 1.7.6, 1.7.7, 1.7.8 y 1.7.9) están documentadas y todavía no tienen Release.
+La última publicada en GitHub es **v1.7.9**.
 
 ## Descargar e instalar
 

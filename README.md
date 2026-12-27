@@ -30,7 +30,7 @@ The current working version is **1.7.9**. Summary:
 
 Each version is listed in the [changelog](CHANGELOG.md).
 
-The latest GitHub Release is **v1.3.3**. Later versions (1.4.x, 1.5.0, 1.6.0, 1.7.0, 1.7.1, 1.7.2, 1.7.3, 1.7.4, 1.7.5, 1.7.6, 1.7.7, 1.7.8 and 1.7.9) are documented and do not have a Release yet.
+The latest GitHub Release is **v1.7.9**.
 
 ## Download and install
 

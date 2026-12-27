@@ -4,7 +4,7 @@ Novedades y cambios de DayFlow, de la versión más reciente a la más antigua.
 
 ## [1.7.9] — 2026-12-27
 
-Sin publicar. Al dibujar, la barra se contrae igual que al escribir.
+Al dibujar, la barra se contrae igual que al escribir.
 
 ### Cambiado
 
