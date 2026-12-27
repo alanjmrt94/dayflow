@@ -4,7 +4,12 @@
 /dist/
 *.exe
 *.AppImage
+*.AppImage.zsync
 *.dmg
+build/windows/installer/tmp/
+build/appimage/
+build/tools/
+squashfs-root/
 *.ddeb
 /dayflow
 

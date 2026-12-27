@@ -5,8 +5,8 @@ The build directory is used to house all the build files and assets for your app
 The structure is:
 
 * bin - Output directory
-* darwin - macOS specific files
-* windows - Windows specific files
+* darwin - macOS specific files (`Info.plist` con bundle `com.emzapps.dayflow`)
+* windows - Windows specific files (NSIS amd64 y 386 vía `installer/dayflow.nsh`)
 
 ## Mac
 

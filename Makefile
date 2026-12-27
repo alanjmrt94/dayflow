@@ -17,6 +17,8 @@ QUIET ?= 1
 SHARED_KEYS ?=
 DEBSIGN_KEYID ?= 5077A813F9AE818752168EA173140C59FF3EBE5D
 LAUNCHPAD_PPA ?= ppa:alanjmrt94/ubuntu-tools
+# Series PPA: jammy (webkit2gtk-4.1) / noble / resolute. Sin focal ni plucky/questing.
+PPA_SERIES ?= jammy noble resolute
 
 DIST_DIR = dist
 PARENT_DIR = ..
@@ -25,7 +27,8 @@ PREFIX ?= /usr
 
 .PHONY: build run dev test tidy frontend frontend-dev generate doctor go-build \
 	help clean clean-build install-system gather-dist load-ppa-env \
-	deb deb-src sign upload
+	deb deb-src sign upload ppa-series ppa-series-upload \
+	appimage windows macos
 
 define filter_wails
 if [ "$(QUIET)" = "1" ]; then \
@@ -38,8 +41,10 @@ endef
 help:
 	@echo "DayFlow $(VERSION)"
 	@echo "Targets: doctor frontend build run test deb deb-src sign upload"
-	@echo "upload = dput — solo con pedido explícito"
+	@echo "         ppa-series appimage windows macos generate"
+	@echo "upload / ppa-series-upload = dput — solo con pedido explícito"
 	@echo "Scripts: ./scripts/build-linux.sh ./scripts/build-windows.sh"
+	@echo "         ./scripts/build-macos.sh ./scripts/build-appimage.sh"
 
 doctor:
 	@command -v go >/dev/null && go version || (echo "go missing" && exit 1)
@@ -48,7 +53,7 @@ doctor:
 	@pkg-config --exists webkit2gtk-4.1 && echo "webkit2gtk-4.1: ok" || echo "webkit2gtk-4.1: missing (apt install libwebkit2gtk-4.1-dev)"
 	@echo "config: $$HOME/.config/dayflow/"
 	@echo "VERSION=$(VERSION) QUIET=$(QUIET) GO_TAGS=$(GO_TAGS)"
-	@echo "PPA=$(LAUNCHPAD_PPA) (upload solo con pedido explícito)"
+	@echo "PPA=$(LAUNCHPAD_PPA) series=$(PPA_SERIES) (upload solo con pedido explícito)"
 
 frontend:
 	cd frontend && npm install && npm run build
@@ -66,7 +71,9 @@ build: frontend
 # Recompilar solo Go (frontend/dist ya generado). Sin mensaje sponsor del CLI.
 go-build:
 	@mkdir -p build/bin
-	go build -tags "$(GO_TAGS)" -o build/bin/$(APP) .
+	# Evita que un CC de MinGW (cross Windows) rompa el binario Linux.
+	env -u CC -u CXX -u GOOS -u GOARCH -u CGO_ENABLED \
+		go build -tags "$(GO_TAGS)" -o build/bin/$(APP) .
 
 run: frontend go-build
 	./build/bin/$(APP)
@@ -167,3 +174,22 @@ upload: load-ppa-env
 	[ -f "$$changes" ] || { echo "Falta $$changes (hacé make deb-src + sign antes)"; exit 1; }; \
 	echo "Subiendo a $$ppa (pedido explícito requerido en chat)"; \
 	dput "$$ppa" "$$changes"
+
+ppa-series:
+	@test -f scripts/ppa-release-series.sh || { echo "Falta scripts/ppa-release-series.sh"; exit 1; }
+	SERIES="$(PPA_SERIES)" VERSION="$(VERSION)" DEB_VERSION="$(DEB_VERSION)" \
+		SHARED_KEYS="$(SHARED_KEYS)" ./scripts/ppa-release-series.sh
+
+ppa-series-upload:
+	@test -f scripts/ppa-release-series.sh || { echo "Falta scripts/ppa-release-series.sh"; exit 1; }
+	SERIES="$(PPA_SERIES)" VERSION="$(VERSION)" DEB_VERSION="$(DEB_VERSION)" \
+		SHARED_KEYS="$(SHARED_KEYS)" UPLOAD=1 ./scripts/ppa-release-series.sh
+
+appimage:
+	./scripts/build-appimage.sh
+
+windows:
+	./scripts/build-windows.sh
+
+macos:
+	./scripts/build-macos.sh

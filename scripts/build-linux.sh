@@ -10,12 +10,12 @@ VERSION="$(cat VERSION 2>/dev/null || echo 0.0.0)"
 mkdir -p dist
 
 echo "[dayflow] versión ${VERSION} — frontend + go-build"
-make frontend
-make go-build
+env -u CC -u CXX -u GOOS -u GOARCH make frontend
+env -u CC -u CXX -u GOOS -u GOARCH make go-build
 
 install -m 755 build/bin/dayflow "dist/dayflow"
-cp -f build/bin/dayflow "dist/dayflow-${VERSION}-linux-amd64" 2>/dev/null || \
-  cp -f build/bin/dayflow "dist/dayflow-${VERSION}-linux"
+VERSIONED="dist/dayflow-${VERSION}-linux-amd64"
+cp -f build/bin/dayflow "$VERSIONED"
 
-echo "[dayflow] listo:"
-ls -lh dist/dayflow*
+echo "[dayflow] listo ${VERSION}:"
+ls -lh dist/dayflow "$VERSIONED"

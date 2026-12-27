@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.alanjmrt94.dayflow</id>
+  <name>DayFlow</name>
+  <summary>Almanaque digital de heladera: pizarra semanal y mes</summary>
+  <description>
+    <p>
+      DayFlow es la pizarra de la puerta de la heladera: semana con tema,
+      mes de un vistazo, notas al margen y trazo de fibrón.
+    </p>
+    <p>Datos locales en ~/.config/dayflow/. Sin cuenta ni nube.</p>
+  </description>
+  <launchable type="desktop-id">io.github.alanjmrt94.dayflow.desktop</launchable>
+  <url type="homepage">https://github.com/alanjmrt94/dayflow</url>
+  <developer id="io.github.alanjmrt94">
+    <name>alanjmrt94</name>
+  </developer>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.3.0" date="2026-12-27">
+      <description>
+        <p>AppImage, instalador Windows x86 y scripts de macOS.</p>
+      </description>
+    </release>
+  </releases>
+</component>
