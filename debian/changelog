@@ -1,3 +1,10 @@
+dayflow (1.2.0-1) jammy; urgency=medium
+
+  * First-use guide with import help and visible shortcuts.
+  * Extra tooltips on checklist boxes, empty lines and the tray icon.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Sun, 27 Dec 2026 12:50:00 -0300
+
 dayflow (1.1.4-1) jammy; urgency=medium
 
   * Persist weekly/monthly edits on hide, quit and Ctrl+C.

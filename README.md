@@ -4,7 +4,7 @@
 
 # DayFlow
 
-**v1.1.4** · Open source · [Español](README-es.md) · [CI](.github/workflows/ci.yml) · [Changelog](CHANGELOG.md)  
+**v1.2.0** · Open source · [Español](README-es.md) · [CI](.github/workflows/ci.yml) · [Changelog](CHANGELOG.md)  
 by [alanjmrt94](https://github.com/alanjmrt94) · License [MIT](LICENSE)
 
 The **digital fridge almanac**: the family board that used to live on the refrigerator door — themed weeks, a month at a glance, margin notes, and marker ink — now on your desktop.
@@ -53,10 +53,11 @@ A large ruled poster (think 21×30 magnetic board): seven day columns, “import
 - [x] Save on quit · Enter/Tab/wrap/autocap on ruled lines and checklists
 - [x] Local `.deb` / Windows NSIS scripts · CI on push/tags
 - [x] App icon and project image
+- [x] First-use guide, import help and visible shortcuts
 - [ ] Art polish vs private design refs · publish PPA on request (destination TBD)
 - [ ] Browser pack (evolution C)
 
-Versioning: SemVer **`vMAJOR.MINOR.PATCH`**. A new feature bumps MINOR and resets PATCH to 0; a bug, fix or improvement bumps PATCH. MAJOR only on request or a large redesign. This version is **v1.1.4**.
+Versioning: SemVer **`vMAJOR.MINOR.PATCH`**. A new feature bumps MINOR and resets PATCH to 0; a bug, fix or improvement bumps PATCH. MAJOR only on request or a large redesign. This version is **v1.2.0**.
 
 ## Requirements
 
@@ -80,6 +81,14 @@ make dev          # hot reload
 Data: `~/.config/dayflow/` (`settings.json`, `week-*.json`, `month-*.json`).  
 Wayland: default `GDK_BACKEND=x11`. Override with `DAYFLOW_WAYLAND=1` or `DAYFLOW_GDK_BACKEND=…`.
 
+## How to use
+
+Type on any ruled line. Enter moves down; Tab jumps to the next day or checklist item. Turn the marker on with ON, top right. DayFlow saves by itself. × sends the window to the tray; click the tray icon to bring it back.
+
+To load a plan, switch to Week view, open the panel and choose “Adjuntar plan de la semana…”. Use a `.csv` or `.xlsx` with columns Monday–Sunday, important, this week, goals, birthdays and shopping. It replaces this week’s text and keeps marker strokes. Import runs only in the desktop app.
+
+Ctrl+Z / Ctrl+Y in a line undoes the text. Panel Undo/Redo are for strokes and clearing. “Cómo se usa” in the panel reopens the short guide.
+
 UI-only mock (no Wails):
 
 ```bash
@@ -90,7 +99,7 @@ cd frontend && npm install && npm run dev
 
 | File | Purpose |
 |------|---------|
-| `~/.config/dayflow/settings.json` | Theme, sound, view, marker color, autocapitalize, window size |
+| `~/.config/dayflow/settings.json` | Theme, sound, view, marker color, autocapitalize, guide seen, window size |
 | `~/.config/dayflow/week-YYYY-Www.json` | Weekly board |
 | `~/.config/dayflow/month-YYYY-MM.json` | Monthly almanac |
 
@@ -123,7 +132,7 @@ make tidy && make test && make build
 
 ## Roadmap
 
-1. Rebuild the `.deb` and close-out tests for 1.1.4 (desktop import + install); if OK and requested: tag `v1.1.4` / push  
+1. Local close-out (desktop import done; `.deb` install still pending); if OK and requested: tag / push  
 2. Art polish / Gopher detail  
 3. PPA: destination TBD (`ubuntu-tools` vs `apps` or another name). Upload only on request. Windows smoke (on request)  
 4. Browser pack  

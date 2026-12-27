@@ -8,7 +8,16 @@ Desde **v1.0.0**:
 - Tras publicar, los patch siguen sumando; una feature posterior sube MINOR y reinicia PATCH
 - MAJOR solo a pedido o tras un refactor / rediseño grande
 
-Cálculo desde `v1.0.0` (última publicada): persistencia y líneas extra (patch, luego reiniciados) → feature de edición → patch de undo, import, tooltips e icono = **1.1.4**.
+Cálculo desde `v1.0.0` (última publicada): persistencia y líneas extra (patch, luego reiniciados) → feature de edición → patch de undo, import, tooltips e icono → feature de guía y ayudas = **1.2.0**.
+
+## [1.2.0] — 2026-12-27
+
+Sin publicar. Guía de primer uso, ayuda de import y atajos visibles.
+
+### Añadido
+
+- Guía «Cómo se usa»: primer uso, import CSV/XLSX y atajos; se puede reabrir desde el panel.
+- Tooltips en casillas de listas, renglones vacíos y en el icono de la bandeja.
 
 ## [1.1.4] — 2026-12-27
 

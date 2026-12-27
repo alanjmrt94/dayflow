@@ -4,7 +4,7 @@
 
 # DayFlow
 
-**v1.1.4** · Open source · [English](README.md) · [CI](.github/workflows/ci.yml) · [Changelog](CHANGELOG.md)  
+**v1.2.0** · Open source · [English](README.md) · [CI](.github/workflows/ci.yml) · [Changelog](CHANGELOG.md)  
 por [alanjmrt94](https://github.com/alanjmrt94) · Licencia [MIT](LICENSE)
 
 El **almanaque digital de la heladera**: la pizarra familiar de la puerta del refrigerador — semanas con tema, el mes de un vistazo, notas al margen y trazo de fibrón — ahora en el escritorio.
@@ -53,10 +53,11 @@ Un cartel grande con cuadraditos (papel mate / pizarra magnética 21×30): siete
 - [x] Persistencia al cerrar · Enter/Tab/wrap/autocap en renglones y listas
 - [x] Scripts `.deb` / NSIS locales · CI en push/tags
 - [x] Icono de app e imagen de proyecto
+- [x] Guía de primer uso, ayuda de import y atajos visibles
 - [ ] Pulido de arte · publicar PPA bajo pedido (destino por definir)
 - [ ] Browser pack (evolución C)
 
-Versionado: SemVer **`vMAJOR.MINOR.PATCH`**. Feature nueva sube MINOR y pone PATCH en 0; bug, corrección o mejora sube PATCH. MAJOR solo a pedido o rediseño grande. Esta versión es **v1.1.4**.
+Versionado: SemVer **`vMAJOR.MINOR.PATCH`**. Feature nueva sube MINOR y pone PATCH en 0; bug, corrección o mejora sube PATCH. MAJOR solo a pedido o rediseño grande. Esta versión es **v1.2.0**.
 
 ## Requisitos
 
@@ -80,6 +81,14 @@ make dev          # recarga en caliente
 Datos: `~/.config/dayflow/` (`settings.json`, `week-*.json`, `month-*.json`).  
 Wayland: por defecto `GDK_BACKEND=x11`. Override: `DAYFLOW_WAYLAND=1` o `DAYFLOW_GDK_BACKEND=…`.
 
+## Cómo se usa
+
+Escribí en cualquier renglón. Enter baja de línea y Tab pasa al día o al ítem siguiente. El fibrón se prende con ON, arriba a la derecha. DayFlow guarda solo. La × manda la ventana a la bandeja; un clic en el icono la vuelve a abrir.
+
+Para cargar un plan, pasá a vista Semana, abrí el panel y tocá «Adjuntar plan de la semana…». Sirve un `.csv` o `.xlsx` con columnas lunes a domingo, importante, de esta semana, metas, cumpleaños y compras. Pisa el texto de esta semana y deja los trazos. El import corre solo en la app de escritorio.
+
+Ctrl+Z / Ctrl+Y en un renglón deshace el texto. Deshacer y Rehacer del panel son para trazos y limpiar. En el panel, «Cómo se usa» vuelve a abrir esta guía.
+
 Solo UI (mock sin Wails):
 
 ```bash
@@ -90,7 +99,7 @@ cd frontend && npm install && npm run dev
 
 | Archivo | Uso |
 |---------|-----|
-| `~/.config/dayflow/settings.json` | Tema, sonido, vista, color de fibrón, autocapitalizar, tamaño de ventana |
+| `~/.config/dayflow/settings.json` | Tema, sonido, vista, color de fibrón, autocapitalizar, guía vista, tamaño de ventana |
 | `~/.config/dayflow/week-YYYY-Www.json` | Pizarra semanal |
 | `~/.config/dayflow/month-YYYY-MM.json` | Almanaque mensual |
 
@@ -123,7 +132,7 @@ make tidy && make test && make build
 
 ## Roadmap
 
-1. Reconstruir `.deb` y pruebas de cierre 1.1.4 (import en escritorio + instalar); si está OK y lo pedís: tag `v1.1.4` / push  
+1. Cierre local (import en escritorio hecho; falta instalar el `.deb`); si está OK y lo pedís: tag / push  
 2. Pulido de arte / detalle Gopher  
 3. PPA: destino por definir (`ubuntu-tools` vs `apps` u otro). Upload solo bajo pedido. Smoke Windows (bajo pedido)  
 4. Browser pack  
