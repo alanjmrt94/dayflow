@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="build/appicon.png" alt="DayFlow" width="96" height="96">
+  <img src="assets/dayflow.png" alt="DayFlow" width="220" height="220">
 </p>
 
 # DayFlow
 
-**v1.0.0** · Open source · [English](README.md) · [CI](.github/workflows/ci.yml) · [Changelog](CHANGELOG.md)  
+**v1.0.2** · Open source · [English](README.md) · [CI](.github/workflows/ci.yml) · [Changelog](CHANGELOG.md)  
 por [alanjmrt94](https://github.com/alanjmrt94) · Licencia [MIT](LICENSE)
 
 El **almanaque digital de la heladera**: la pizarra familiar de la puerta del refrigerador — semanas con tema, el mes de un vistazo, notas al margen y trazo de fibrón — ahora en el escritorio.
@@ -20,11 +20,12 @@ Un cartel grande con cuadraditos (papel mate / pizarra magnética 21×30): siete
 ## Características
 
 - **Pizarra semanal** — siete columnas + Importante / metas / cumpleaños (layouts llamas y botánico)
+- **Renglones y listas** — Enter baja de línea, Tab cambia de día o de ítem, wrap automático, autocapitalizar (se puede apagar); Ctrl+Z en el campo deshace el texto
 - **Ocho temas** — gatos, cactus, llamas, pichichos, botánico, minimal, unicornio, gopher
 - **Almanaque mensual** — grilla + notas sueltas en el margen
 - **Fibrón** — trazo grueso, modo gastado, sonido de tapita opcional
 - **Import CSV / XLSX** — adjuntar el plan de la semana (app de escritorio)
-- **Solo local** — `~/.config/dayflow/`; bandeja + ventana frameless
+- **Solo local** — `~/.config/dayflow/`; se guarda al escribir, ocultar o salir; bandeja + ventana frameless
 
 ## Temas
 
@@ -49,11 +50,13 @@ Un cartel grande con cuadraditos (papel mate / pizarra magnética 21×30): siete
 
 - [x] Semana + mes, temas, fibrón, bandeja
 - [x] Import Excel/CSV de la semana
+- [x] Persistencia al cerrar · Enter/Tab/wrap/autocap en renglones y listas
 - [x] Scripts `.deb` / NSIS locales · CI en push/tags
-- [ ] Pulido de arte · publicar PPA bajo pedido
+- [x] Icono de app e imagen de proyecto
+- [ ] Pulido de arte · publicar PPA bajo pedido (destino por definir)
 - [ ] Browser pack (evolución C)
 
-Versionado: SemVer **`vMAJOR.MINOR.PATCH`** (tags al estilo TrVwBot). Esta release es **v1.0.0**.
+Versionado: SemVer **`vMAJOR.MINOR.PATCH`** (tags al estilo TrVwBot). Esta versión es **v1.0.2**.
 
 ## Requisitos
 
@@ -87,7 +90,7 @@ cd frontend && npm install && npm run dev
 
 | Archivo | Uso |
 |---------|-----|
-| `~/.config/dayflow/settings.json` | Tema, sonido, vista, color de fibrón, tamaño de ventana |
+| `~/.config/dayflow/settings.json` | Tema, sonido, vista, color de fibrón, autocapitalizar, tamaño de ventana |
 | `~/.config/dayflow/week-YYYY-Www.json` | Pizarra semanal |
 | `~/.config/dayflow/month-YYYY-MM.json` | Almanaque mensual |
 
@@ -97,13 +100,13 @@ Entrypoint: [`main.go`](main.go) en la raíz. Ver [`cmd/README.md`](cmd/README.m
 
 ```
 DayFlow/
-├── assets/                  # Icono de bandeja público (references/ privado / gitignored)
+├── assets/                  # Imagen del proyecto y bandeja
 ├── build/                   # Iconos Wails / NSIS (bin/ ignorado)
 ├── debian/                  # .deb / PPA (upload solo con pedido)
 ├── frontend/                # React + Vite + TypeScript
 ├── internal/                # domain, store, themes, import/excel, app
 ├── packaging/               # .desktop
-├── scripts/                 # build-linux / build-windows
+├── scripts/                 # build-linux / build-windows / generate-icon
 ├── VERSION
 ├── main.go
 └── Makefile
@@ -120,9 +123,10 @@ make tidy && make test && make build
 
 ## Roadmap
 
-1. Pulido de arte / detalle Gopher  
-2. Publicar `.deb` en PPA + smoke Windows (bajo pedido)  
-3. Browser pack  
+1. Reconstruir `.deb` y pruebas de cierre 1.0.2 (import en escritorio + instalar); si está OK y lo pedís: commit / tag `v1.0.2` / push  
+2. Pulido de arte / detalle Gopher  
+3. PPA: destino por definir (`ubuntu-tools` vs `apps` u otro). Upload solo bajo pedido. Smoke Windows (bajo pedido)  
+4. Browser pack  
 
 Notas: deshacer = solo trazos / limpiar; import CSV/XLSX = app de escritorio (no el mock Vite).
 

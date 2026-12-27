@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="build/appicon.png" alt="DayFlow" width="96" height="96">
+  <img src="assets/dayflow.png" alt="DayFlow" width="220" height="220">
 </p>
 
 # DayFlow
 
-**v1.0.0** · Open source · [Español](README-es.md) · [CI](.github/workflows/ci.yml) · [Changelog](CHANGELOG.md)  
+**v1.0.2** · Open source · [Español](README-es.md) · [CI](.github/workflows/ci.yml) · [Changelog](CHANGELOG.md)  
 by [alanjmrt94](https://github.com/alanjmrt94) · License [MIT](LICENSE)
 
 The **digital fridge almanac**: the family board that used to live on the refrigerator door — themed weeks, a month at a glance, margin notes, and marker ink — now on your desktop.
@@ -20,11 +20,12 @@ A large ruled poster (think 21×30 magnetic board): seven day columns, “import
 ## Features
 
 - **Weekly board** — seven columns + Important / goals / birthdays (special layouts for llamas & botanical)
+- **Ruled lines and lists** — Enter moves down, Tab cycles days or checklist items, automatic wrap, autocapitalize (can be turned off); Ctrl+Z in a field undoes the text
 - **Eight themes** — cats, cacti, llamas, dogs, botanical, minimal, unicorn, gopher
 - **Monthly almanac** — grid + free margin notes
 - **Marker ink** — thick strokes, worn mode, optional cap-click sound
 - **CSV / XLSX import** — attach a week plan file (desktop app)
-- **Local only** — `~/.config/dayflow/`; tray + frameless window
+- **Local only** — `~/.config/dayflow/`; saves on edit, hide and quit; tray + frameless window
 
 ## Themes
 
@@ -49,11 +50,13 @@ A large ruled poster (think 21×30 magnetic board): seven day columns, “import
 
 - [x] Weekly + monthly boards, themes, marker, tray
 - [x] Excel/CSV week import
+- [x] Save on quit · Enter/Tab/wrap/autocap on ruled lines and checklists
 - [x] Local `.deb` / Windows NSIS scripts · CI on push/tags
-- [ ] Art polish vs private design refs · publish PPA on request
+- [x] App icon and project image
+- [ ] Art polish vs private design refs · publish PPA on request (destination TBD)
 - [ ] Browser pack (evolution C)
 
-Versioning: SemVer **`vMAJOR.MINOR.PATCH`** (tags like TrVwBot). This release is **v1.0.0**.
+Versioning: SemVer **`vMAJOR.MINOR.PATCH`** (tags like TrVwBot). This version is **v1.0.2**.
 
 ## Requirements
 
@@ -87,7 +90,7 @@ cd frontend && npm install && npm run dev
 
 | File | Purpose |
 |------|---------|
-| `~/.config/dayflow/settings.json` | Theme, sound, view, marker color, window size |
+| `~/.config/dayflow/settings.json` | Theme, sound, view, marker color, autocapitalize, window size |
 | `~/.config/dayflow/week-YYYY-Www.json` | Weekly board |
 | `~/.config/dayflow/month-YYYY-MM.json` | Monthly almanac |
 
@@ -97,13 +100,13 @@ Entrypoint: root [`main.go`](main.go) (Wails `//go:embed`). See [`cmd/README.md`
 
 ```
 DayFlow/
-├── assets/                  # Public tray icon (references/ is private / gitignored)
+├── assets/                  # Project image and tray icon
 ├── build/                   # Wails icons / Windows NSIS (bin/ gitignored)
 ├── debian/                  # .deb / PPA (upload only on request)
 ├── frontend/                # React + Vite + TypeScript
 ├── internal/                # domain, store, themes, import/excel, app
 ├── packaging/               # .desktop
-├── scripts/                 # build-linux / build-windows
+├── scripts/                 # build-linux / build-windows / generate-icon
 ├── VERSION
 ├── main.go
 └── Makefile
@@ -120,9 +123,10 @@ make tidy && make test && make build
 
 ## Roadmap
 
-1. Art polish / Gopher detail  
-2. Publish `.deb` to PPA + Windows smoke (on request)  
-3. Browser pack  
+1. Rebuild the `.deb` and close-out tests for 1.0.2 (desktop import + install); if OK and requested: commit / tag `v1.0.2` / push  
+2. Art polish / Gopher detail  
+3. PPA: destination TBD (`ubuntu-tools` vs `apps` or another name). Upload only on request. Windows smoke (on request)  
+4. Browser pack  
 
 Notes: undo = marker strokes / clear only; CSV/XLSX import = desktop app (not the Vite mock).
 
