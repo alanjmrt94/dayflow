@@ -123,16 +123,25 @@ export async function listThemes(): Promise<ThemeInfo[]> {
 export async function getSettings(): Promise<Settings> {
   const mod = await import("../wailsjs/go/app/App");
   return bindRead(
-    () => mod.GetSettings().then(asJSON<Settings>),
     () =>
-      lsGet<Settings>("dayflow.settings", {
+      mod.GetSettings().then((raw) => {
+        const s = asJSON<Settings>(raw);
+        if (typeof s.autoCapitalize !== "boolean") s.autoCapitalize = true;
+        return s;
+      }),
+    () => {
+      const s = lsGet<Settings>("dayflow.settings", {
         themeId: "minimal",
         soundEnabled: true,
         defaultView: "week",
         markerColor: "red",
+        autoCapitalize: true,
         windowWidth: 1180,
         windowHeight: 780,
-      }),
+      });
+      if (typeof s.autoCapitalize !== "boolean") s.autoCapitalize = true;
+      return s;
+    },
   );
 }
 

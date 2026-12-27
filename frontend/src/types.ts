@@ -83,6 +83,8 @@ export type Settings = {
   soundEnabled: boolean;
   defaultView: ViewMode;
   markerColor: MarkerColor;
+  /** Primera letra de cada línea en mayúscula al escribir. Default: true. */
+  autoCapitalize: boolean;
   windowWidth?: number;
   windowHeight?: number;
 };

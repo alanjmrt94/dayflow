@@ -35,6 +35,8 @@ export namespace domain {
 	    width: number;
 	    opacity: number;
 	    worn: boolean;
+	    tool?: string;
+	    strength?: number;
 	
 	    static createFrom(source: any = {}) {
 	        return new MarkerStroke(source);
@@ -48,6 +50,8 @@ export namespace domain {
 	        this.width = source["width"];
 	        this.opacity = source["opacity"];
 	        this.worn = source["worn"];
+	        this.tool = source["tool"];
+	        this.strength = source["strength"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -124,8 +128,9 @@ export namespace domain {
 	    soundEnabled: boolean;
 	    defaultView: string;
 	    markerColor: string;
-	    windowWidth: number;
-	    windowHeight: number;
+	    autoCapitalize: boolean;
+	    windowWidth?: number;
+	    windowHeight?: number;
 	
 	    static createFrom(source: any = {}) {
 	        return new Settings(source);
@@ -137,6 +142,7 @@ export namespace domain {
 	        this.soundEnabled = source["soundEnabled"];
 	        this.defaultView = source["defaultView"];
 	        this.markerColor = source["markerColor"];
+	        this.autoCapitalize = source["autoCapitalize"];
 	        this.windowWidth = source["windowWidth"];
 	        this.windowHeight = source["windowHeight"];
 	    }

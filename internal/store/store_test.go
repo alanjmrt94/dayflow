@@ -1,6 +1,7 @@
 package store
 
 import (
+	"os"
 	"path/filepath"
 	"testing"
 
@@ -70,6 +71,30 @@ func TestNormalizePadsShortSlices(t *testing.T) {
 	}
 }
 
+func TestNormalizeKeepsExtraLines(t *testing.T) {
+	dir := t.TempDir()
+	st, err := New(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	extra := make([]string, 8)
+	for i := range extra {
+		extra[i] = "x"
+	}
+	plan := domain.EmptyWeek("2026-W02", "minimal")
+	plan.Days[domain.DayLunes] = extra
+	if err := st.SaveWeek(plan); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := st.LoadWeek("2026-W02", "minimal")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(loaded.Days[domain.DayLunes]) != 8 {
+		t.Fatalf("truncated: %#v", loaded.Days[domain.DayLunes])
+	}
+}
+
 func TestMonthRoundTrip(t *testing.T) {
 	dir := t.TempDir()
 	st, err := New(dir)
@@ -135,5 +160,43 @@ func TestSettingsDefaults(t *testing.T) {
 	}
 	if again.ThemeID != "dogs" || again.SoundEnabled {
 		t.Fatalf("%+v", again)
+	}
+}
+
+func TestLoadSettingsMissingAutoCapitalizeDefaultsOn(t *testing.T) {
+	dir := t.TempDir()
+	st, err := New(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	legacy := []byte(`{"themeId":"cats","soundEnabled":true,"defaultView":"week","markerColor":"red"}`)
+	if err := os.WriteFile(filepath.Join(dir, "settings.json"), legacy, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s, err := st.LoadSettings()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !s.AutoCapitalize {
+		t.Fatal("expected autoCapitalize default ON for legacy settings")
+	}
+}
+
+func TestLoadSettingsAutoCapitalizeOff(t *testing.T) {
+	dir := t.TempDir()
+	st, err := New(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw := []byte(`{"themeId":"cats","soundEnabled":true,"defaultView":"week","markerColor":"red","autoCapitalize":false}`)
+	if err := os.WriteFile(filepath.Join(dir, "settings.json"), raw, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s, err := st.LoadSettings()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.AutoCapitalize {
+		t.Fatal("expected autoCapitalize false when JSON says so")
 	}
 }

@@ -48,13 +48,13 @@ type ChecklistItem struct {
 type DayName string
 
 const (
-	DayLunes      DayName = "lunes"
-	DayMartes     DayName = "martes"
-	DayMiercoles  DayName = "miercoles"
-	DayJueves     DayName = "jueves"
-	DayViernes    DayName = "viernes"
-	DaySabado     DayName = "sabado"
-	DayDomingo    DayName = "domingo"
+	DayLunes     DayName = "lunes"
+	DayMartes    DayName = "martes"
+	DayMiercoles DayName = "miercoles"
+	DayJueves    DayName = "jueves"
+	DayViernes   DayName = "viernes"
+	DaySabado    DayName = "sabado"
+	DayDomingo   DayName = "domingo"
 )
 
 // AllDays returns weekdays Monday–Sunday in order.
@@ -67,17 +67,17 @@ func AllDays() []DayName {
 
 // WeekPlan is one weekly fridge board.
 type WeekPlan struct {
-	WeekID     string                     `json:"weekId"`
-	ThemeID    string                     `json:"themeId"`
-	Days       map[DayName][]string       `json:"days"`
-	Important  []string                   `json:"important"`
-	MustDo     []string                   `json:"mustDo"`
-	Goals      []ChecklistItem            `json:"goals"`
-	Birthdays  []string                   `json:"birthdays"`
-	Shopping   []ChecklistItem            `json:"shopping"`
-	DontForget []ChecklistItem            `json:"dontForget"`
-	Notes      []string                   `json:"notes"`
-	Strokes    []MarkerStroke             `json:"strokes"`
+	WeekID     string               `json:"weekId"`
+	ThemeID    string               `json:"themeId"`
+	Days       map[DayName][]string `json:"days"`
+	Important  []string             `json:"important"`
+	MustDo     []string             `json:"mustDo"`
+	Goals      []ChecklistItem      `json:"goals"`
+	Birthdays  []string             `json:"birthdays"`
+	Shopping   []ChecklistItem      `json:"shopping"`
+	DontForget []ChecklistItem      `json:"dontForget"`
+	Notes      []string             `json:"notes"`
+	Strokes    []MarkerStroke       `json:"strokes"`
 }
 
 // MonthCell holds notes for a single calendar day.
@@ -88,9 +88,9 @@ type MonthCell struct {
 
 // MonthPlan is the monthly almanac view.
 type MonthPlan struct {
-	MonthID     string        `json:"monthId"` // YYYY-MM
-	Cells       []MonthCell   `json:"cells"`
-	MarginNotes []string      `json:"marginNotes"`
+	MonthID     string         `json:"monthId"` // YYYY-MM
+	Cells       []MonthCell    `json:"cells"`
+	MarginNotes []string       `json:"marginNotes"`
 	Strokes     []MarkerStroke `json:"strokes"`
 }
 
@@ -104,12 +104,13 @@ const (
 
 // Settings persists user preferences.
 type Settings struct {
-	ThemeID      string      `json:"themeId"`
-	SoundEnabled bool        `json:"soundEnabled"`
-	DefaultView  ViewMode    `json:"defaultView"`
-	MarkerColor  MarkerColor `json:"markerColor"`
-	WindowWidth  int         `json:"windowWidth,omitempty"`
-	WindowHeight int         `json:"windowHeight,omitempty"`
+	ThemeID        string      `json:"themeId"`
+	SoundEnabled   bool        `json:"soundEnabled"`
+	DefaultView    ViewMode    `json:"defaultView"`
+	MarkerColor    MarkerColor `json:"markerColor"`
+	AutoCapitalize bool        `json:"autoCapitalize"`
+	WindowWidth    int         `json:"windowWidth,omitempty"`
+	WindowHeight   int         `json:"windowHeight,omitempty"`
 }
 
 // ThemeInfo is catalog metadata exposed to the UI.
@@ -162,11 +163,12 @@ func EmptyMonth(monthID string) MonthPlan {
 // DefaultSettings returns factory defaults.
 func DefaultSettings() Settings {
 	return Settings{
-		ThemeID:      "minimal",
-		SoundEnabled: true,
-		DefaultView:  ViewWeek,
-		MarkerColor:  MarkerRed,
-		WindowWidth:  1180,
-		WindowHeight: 780,
+		ThemeID:        "minimal",
+		SoundEnabled:   true,
+		DefaultView:    ViewWeek,
+		MarkerColor:    MarkerRed,
+		AutoCapitalize: true,
+		WindowWidth:    1180,
+		WindowHeight:   780,
 	}
 }

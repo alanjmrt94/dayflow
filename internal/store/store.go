@@ -46,12 +46,16 @@ func (s *Store) settingsPath() string {
 
 // LoadSettings returns settings or defaults if missing.
 func (s *Store) LoadSettings() (domain.Settings, error) {
-	var settings domain.Settings
-	err := readJSON(s.settingsPath(), &settings)
+	path := s.settingsPath()
+	data, err := os.ReadFile(path)
 	if errors.Is(err, os.ErrNotExist) {
 		return domain.DefaultSettings(), nil
 	}
 	if err != nil {
+		return domain.Settings{}, err
+	}
+	var settings domain.Settings
+	if err := json.Unmarshal(data, &settings); err != nil {
 		return domain.Settings{}, err
 	}
 	if settings.ThemeID == "" {
@@ -62,6 +66,13 @@ func (s *Store) LoadSettings() (domain.Settings, error) {
 	}
 	if settings.MarkerColor == "" {
 		settings.MarkerColor = domain.MarkerRed
+	}
+	// Campo nuevo: si el JSON viejo no lo trae, default ON.
+	var probe map[string]json.RawMessage
+	if json.Unmarshal(data, &probe) == nil {
+		if _, ok := probe["autoCapitalize"]; !ok {
+			settings.AutoCapitalize = true
+		}
 	}
 	return settings, nil
 }
@@ -149,19 +160,27 @@ func normalizeWeek(plan domain.WeekPlan, weekID, themeID string) domain.WeekPlan
 	return plan
 }
 
+// padStrings ensures at least n entries without truncating extras.
 func padStrings(in []string, n int) []string {
-	out := make([]string, n)
-	for i := 0; i < n && i < len(in); i++ {
-		out[i] = in[i]
+	if len(in) >= n {
+		out := make([]string, len(in))
+		copy(out, in)
+		return out
 	}
+	out := make([]string, n)
+	copy(out, in)
 	return out
 }
 
+// padChecks ensures at least n entries without truncating extras.
 func padChecks(in []domain.ChecklistItem, n int) []domain.ChecklistItem {
-	out := make([]domain.ChecklistItem, n)
-	for i := 0; i < n && i < len(in); i++ {
-		out[i] = in[i]
+	if len(in) >= n {
+		out := make([]domain.ChecklistItem, len(in))
+		copy(out, in)
+		return out
 	}
+	out := make([]domain.ChecklistItem, n)
+	copy(out, in)
 	return out
 }
 
