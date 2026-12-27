@@ -99,6 +99,8 @@ export function CheckList({
           <input
             type="checkbox"
             checked={item.checked}
+            title={item.checked ? "Desmarcar" : "Marcar como hecho"}
+            aria-label={item.checked ? "Desmarcar" : "Marcar como hecho"}
             onChange={(e) => {
               const next = [...items];
               next[i] = { ...item, checked: e.target.checked };
@@ -113,6 +115,7 @@ export function CheckList({
             onKeyDown={(e) => handleKeyDown(i, e)}
             spellCheck={false}
             autoCapitalize={autoCapitalize ? "sentences" : "off"}
+            title={item.text ? undefined : "Escribí acá · Enter baja · Tab cambia de ítem"}
           />
         </label>
       ))}

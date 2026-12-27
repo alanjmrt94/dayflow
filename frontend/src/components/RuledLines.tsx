@@ -103,6 +103,13 @@ export function RuledLines({
           onKeyDown={(e) => handleKeyDown(i, e)}
           spellCheck={false}
           autoCapitalize={autoCapitalize ? "sentences" : "off"}
+          title={
+            v
+              ? undefined
+              : dayKey
+                ? "Escribí acá · Enter baja · Tab cambia de día"
+                : "Escribí acá · Enter baja de renglón"
+          }
         />
       ))}
     </div>

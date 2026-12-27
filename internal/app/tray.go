@@ -54,7 +54,7 @@ func (a *App) stopTray() {
 func (a *App) onTrayReady() {
 	systray.SetIcon(trayicon.Data)
 	systray.SetTitle("DayFlow")
-	systray.SetTooltip("DayFlow — almanaque de heladera")
+	systray.SetTooltip("DayFlow — clic para mostrar la pizarra")
 
 	systray.SetOnClick(func(_ systray.IMenu) {
 		a.ShowWindow()
