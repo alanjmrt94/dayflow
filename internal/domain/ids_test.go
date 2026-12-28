@@ -60,6 +60,12 @@ func TestShiftWeekID(t *testing.T) {
 	if _, err := ShiftWeekID("bad", 1); err == nil {
 		t.Fatal("expected error for invalid weekId")
 	}
+	if err := ValidateWeekID("2026-W99"); err == nil {
+		t.Fatal("expected error for week 99")
+	}
+	if err := ValidateWeekID("2026-W12/../x"); err == nil {
+		t.Fatal("expected error for path-like weekId")
+	}
 }
 
 func TestShiftMonthID(t *testing.T) {

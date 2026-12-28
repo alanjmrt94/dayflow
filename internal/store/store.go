@@ -32,12 +32,30 @@ func New(dir string) (*Store, error) {
 	return &Store{Dir: dir}, nil
 }
 
-func (s *Store) weekPath(weekID string) string {
-	return filepath.Join(s.Dir, fmt.Sprintf("week-%s.json", weekID))
+func (s *Store) confinedPath(name string) (string, error) {
+	path := filepath.Join(s.Dir, name)
+	rel, err := filepath.Rel(s.Dir, path)
+	if err != nil {
+		return "", err
+	}
+	if rel == ".." || len(rel) >= 3 && rel[:3] == ".."+string(filepath.Separator) {
+		return "", fmt.Errorf("path escapes store dir")
+	}
+	return path, nil
 }
 
-func (s *Store) monthPath(monthID string) string {
-	return filepath.Join(s.Dir, fmt.Sprintf("month-%s.json", monthID))
+func (s *Store) weekPath(weekID string) (string, error) {
+	if err := domain.ValidateWeekID(weekID); err != nil {
+		return "", err
+	}
+	return s.confinedPath(fmt.Sprintf("week-%s.json", weekID))
+}
+
+func (s *Store) monthPath(monthID string) (string, error) {
+	if err := domain.ValidateMonthID(monthID); err != nil {
+		return "", err
+	}
+	return s.confinedPath(fmt.Sprintf("month-%s.json", monthID))
 }
 
 func (s *Store) settingsPath() string {
@@ -102,8 +120,12 @@ func (s *Store) SaveSettings(settings domain.Settings) error {
 
 // LoadWeek returns a week plan or an empty one if missing.
 func (s *Store) LoadWeek(weekID, themeID string) (domain.WeekPlan, error) {
+	path, err := s.weekPath(weekID)
+	if err != nil {
+		return domain.WeekPlan{}, err
+	}
 	var plan domain.WeekPlan
-	err := readJSON(s.weekPath(weekID), &plan)
+	err = readJSON(path, &plan)
 	if errors.Is(err, os.ErrNotExist) {
 		return domain.EmptyWeek(weekID, themeID), nil
 	}
@@ -119,13 +141,21 @@ func (s *Store) SaveWeek(plan domain.WeekPlan) error {
 	if plan.WeekID == "" {
 		return fmt.Errorf("weekId is required")
 	}
-	return writeJSON(s.weekPath(plan.WeekID), plan)
+	path, err := s.weekPath(plan.WeekID)
+	if err != nil {
+		return err
+	}
+	return writeJSON(path, plan)
 }
 
 // LoadMonth returns a month plan or empty if missing.
 func (s *Store) LoadMonth(monthID string) (domain.MonthPlan, error) {
+	path, err := s.monthPath(monthID)
+	if err != nil {
+		return domain.MonthPlan{}, err
+	}
 	var plan domain.MonthPlan
-	err := readJSON(s.monthPath(monthID), &plan)
+	err = readJSON(path, &plan)
 	if errors.Is(err, os.ErrNotExist) {
 		return domain.EmptyMonth(monthID), nil
 	}
@@ -149,7 +179,11 @@ func (s *Store) SaveMonth(plan domain.MonthPlan) error {
 	if plan.MonthID == "" {
 		return fmt.Errorf("monthId is required")
 	}
-	return writeJSON(s.monthPath(plan.MonthID), plan)
+	path, err := s.monthPath(plan.MonthID)
+	if err != nil {
+		return err
+	}
+	return writeJSON(path, plan)
 }
 
 func normalizeWeek(plan domain.WeekPlan, weekID, themeID string) domain.WeekPlan {

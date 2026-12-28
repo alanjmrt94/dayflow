@@ -1,3 +1,11 @@
+dayflow (1.7.10-1) resolute; urgency=medium
+
+  * Validate week and month IDs before building store paths.
+  * Do not inject Authenticode secrets into pull_request CI jobs.
+  * Keep the multi-series PPA helper local and run the docs sanitizer in CI.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Mon, 28 Dec 2026 20:30:00 -0300
+
 dayflow (1.7.9-1) resolute; urgency=medium
 
   * Collapse the menu bar horizontally while drawing, same as while writing.

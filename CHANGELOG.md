@@ -2,6 +2,19 @@
 
 Novedades y cambios de DayFlow, de la versión más reciente a la más antigua.
 
+## [1.7.10] — 2026-12-28
+
+Sin publicar. Los IDs de semana y mes se validan antes de tocar el disco.
+
+### Corregido
+
+- Los IDs de semana y mes se validan (`YYYY-Www` / `YYYY-MM`) antes de armar rutas del store.
+- El CI no inyecta secretos Authenticode en jobs de `pull_request`.
+
+### Cambiado
+
+- El helper multi-serie del PPA queda local; el CI corre el sanitizer de docs.
+
 ## [1.7.9] — 2026-12-27
 
 Al dibujar, la barra se contrae igual que al escribir.
@@ -286,4 +299,4 @@ Desde **v1.0.0**:
 - Tras publicar, los patch siguen sumando; una feature posterior sube MINOR y reinicia PATCH
 - MAJOR solo a pedido o tras un refactor / rediseño grande
 
-Cálculo desde `v1.0.0`: feature de edición → patch undo/import/tooltips/icono → feature de guía y ayudas (`v1.2.0`) → corrección de la lengua del icono (`v1.2.1`) → instalador Windows con alcance e idiomas (`1.2.2`) → AppImage, Windows x86 y scripts macOS (`1.3.0`) → atajos, accesibilidad y rendimiento (`1.3.1`) → firma Windows obligatoria al generar (`1.3.2`) → audit npm y allowScripts (`1.3.3`) → herramientas de pizarra y paleta (`1.4.0`) → arranque Linux más limpio (`1.4.1`) → browser pack, Android, Ayuda / Acerca de = **1.5.0** → easter egg del almanaque de la abuela = **1.6.0** → click derecho para borrar = **1.7.0** → correcciones de arranque, guardado y dibujo = **1.7.1** → menú visible en el almanaque de la abuela = **1.7.2** → barra de menú al 50% en reposo = **1.7.3** → la barra sí se atenúa en reposo = **1.7.4** → la barra se contrae al escribir = **1.7.5** → al escribir la barra se achica y no vuelve a opaca = **1.7.6** → Acerca de muestra la versión = **1.7.7** → al escribir la barra se contrae a lo ancho y sigue al 50% = **1.7.8** → al dibujar la barra se contrae igual = **1.7.9**.
+Cálculo desde `v1.0.0`: feature de edición → patch undo/import/tooltips/icono → feature de guía y ayudas (`v1.2.0`) → corrección de la lengua del icono (`v1.2.1`) → instalador Windows con alcance e idiomas (`1.2.2`) → AppImage, Windows x86 y scripts macOS (`1.3.0`) → atajos, accesibilidad y rendimiento (`1.3.1`) → firma Windows obligatoria al generar (`1.3.2`) → audit npm y allowScripts (`1.3.3`) → herramientas de pizarra y paleta (`1.4.0`) → arranque Linux más limpio (`1.4.1`) → browser pack, Android, Ayuda / Acerca de = **1.5.0** → easter egg del almanaque de la abuela = **1.6.0** → click derecho para borrar = **1.7.0** → correcciones de arranque, guardado y dibujo = **1.7.1** → menú visible en el almanaque de la abuela = **1.7.2** → barra de menú al 50% en reposo = **1.7.3** → la barra sí se atenúa en reposo = **1.7.4** → la barra se contrae al escribir = **1.7.5** → al escribir la barra se achica y no vuelve a opaca = **1.7.6** → Acerca de muestra la versión = **1.7.7** → al escribir la barra se contrae a lo ancho y sigue al 50% = **1.7.8** → al dibujar la barra se contrae igual = **1.7.9** → validar IDs de semana/mes y CI Authenticode = **1.7.10**.

@@ -4,8 +4,8 @@
 
 # DayFlow
 
-**v1.7.9** · Open source · [English](README.md) · [Novedades](CHANGELOG.md) · [Descargas](https://github.com/alanjmrt94/dayflow/releases)  
-por [alanjmrt94](https://github.com/alanjmrt94) · Licencia [MIT](LICENSE)
+**v1.7.10** · Open source · [English](README.md) · [Novedades](CHANGELOG.md) · [Descargas](https://github.com/alanjmrt94/dayflow/releases)  
+por [alanjmrt94](https://github.com/alanjmrt94) · Launchpad: [~alanjmrt94](https://launchpad.net/~alanjmrt94) · PPA: [ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools) · Licencia [MIT](LICENSE)
 
 El **almanaque digital de heladera**: la pizarra familiar de la puerta del refrigerador — semanas con tema, el mes de un vistazo, notas al margen y trazo de fibrón.
 
@@ -13,8 +13,10 @@ Sin cuenta. Sin nube. Los datos quedan en tu equipo.
 
 ## Novedades
 
-La última versión de trabajo es **1.7.9**. Resumen:
+La última versión de trabajo es **1.7.10**. Resumen:
 
+- Los IDs de semana y mes se validan (`YYYY-Www` / `YYYY-MM`) antes de armar la ruta del store
+- El CI de pull request ya no recibe secretos Authenticode
 - Al escribir o dibujar, la barra de menú se contrae a lo ancho, sigue al 50% y al acercar el mouse se ve completa
 - Acerca de… muestra la versión de la app
 - Al escribir, la barra de menú se contrae y no vuelve a opaca; al acercar el mouse se agranda
@@ -213,7 +215,7 @@ DAYFLOW_WEBKIT_SAFE=1 dayflow
 
 ### Versionado
 
-SemVer **`vMAJOR.MINOR.PATCH`**. Feature nueva sube MINOR y pone PATCH en 0; bug, corrección o mejora sube PATCH. MAJOR solo a pedido o rediseño grande. Esta versión es **v1.7.9**.
+SemVer **`vMAJOR.MINOR.PATCH`**. Feature nueva sube MINOR y pone PATCH en 0; bug, corrección o mejora sube PATCH. MAJOR solo a pedido o rediseño grande. Esta versión es **v1.7.10**.
 
 ### Git
 
@@ -260,3 +262,9 @@ make tidy && make test && make build
 6. Smoke macOS en Mac real · SignPath cuando acepten el proyecto
 
 Notas: deshacer de pizarra = trazos / limpiar; el texto usa el undo del campo.
+
+## Donaciones
+
+Si esta herramienta te sirve, podés apoyar el trabajo acá:
+
+[https://cafecito.app/alanjmrt94](https://cafecito.app/alanjmrt94)

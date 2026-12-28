@@ -8,6 +8,18 @@ on:
     branches: [main, master]
 
 jobs:
+  sanitized-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Sanitized docs (no local path leaks)
+        run: |
+          chmod +x scripts/ci-check-sanitized-docs.sh
+          sudo apt-get update
+          sudo apt-get install -y ripgrep
+          ./scripts/ci-check-sanitized-docs.sh
+
   test:
     runs-on: ubuntu-latest
     steps:
@@ -142,12 +154,15 @@ jobs:
 
       - name: Compilar Windows
         env:
-          AUTHENTICODE_PFX_BASE64: ${{ secrets.AUTHENTICODE_PFX_BASE64 }}
-          AUTHENTICODE_PFX_PASSWORD: ${{ secrets.AUTHENTICODE_PFX_PASSWORD }}
-          AUTHENTICODE_TIMESTAMP_URL: ${{ secrets.AUTHENTICODE_TIMESTAMP_URL }}
+          AUTHENTICODE_PFX_BASE64: ${{ github.event_name != 'pull_request' && secrets.AUTHENTICODE_PFX_BASE64 || '' }}
+          AUTHENTICODE_PFX_PASSWORD: ${{ github.event_name != 'pull_request' && secrets.AUTHENTICODE_PFX_PASSWORD || '' }}
+          AUTHENTICODE_TIMESTAMP_URL: ${{ github.event_name != 'pull_request' && secrets.AUTHENTICODE_TIMESTAMP_URL || '' }}
         run: |
           set -euo pipefail
-          if [ -n "${AUTHENTICODE_PFX_BASE64}" ]; then
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "PR: Windows sin firma Authenticode (secretos no se inyectan)."
+            DAYFLOW_WINDOWS_SIGN=0 ./scripts/build-windows.sh
+          elif [ -n "${AUTHENTICODE_PFX_BASE64}" ]; then
             pfx="${RUNNER_TEMP}/dayflow-codesign.pfx"
             printf '%s' "${AUTHENTICODE_PFX_BASE64}" | base64 -d > "${pfx}"
             export AUTHENTICODE_PFX="${pfx}"

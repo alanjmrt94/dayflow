@@ -4,8 +4,8 @@
 
 # DayFlow
 
-**v1.7.9** · Open source · [Español](README-es.md) · [What's new](CHANGELOG.md) · [Downloads](https://github.com/alanjmrt94/dayflow/releases)  
-by [alanjmrt94](https://github.com/alanjmrt94) · License [MIT](LICENSE)
+**v1.7.10** · Open source · [Español](README-es.md) · [What's new](CHANGELOG.md) · [Downloads](https://github.com/alanjmrt94/dayflow/releases)  
+by [alanjmrt94](https://github.com/alanjmrt94) · Launchpad: [~alanjmrt94](https://launchpad.net/~alanjmrt94) · PPA: [ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools) · License [MIT](LICENSE)
 
 The **digital fridge almanac**: the family board that used to live on the refrigerator door — themed weeks, a month at a glance, margin notes, and marker ink.
 
@@ -13,8 +13,10 @@ No account. No cloud. Your data stays on your machine.
 
 ## What's new
 
-The current working version is **1.7.9**. Summary:
+The current working version is **1.7.10**. Summary:
 
+- Week and month IDs are validated (`YYYY-Www` / `YYYY-MM`) before the store builds a file path
+- Pull request CI no longer receives Authenticode secrets
 - While writing or drawing, the menu bar collapses horizontally, stays at 50% opacity, and expands fully when the pointer approaches
 - About shows the app version
 - While writing, the menu bar shrinks and stays faded; approaching with the pointer expands it again
@@ -213,7 +215,7 @@ DAYFLOW_WEBKIT_SAFE=1 dayflow
 
 ### Versioning
 
-SemVer **`vMAJOR.MINOR.PATCH`**. A new feature bumps MINOR and resets PATCH to 0; a bug, fix or improvement bumps PATCH. MAJOR only on request or a large redesign. This version is **v1.7.9**.
+SemVer **`vMAJOR.MINOR.PATCH`**. A new feature bumps MINOR and resets PATCH to 0; a bug, fix or improvement bumps PATCH. MAJOR only on request or a large redesign. This version is **v1.7.10**.
 
 ### Git
 
@@ -260,3 +262,9 @@ make tidy && make test && make build
 6. Real Mac smoke · SignPath when the project is accepted
 
 Notes: board undo = strokes / clear; text uses the field undo.
+
+## Donations
+
+If this tool helps you, you can support the work here:
+
+[https://cafecito.app/alanjmrt94](https://cafecito.app/alanjmrt94)

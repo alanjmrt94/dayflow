@@ -29,10 +29,42 @@ func TestWeekRoundTrip(t *testing.T) {
 	if loaded.ThemeID != "cats" {
 		t.Fatalf("theme: %s", loaded.ThemeID)
 	}
-	if _, err := st.LoadWeek("2026-W99", "minimal"); err != nil {
-		t.Fatal(err)
+	if _, err := st.LoadWeek("2026-W99", "minimal"); err == nil {
+		t.Fatal("expected invalid week id to fail")
 	}
 	_ = filepath.Join(dir, "week-2026-W12.json")
+}
+
+func TestRejectsUnsafeIDs(t *testing.T) {
+	dir := t.TempDir()
+	st, err := New(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	unsafe := []string{
+		"../etc/passwd",
+		"2026-W12/../../tmp/x",
+		"2026-W12/../week-2026-W12",
+		"..",
+		"2026-W1",
+	}
+	for _, id := range unsafe {
+		if _, err := st.LoadWeek(id, "minimal"); err == nil {
+			t.Fatalf("LoadWeek(%q) should fail", id)
+		}
+		if err := st.SaveWeek(domain.WeekPlan{WeekID: id}); err == nil {
+			t.Fatalf("SaveWeek(%q) should fail", id)
+		}
+	}
+	unsafeMonth := []string{"../x", "2026-13", "2026-3", "2026-03/../../x"}
+	for _, id := range unsafeMonth {
+		if _, err := st.LoadMonth(id); err == nil {
+			t.Fatalf("LoadMonth(%q) should fail", id)
+		}
+		if err := st.SaveMonth(domain.MonthPlan{MonthID: id}); err == nil {
+			t.Fatalf("SaveMonth(%q) should fail", id)
+		}
+	}
 }
 
 func TestNormalizePadsShortSlices(t *testing.T) {
