@@ -7,12 +7,17 @@ on:
   pull_request:
     branches: [main, master]
 
+permissions:
+  contents: read
+
 jobs:
   sanitized-docs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Sanitized docs (no local path leaks)
         run: |
           chmod +x scripts/ci-check-sanitized-docs.sh
@@ -25,6 +30,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Go
         uses: actions/setup-go@v5
@@ -68,6 +75,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Go
         uses: actions/setup-go@v5
@@ -126,6 +135,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Go
         uses: actions/setup-go@v5
@@ -164,8 +175,11 @@ jobs:
             DAYFLOW_WINDOWS_SIGN=0 ./scripts/build-windows.sh
           elif [ -n "${AUTHENTICODE_PFX_BASE64}" ]; then
             pfx="${RUNNER_TEMP}/dayflow-codesign.pfx"
+            umask 077
             printf '%s' "${AUTHENTICODE_PFX_BASE64}" | base64 -d > "${pfx}"
+            chmod 600 "${pfx}"
             export AUTHENTICODE_PFX="${pfx}"
+            trap 'rm -f "${pfx}"' EXIT
             ./scripts/build-windows.sh
           else
             echo "Sin secreto AUTHENTICODE_PFX_BASE64: el CI genera Windows sin firma."
@@ -193,6 +207,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Descargar artefactos Linux
         uses: actions/download-artifact@v4
         with:
