@@ -162,7 +162,7 @@ jobs:
 
       - name: Frontend
         run: |
-          cd frontend && npm ci
+          (cd frontend && npm ci)
           make frontend
 
       - name: Compilar Windows
