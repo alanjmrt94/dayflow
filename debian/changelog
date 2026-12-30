@@ -1,3 +1,46 @@
+dayflow (1.8.6-1) resolute; urgency=medium
+
+  * Restrict CI token permissions and stop persisting checkout credentials.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Mon, 28 Dec 2026 23:40:00 -0300
+
+dayflow (1.8.5-1) resolute; urgency=medium
+
+  * Add stonking to the PPA upload series.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Mon, 28 Dec 2026 23:40:00 -0300
+
+dayflow (1.8.4-1) resolute; urgency=medium
+
+  * Pin SHA256 checks for appimagetool and the WebView2 bootstrapper.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Mon, 28 Dec 2026 23:40:00 -0300
+
+dayflow (1.8.3-1) resolute; urgency=medium
+
+  * Keep the Authenticode password in a mode-600 temp file.
+  * Require SHARED_KEYS or AUTHENTICODE_* instead of assuming home paths.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Mon, 28 Dec 2026 23:40:00 -0300
+
+dayflow (1.8.2-1) resolute; urgency=medium
+
+  * Write the CI Authenticode PFX with umask 077 and mode 600, then delete it.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Mon, 28 Dec 2026 23:40:00 -0300
+
+dayflow (1.8.1-1) resolute; urgency=medium
+
+  * Stop exporting ImportWeekFromFile; the UI imports through the file dialog.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Mon, 28 Dec 2026 23:40:00 -0300
+
+dayflow (1.8.0-1) resolute; urgency=medium
+
+  * Add Spanish and English UI with Auto following the OS locale.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Mon, 28 Dec 2026 23:40:00 -0300
+
 dayflow (1.7.10-1) resolute; urgency=medium
 
   * Validate week and month IDs before building store paths.

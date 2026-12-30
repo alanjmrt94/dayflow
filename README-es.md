@@ -4,17 +4,26 @@
 
 # DayFlow
 
-**v1.7.10** · Open source · [English](README.md) · [Novedades](CHANGELOG.md) · [Descargas](https://github.com/alanjmrt94/dayflow/releases)  
+**v1.8.6** · Open source · [English](README.md) · [Novedades](CHANGELOG.md) · [Descargas](https://github.com/alanjmrt94/dayflow/releases)  
 por [alanjmrt94](https://github.com/alanjmrt94) · Launchpad: [~alanjmrt94](https://launchpad.net/~alanjmrt94) · PPA: [ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools) · Licencia [MIT](LICENSE)
 
 El **almanaque digital de heladera**: la pizarra familiar de la puerta del refrigerador — semanas con tema, el mes de un vistazo, notas al margen y trazo de fibrón.
 
 Sin cuenta. Sin nube. Los datos quedan en tu equipo.
 
+La UI trae español e inglés. El idioma por defecto es **Auto (sistema)**. Se cambia en el menú, o se deja en auto para seguir el locale del SO.
+
 ## Novedades
 
-La última versión de trabajo es **1.7.10**. Resumen:
+La última versión de trabajo es **1.8.6**. Resumen:
 
+- UI en español e inglés, con Auto según el locale del SO
+- El import de semana desde la UI pasa por el diálogo de archivo; el helper de ruta ya no se exporta
+- El CI escribe el PFX Authenticode con umask 077, modo 600, y lo borra al terminar
+- La firma Windows deja la contraseña del PFX en un temporal modo 600 y no asume rutas del home
+- Las descargas de AppImage y WebView2 se contrastan con un SHA256 pineado
+- Las series de upload del PPA incluyen `stonking`
+- El CI usa `permissions: contents: read` y checkout sin credenciales persistidas
 - Los IDs de semana y mes se validan (`YYYY-Www` / `YYYY-MM`) antes de armar la ruta del store
 - El CI de pull request ya no recibe secretos Authenticode
 - Al escribir o dibujar, la barra de menú se contrae a lo ancho, sigue al 50% y al acercar el mouse se ve completa
@@ -54,7 +63,7 @@ sudo apt update
 sudo apt install dayflow
 ```
 
-Series del PPA: jammy (22.04), noble (24.04), resolute (26.04).
+Series del PPA: jammy (22.04), noble (24.04), resolute (26.04), stonking (26.10).
 
 **AppImage** (hace falta `libwebkit2gtk-4.1-0` y `libgtk-3-0`):
 
@@ -215,7 +224,7 @@ DAYFLOW_WEBKIT_SAFE=1 dayflow
 
 ### Versionado
 
-SemVer **`vMAJOR.MINOR.PATCH`**. Feature nueva sube MINOR y pone PATCH en 0; bug, corrección o mejora sube PATCH. MAJOR solo a pedido o rediseño grande. Esta versión es **v1.7.10**.
+SemVer **`vMAJOR.MINOR.PATCH`**. Feature nueva sube MINOR y pone PATCH en 0; bug, corrección o mejora sube PATCH. MAJOR solo a pedido o rediseño grande. Esta versión es **v1.8.6**.
 
 ### Git
 

@@ -7,7 +7,7 @@
 | `build-windows.sh` | Cross-compile Windows amd64 y 386 + NSIS → `dist/dayflow-{amd64,386}*.exe` |
 | `build-macos.sh` | Solo en macOS: `.app` / `.dmg` (`MACOS_ARCHS=amd64\|arm64\|universal`) |
 | `sign-windows.sh` | Authenticode con el PFX lab compartido (`EMZ Apps`); falla si no hay certificado o herramienta |
-| `ppa-release-series.sh` | Fuente + firma por serie (`jammy` `noble` `resolute`); `UPLOAD=1` solo con pedido |
+| `ppa-release-series.sh` | Fuente + firma por serie (`jammy` `noble` `resolute` `stonking`); `UPLOAD=1` solo con pedido |
 | `generate-icon.py` | Regenera `build/appicon.png`, bandeja PNG/ICO e `icon.ico` (rutas relativas a la raíz del repo) |
 
 La imagen artística del README es `assets/dayflow.png`; no la genera este script.

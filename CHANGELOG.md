@@ -2,6 +2,63 @@
 
 Novedades y cambios de DayFlow, de la versión más reciente a la más antigua.
 
+## [1.8.6] — 2026-12-28
+
+Sin publicar. CI con permisos mínimos.
+
+### Cambiado
+
+- Workflow: `permissions: contents: read` y checkout con `persist-credentials: false`.
+
+## [1.8.5] — 2026-12-28
+
+Sin publicar. Serie PPA `stonking`.
+
+### Cambiado
+
+- Series de upload PPA: se suma `stonking`.
+
+## [1.8.4] — 2026-12-28
+
+Sin publicar. Hashes de descargas de empaquetado.
+
+### Cambiado
+
+- `appimagetool` y el bootstrapper WebView2 se contrastan con SHA256 pineado.
+
+## [1.8.3] — 2026-12-28
+
+Sin publicar. Firma Windows más cerrada.
+
+### Cambiado
+
+- La contraseña del PFX va a un temporal modo 600 (`osslsigncode -readpass`).
+- `sign-windows.sh` no asume `~/Projects/...`; hace falta `SHARED_KEYS` o `AUTHENTICODE_*`.
+
+## [1.8.2] — 2026-12-28
+
+Sin publicar. PFX del CI con permisos restrictivos.
+
+### Cambiado
+
+- El job Windows escribe el PFX con `umask 077`, `chmod 600` y lo borra al salir.
+
+## [1.8.1] — 2026-12-28
+
+Sin publicar. El import de semana ya no expone la ruta cruda por Wails.
+
+### Cambiado
+
+- `ImportWeekFromFile` deja de exportarse; la UI usa `ImportWeekDialog`.
+
+## [1.8.0] — 2026-12-28
+
+Sin publicar. UI bilingüe.
+
+### Añadido
+
+- Idioma de interfaz `auto|es|en` (menú, bandeja y textos). Default `auto` (locale del SO; si no es ES/EN → inglés).
+
 ## [1.7.10] — 2026-12-28
 
 Sin publicar. Los IDs de semana y mes se validan antes de tocar el disco.
@@ -299,4 +356,4 @@ Desde **v1.0.0**:
 - Tras publicar, los patch siguen sumando; una feature posterior sube MINOR y reinicia PATCH
 - MAJOR solo a pedido o tras un refactor / rediseño grande
 
-Cálculo desde `v1.0.0`: feature de edición → patch undo/import/tooltips/icono → feature de guía y ayudas (`v1.2.0`) → corrección de la lengua del icono (`v1.2.1`) → instalador Windows con alcance e idiomas (`1.2.2`) → AppImage, Windows x86 y scripts macOS (`1.3.0`) → atajos, accesibilidad y rendimiento (`1.3.1`) → firma Windows obligatoria al generar (`1.3.2`) → audit npm y allowScripts (`1.3.3`) → herramientas de pizarra y paleta (`1.4.0`) → arranque Linux más limpio (`1.4.1`) → browser pack, Android, Ayuda / Acerca de = **1.5.0** → easter egg del almanaque de la abuela = **1.6.0** → click derecho para borrar = **1.7.0** → correcciones de arranque, guardado y dibujo = **1.7.1** → menú visible en el almanaque de la abuela = **1.7.2** → barra de menú al 50% en reposo = **1.7.3** → la barra sí se atenúa en reposo = **1.7.4** → la barra se contrae al escribir = **1.7.5** → al escribir la barra se achica y no vuelve a opaca = **1.7.6** → Acerca de muestra la versión = **1.7.7** → al escribir la barra se contrae a lo ancho y sigue al 50% = **1.7.8** → al dibujar la barra se contrae igual = **1.7.9** → validar IDs de semana/mes y CI Authenticode = **1.7.10**.
+Cálculo desde `v1.0.0`: feature de edición → patch undo/import/tooltips/icono → feature de guía y ayudas (`v1.2.0`) → corrección de la lengua del icono (`v1.2.1`) → instalador Windows con alcance e idiomas (`1.2.2`) → AppImage, Windows x86 y scripts macOS (`1.3.0`) → atajos, accesibilidad y rendimiento (`1.3.1`) → firma Windows obligatoria al generar (`1.3.2`) → audit npm y allowScripts (`1.3.3`) → herramientas de pizarra y paleta (`1.4.0`) → arranque Linux más limpio (`1.4.1`) → browser pack, Android, Ayuda / Acerca de = **1.5.0** → easter egg del almanaque de la abuela = **1.6.0** → click derecho para borrar = **1.7.0** → correcciones de arranque, guardado y dibujo = **1.7.1** → menú visible en el almanaque de la abuela = **1.7.2** → barra de menú al 50% en reposo = **1.7.3** → la barra sí se atenúa en reposo = **1.7.4** → la barra se contrae al escribir = **1.7.5** → al escribir la barra se achica y no vuelve a opaca = **1.7.6** → Acerca de muestra la versión = **1.7.7** → al escribir la barra se contrae a lo ancho y sigue al 50% = **1.7.8** → al dibujar la barra se contrae igual = **1.7.9** → validar IDs de semana/mes y CI Authenticode = **1.7.10** → UI ES/EN = **1.8.0** → import por diálogo = **1.8.1** → PFX CI = **1.8.2** → firma Windows = **1.8.3** → hashes de descarga = **1.8.4** → stonking = **1.8.5** → permisos CI = **1.8.6**.

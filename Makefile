@@ -17,8 +17,8 @@ QUIET ?= 1
 SHARED_KEYS ?=
 DEBSIGN_KEYID ?= 5077A813F9AE818752168EA173140C59FF3EBE5D
 LAUNCHPAD_PPA ?= ppa:alanjmrt94/ubuntu-tools
-# Series PPA: jammy (webkit2gtk-4.1) / noble / resolute. Sin focal ni plucky/questing.
-PPA_SERIES ?= jammy noble resolute
+# Series PPA: jammy (webkit2gtk-4.1) / noble / resolute / stonking. Sin focal ni plucky/questing.
+PPA_SERIES ?= jammy noble resolute stonking
 
 DIST_DIR = dist
 PARENT_DIR = ..
