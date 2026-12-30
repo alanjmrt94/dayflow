@@ -58,7 +58,7 @@ fi
 
 PFX="${AUTHENTICODE_PFX:-}"
 PASS="${AUTHENTICODE_PFX_PASSWORD:-}"
-TSA="${AUTHENTICODE_TIMESTAMP_URL:-http://timestamp.digicert.com}"
+TSA="${AUTHENTICODE_TIMESTAMP_URL:-https://timestamp.digicert.com}"
 
 if [ -z "$PFX" ] || [ ! -f "$PFX" ]; then
   echo "Falta el certificado Authenticode." >&2

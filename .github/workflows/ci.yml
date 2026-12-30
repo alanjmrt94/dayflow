@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
       - name: Sanitized docs (no local path leaks)
@@ -29,7 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
 
@@ -74,7 +74,7 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
 
@@ -134,7 +134,7 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
 
@@ -161,7 +161,9 @@ jobs:
         run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.16.0
 
       - name: Frontend
-        run: make frontend
+        run: |
+          cd frontend && npm ci
+          make frontend
 
       - name: Compilar Windows
         env:
@@ -181,6 +183,9 @@ jobs:
             export AUTHENTICODE_PFX="${pfx}"
             trap 'rm -f "${pfx}"' EXIT
             ./scripts/build-windows.sh
+          elif [ "${{ github.ref_type }}" = "tag" ]; then
+            echo "Tag v*: hace falta AUTHENTICODE_PFX_BASE64 para publicar .exe firmados."
+            exit 1
           else
             echo "Sin secreto AUTHENTICODE_PFX_BASE64: el CI genera Windows sin firma."
             echo "El build local sigue exigiendo el certificado lab."
@@ -206,7 +211,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
       - name: Descargar artefactos Linux

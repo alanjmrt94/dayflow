@@ -1,15 +1,27 @@
 import { hasWails } from "./api";
 
-/** Abre un enlace en el navegador del sistema (Wails) o en una pestaña nueva. */
+const ALLOWED = new Set(["https:"]);
+
+/** Abre un enlace https en el navegador del sistema (Wails) o en una pestaña nueva. */
 export async function openExternal(url: string): Promise<void> {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return;
+  }
+  if (!ALLOWED.has(parsed.protocol)) {
+    return;
+  }
+  const safe = parsed.toString();
   if (hasWails()) {
     try {
       const rt = await import("../wailsjs/runtime/runtime");
-      rt.BrowserOpenURL(url);
+      rt.BrowserOpenURL(safe);
       return;
     } catch {
       /* browser pack */
     }
   }
-  window.open(url, "_blank", "noopener,noreferrer");
+  window.open(safe, "_blank", "noopener,noreferrer");
 }

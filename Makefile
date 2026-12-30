@@ -48,7 +48,7 @@ help:
 
 doctor:
 	@command -v go >/dev/null && go version || (echo "go missing" && exit 1)
-	@command -v wails >/dev/null && wails version 2>&1 | $(filter_wails) || (echo "wails missing: go install github.com/wailsapp/wails/v2/cmd/wails@latest" && exit 1)
+	@command -v wails >/dev/null && wails version 2>&1 | $(filter_wails) || (echo "wails missing: go install github.com/wailsapp/wails/v2/cmd/wails@v2.16.0" && exit 1)
 	@command -v npm >/dev/null && npm -v || (echo "npm missing" && exit 1)
 	@pkg-config --exists webkit2gtk-4.1 && echo "webkit2gtk-4.1: ok" || echo "webkit2gtk-4.1: missing (apt install libwebkit2gtk-4.1-dev)"
 	@echo "config: $$HOME/.config/dayflow/"
@@ -56,7 +56,7 @@ doctor:
 	@echo "PPA=$(LAUNCHPAD_PPA) series=$(PPA_SERIES) (upload solo con pedido explícito)"
 
 frontend:
-	cd frontend && npm install && npm run build
+	cd frontend && npm ci && npm run build
 
 frontend-dev:
 	cd frontend && npm run dev

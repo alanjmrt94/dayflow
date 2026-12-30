@@ -25,7 +25,7 @@ if [ "$(uname -s)" != "Darwin" ]; then
 fi
 
 if ! command -v wails >/dev/null 2>&1; then
-  echo "Falta wails: go install github.com/wailsapp/wails/v2/cmd/wails@latest" >&2
+  echo "Falta wails: go install github.com/wailsapp/wails/v2/cmd/wails@v2.16.0" >&2
   exit 1
 fi
 
