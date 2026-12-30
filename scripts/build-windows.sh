@@ -54,17 +54,29 @@ if info.get("productVersion") != version:
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 PY
 
+WEBVIEW2_SHA256="63e5bf691a7ef836950a28ab98dca63a0572bdadabe15a69588e61cf7f1812a1"
+
 ensure_webview2_bootstrapper() {
+  local url="https://go.microsoft.com/fwlink/p/?LinkId=2124703"
   if [ -f "$BOOTSTRAP" ]; then
-    return 0
+    if echo "${WEBVIEW2_SHA256}  ${BOOTSTRAP}" | sha256sum -c --status; then
+      return 0
+    fi
+    echo "[dayflow] bootstrapper WebView2 local no coincide con el hash; se vuelve a bajar."
+    rm -f "$BOOTSTRAP"
   fi
   echo "[dayflow] descargando bootstrapper WebView2..."
   if command -v curl >/dev/null 2>&1; then
-    curl -fsSL -o "$BOOTSTRAP" "https://go.microsoft.com/fwlink/p/?LinkId=2124703"
+    curl -fsSL -o "$BOOTSTRAP" "$url"
   elif command -v wget >/dev/null 2>&1; then
-    wget -q -O "$BOOTSTRAP" "https://go.microsoft.com/fwlink/p/?LinkId=2124703"
+    wget -q -O "$BOOTSTRAP" "$url"
   else
     echo "Falta curl o wget para el bootstrapper WebView2" >&2
+    exit 1
+  fi
+  if ! echo "${WEBVIEW2_SHA256}  ${BOOTSTRAP}" | sha256sum -c --status; then
+    rm -f "$BOOTSTRAP"
+    echo "El bootstrapper WebView2 no coincide con el SHA256 pineado" >&2
     exit 1
   fi
 }

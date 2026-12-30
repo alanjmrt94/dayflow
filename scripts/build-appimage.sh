@@ -31,12 +31,18 @@ case "$arch" in
   *) die "AppImage DayFlow está armado para x86_64 (host: $arch)" ;;
 esac
 
+APPIMAGETOOL_SHA256="e8c1169c4af66c3184d7ee110713d4be04befe671fa358e2c1591ee840553b03"
+
 ensure_appimagetool() {
   mkdir -p "$TOOLS_DIR"
-  if [ -x "$APPIMAGETOOL" ]; then
-    return 0
-  fi
   local url="https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-${arch}.AppImage"
+  if [ -x "$APPIMAGETOOL" ]; then
+    if echo "${APPIMAGETOOL_SHA256}  ${APPIMAGETOOL}" | sha256sum -c --status; then
+      return 0
+    fi
+    log "appimagetool local no coincide con el hash pineado; se vuelve a bajar."
+    rm -f "$APPIMAGETOOL"
+  fi
   log "Descargando appimagetool..."
   if command -v wget >/dev/null 2>&1; then
     wget -q -O "$APPIMAGETOOL" "$url"
@@ -44,6 +50,10 @@ ensure_appimagetool() {
     curl -fsSL -o "$APPIMAGETOOL" "$url"
   else
     die "Se requiere wget o curl para descargar appimagetool."
+  fi
+  if ! echo "${APPIMAGETOOL_SHA256}  ${APPIMAGETOOL}" | sha256sum -c --status; then
+    rm -f "$APPIMAGETOOL"
+    die "appimagetool no coincide con el SHA256 pineado."
   fi
   chmod +x "$APPIMAGETOOL"
 }
