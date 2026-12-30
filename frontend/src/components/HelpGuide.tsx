@@ -39,6 +39,10 @@ export function HelpGuide({ open, onClose }: Props) {
 
         <h3>{t("helpImport")}</h3>
         <p>{t("helpImportBody")}</p>
+        <h3>{t("helpTemplates")}</h3>
+        <p>{t("helpTemplatesBody")}</p>
+        <h3>{t("helpMonthImport")}</h3>
+        <p>{t("helpMonthImportBody")}</p>
 
         <h3>{t("helpShortcuts")}</h3>
         <ul>

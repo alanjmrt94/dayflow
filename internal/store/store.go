@@ -6,17 +6,28 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/alanjmrt94/dayflow/internal/domain"
 )
 
-// Store persists DayFlow data as JSON under ~/.config/dayflow.
+const (
+	dirMode  = 0o700
+	fileMode = 0o600
+)
+
+// Store persists DayFlow data as JSON under the config directory.
 type Store struct {
 	Dir string
 }
 
-// DefaultDir returns ~/.config/dayflow.
+// DefaultDir returns the DayFlow config directory.
+// Linux respeta XDG_CONFIG_HOME; si no está, usa ~/.config/dayflow.
+// Windows y macOS siguen en ~/.config/dayflow para no mudar datos viejos.
 func DefaultDir() (string, error) {
+	if xdg := strings.TrimSpace(os.Getenv("XDG_CONFIG_HOME")); xdg != "" {
+		return filepath.Join(xdg, "dayflow"), nil
+	}
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return "", err
@@ -26,9 +37,10 @@ func DefaultDir() (string, error) {
 
 // New creates a store rooted at dir (created if missing).
 func New(dir string) (*Store, error) {
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	if err := os.MkdirAll(dir, dirMode); err != nil {
 		return nil, err
 	}
+	_ = os.Chmod(dir, dirMode)
 	return &Store{Dir: dir}, nil
 }
 
@@ -173,8 +185,12 @@ func (s *Store) LoadMonth(monthID string) (domain.MonthPlan, error) {
 	if plan.Strokes == nil {
 		plan.Strokes = []domain.MarkerStroke{}
 	}
-	if plan.MarginNotes == nil {
-		plan.MarginNotes = make([]string, 6)
+	plan.MarginNotes = domain.PadLines(plan.MarginNotes, 6)
+	for i := range plan.Cells {
+		plan.Cells[i].Lines = domain.PadLines(plan.Cells[i].Lines, 0)
+	}
+	if plan.Stickers == nil {
+		plan.Stickers = []domain.Sticker{}
 	}
 	return plan, nil
 }
@@ -199,34 +215,25 @@ func normalizeWeek(plan domain.WeekPlan, weekID, themeID string) domain.WeekPlan
 		plan.ThemeID = themeID
 	}
 	if plan.Days == nil {
-		plan.Days = map[domain.DayName][]string{}
+		plan.Days = map[domain.DayName]domain.LineList{}
 	}
 	for _, d := range domain.AllDays() {
-		plan.Days[d] = padStrings(plan.Days[d], 6)
+		plan.Days[d] = domain.PadLines(plan.Days[d], 6)
 	}
-	plan.Important = padStrings(plan.Important, 8)
-	plan.MustDo = padStrings(plan.MustDo, 4)
-	plan.Birthdays = padStrings(plan.Birthdays, 4)
-	plan.Notes = padStrings(plan.Notes, 4)
+	plan.Important = domain.PadLines(plan.Important, 8)
+	plan.MustDo = domain.PadLines(plan.MustDo, 4)
+	plan.Birthdays = domain.PadLines(plan.Birthdays, 4)
+	plan.Notes = domain.PadLines(plan.Notes, 4)
 	plan.Goals = padChecks(plan.Goals, 4)
 	plan.Shopping = padChecks(plan.Shopping, 12)
 	plan.DontForget = padChecks(plan.DontForget, 4)
 	if plan.Strokes == nil {
 		plan.Strokes = []domain.MarkerStroke{}
 	}
-	return plan
-}
-
-// padStrings ensures at least n entries without truncating extras.
-func padStrings(in []string, n int) []string {
-	if len(in) >= n {
-		out := make([]string, len(in))
-		copy(out, in)
-		return out
+	if plan.Stickers == nil {
+		plan.Stickers = []domain.Sticker{}
 	}
-	out := make([]string, n)
-	copy(out, in)
-	return out
+	return plan
 }
 
 // padChecks ensures at least n entries without truncating extras.
@@ -234,10 +241,20 @@ func padChecks(in []domain.ChecklistItem, n int) []domain.ChecklistItem {
 	if len(in) >= n {
 		out := make([]domain.ChecklistItem, len(in))
 		copy(out, in)
+		for i := range out {
+			if out[i].ID == "" {
+				out[i].ID = domain.NewLineID()
+			}
+		}
 		return out
 	}
 	out := make([]domain.ChecklistItem, n)
 	copy(out, in)
+	for i := range out {
+		if out[i].ID == "" {
+			out[i].ID = domain.NewLineID()
+		}
+	}
 	return out
 }
 
@@ -254,9 +271,37 @@ func writeJSON(path string, v any) error {
 	if err != nil {
 		return err
 	}
-	tmp := path + ".tmp"
-	if err := os.WriteFile(tmp, data, 0o644); err != nil {
+	dir := filepath.Dir(path)
+	tmp, err := os.CreateTemp(dir, ".dayflow-*.tmp")
+	if err != nil {
 		return err
 	}
-	return os.Rename(tmp, path)
+	tmpName := tmp.Name()
+	ok := false
+	defer func() {
+		if !ok {
+			_ = os.Remove(tmpName)
+		}
+	}()
+	if err := tmp.Chmod(fileMode); err != nil {
+		_ = tmp.Close()
+		return err
+	}
+	if _, err := tmp.Write(data); err != nil {
+		_ = tmp.Close()
+		return err
+	}
+	if err := tmp.Sync(); err != nil {
+		_ = tmp.Close()
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		return err
+	}
+	if err := os.Rename(tmpName, path); err != nil {
+		return err
+	}
+	ok = true
+	_ = os.Chmod(path, fileMode)
+	return nil
 }

@@ -56,6 +56,7 @@ type MarkerStroke struct {
 
 // ChecklistItem is a line with an optional checkbox.
 type ChecklistItem struct {
+	ID      string `json:"id,omitempty"`
 	Text    string `json:"text"`
 	Checked bool   `json:"checked"`
 }
@@ -82,32 +83,44 @@ func AllDays() []DayName {
 }
 
 // WeekPlan is one weekly fridge board.
+// Days / listas de renglón aceptan JSON viejo []string y el nuevo []LineItem.
 type WeekPlan struct {
 	WeekID     string               `json:"weekId"`
 	ThemeID    string               `json:"themeId"`
-	Days       map[DayName][]string `json:"days"`
-	Important  []string             `json:"important"`
-	MustDo     []string             `json:"mustDo"`
+	Days       map[DayName]LineList `json:"days"`
+	Important  LineList             `json:"important"`
+	MustDo     LineList             `json:"mustDo"`
 	Goals      []ChecklistItem      `json:"goals"`
-	Birthdays  []string             `json:"birthdays"`
+	Birthdays  LineList             `json:"birthdays"`
 	Shopping   []ChecklistItem      `json:"shopping"`
 	DontForget []ChecklistItem      `json:"dontForget"`
-	Notes      []string             `json:"notes"`
+	Notes      LineList             `json:"notes"`
 	Strokes    []MarkerStroke       `json:"strokes"`
+	Stickers   []Sticker            `json:"stickers,omitempty"`
+}
+
+// Sticker is a local cut-out placed on the board (no cloud).
+type Sticker struct {
+	ID    string  `json:"id"`
+	Src   string  `json:"src"`
+	X     float64 `json:"x"`
+	Y     float64 `json:"y"`
+	Scale float64 `json:"scale,omitempty"`
 }
 
 // MonthCell holds notes for a single calendar day.
 type MonthCell struct {
 	Date  string   `json:"date"` // YYYY-MM-DD
-	Lines []string `json:"lines"`
+	Lines LineList `json:"lines"`
 }
 
 // MonthPlan is the monthly almanac view.
 type MonthPlan struct {
 	MonthID     string         `json:"monthId"` // YYYY-MM
 	Cells       []MonthCell    `json:"cells"`
-	MarginNotes []string       `json:"marginNotes"`
+	MarginNotes LineList       `json:"marginNotes"`
 	Strokes     []MarkerStroke `json:"strokes"`
+	Stickers    []Sticker      `json:"stickers,omitempty"`
 }
 
 // ViewMode is the main UI surface.
@@ -135,6 +148,9 @@ type Settings struct {
 	DrawMode       bool        `json:"drawMode"`
 	GrandmaAlmanac bool        `json:"grandmaAlmanac"`
 	UILanguage     string      `json:"uiLanguage,omitempty"`
+	FridgeMode     bool        `json:"fridgeMode,omitempty"`
+	CalendarICSURL string      `json:"calendarIcsUrl,omitempty"`
+	ActiveProfile  string      `json:"activeProfile,omitempty"`
 }
 
 // ThemeInfo is catalog metadata exposed to the UI.
@@ -147,29 +163,30 @@ type ThemeInfo struct {
 
 // EmptyWeek returns a blank week plan for the given IDs.
 func EmptyWeek(weekID, themeID string) WeekPlan {
-	days := make(map[DayName][]string, 7)
+	days := make(map[DayName]LineList, 7)
 	for _, d := range AllDays() {
-		days[d] = make([]string, 6)
+		days[d] = EmptyLines(6)
 	}
 	return WeekPlan{
 		WeekID:     weekID,
 		ThemeID:    themeID,
 		Days:       days,
-		Important:  make([]string, 8),
-		MustDo:     make([]string, 4),
+		Important:  EmptyLines(8),
+		MustDo:     EmptyLines(4),
 		Goals:      emptyChecks(4),
-		Birthdays:  make([]string, 4),
+		Birthdays:  EmptyLines(4),
 		Shopping:   emptyChecks(12),
 		DontForget: emptyChecks(4),
-		Notes:      make([]string, 4),
+		Notes:      EmptyLines(4),
 		Strokes:    []MarkerStroke{},
+		Stickers:   []Sticker{},
 	}
 }
 
 func emptyChecks(n int) []ChecklistItem {
 	out := make([]ChecklistItem, n)
 	for i := range out {
-		out[i] = ChecklistItem{}
+		out[i] = ChecklistItem{ID: NewLineID()}
 	}
 	return out
 }
@@ -179,8 +196,9 @@ func EmptyMonth(monthID string) MonthPlan {
 	return MonthPlan{
 		MonthID:     monthID,
 		Cells:       []MonthCell{},
-		MarginNotes: make([]string, 6),
+		MarginNotes: EmptyLines(6),
 		Strokes:     []MarkerStroke{},
+		Stickers:    []Sticker{},
 	}
 }
 

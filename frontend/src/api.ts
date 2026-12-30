@@ -1,13 +1,11 @@
 import type {
-  ChecklistItem,
-  DayName,
   DrawTool,
   MonthPlan,
   Settings,
   ThemeInfo,
   WeekPlan,
 } from "./types";
-import { DAY_ORDER } from "./types";
+import { emptyMonthLines, emptyWeekLines, newLine, newLineId, normalizeMonthPlan, normalizeWeekPlan } from "./lineItems";
 
 function isDrawTool(value: unknown): value is DrawTool {
   return value === "marker" || value === "whiteboard" || value === "pencil" || value === "eraser";
@@ -66,77 +64,20 @@ async function bindWrite(fn: () => Promise<void>, fallback: () => void): Promise
   await fn();
 }
 
-function emptyChecks(n: number): ChecklistItem[] {
-  return Array.from({ length: n }, () => ({ text: "", checked: false }));
-}
-
 function emptyWeek(weekId: string, themeId: string): WeekPlan {
-  const days = {} as Record<DayName, string[]>;
-  for (const d of DAY_ORDER) {
-    days[d] = Array(6).fill("");
-  }
-  return {
-    weekId,
-    themeId,
-    days,
-    important: Array(8).fill(""),
-    mustDo: Array(4).fill(""),
-    goals: emptyChecks(4),
-    birthdays: Array(4).fill(""),
-    shopping: emptyChecks(12),
-    dontForget: emptyChecks(4),
-    notes: Array(4).fill(""),
-    strokes: [],
-  };
+  return emptyWeekLines(weekId, themeId);
 }
 
 function emptyMonth(monthId: string): MonthPlan {
-  return { monthId, cells: [], marginNotes: Array(6).fill(""), strokes: [] };
-}
-
-function padStrings(inList: string[] | undefined, n: number): string[] {
-  const src = Array.isArray(inList) ? inList : [];
-  if (src.length >= n) return src.slice();
-  return [...src, ...Array(n - src.length).fill("")];
-}
-
-function padChecks(inList: ChecklistItem[] | undefined, n: number): ChecklistItem[] {
-  const src = Array.isArray(inList) ? inList : [];
-  if (src.length >= n) return src.slice();
-  return [...src, ...emptyChecks(n - src.length)];
+  return emptyMonthLines(monthId);
 }
 
 function normalizeWeek(plan: WeekPlan | null | undefined, weekId: string, themeId: string): WeekPlan {
-  const base = emptyWeek(weekId, themeId);
-  if (!plan || typeof plan !== "object") return base;
-  const days = { ...base.days };
-  for (const d of DAY_ORDER) {
-    days[d] = padStrings(plan.days?.[d], 6);
-  }
-  return {
-    weekId: plan.weekId || weekId,
-    themeId: plan.themeId || themeId,
-    days,
-    important: padStrings(plan.important, 8),
-    mustDo: padStrings(plan.mustDo, 4),
-    goals: padChecks(plan.goals, 4),
-    birthdays: padStrings(plan.birthdays, 4),
-    shopping: padChecks(plan.shopping, 12),
-    dontForget: padChecks(plan.dontForget, 4),
-    notes: padStrings(plan.notes, 4),
-    strokes: Array.isArray(plan.strokes) ? plan.strokes : [],
-  };
+  return normalizeWeekPlan(plan, weekId, themeId);
 }
 
 function normalizeMonth(plan: MonthPlan | null | undefined, monthIdValue: string): MonthPlan {
-  const base = emptyMonth(monthIdValue);
-  if (!plan || typeof plan !== "object") return base;
-  return {
-    monthId: plan.monthId || monthIdValue,
-    cells: Array.isArray(plan.cells) ? plan.cells : [],
-    marginNotes: padStrings(plan.marginNotes, 6),
-    strokes: Array.isArray(plan.strokes) ? plan.strokes : [],
-  };
+  return normalizeMonthPlan(plan, monthIdValue);
 }
 
 /** ISO week YYYY-Www (lunes); alineado a domain.WeekIDFromTime / time.ISOWeek. */
@@ -165,6 +106,91 @@ function parseWeekIdStart(weekId: string): Date {
 
 function monthId(d = new Date()): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
+async function profilePrefix(): Promise<string> {
+  const s = await getSettings();
+  return s.activeProfile || "casa";
+}
+
+type BirthdayArchiveItem = { id: string; name: string; month: number; day: number; checkedYear?: number };
+
+function parseBirthdayLine(text: string): BirthdayArchiveItem | null {
+  const raw = text.trim();
+  if (!raw) return null;
+  const m = raw.match(/(\d{1,2})[/-](\d{1,2})(?:[/-](\d{2,4}))?/);
+  if (!m) return null;
+  const day = Number(m[1]);
+  const month = Number(m[2]);
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  const name = raw.replace(m[0], "").replace(/^[\s\-–,]+|[\s\-–,]+$/g, "") || raw;
+  return { id: newLineId(), name, month, day };
+}
+
+function formatBirthdayLine(b: BirthdayArchiveItem): string {
+  return `${b.name} ${String(b.day).padStart(2, "0")}/${String(b.month).padStart(2, "0")}`;
+}
+
+function birthdayDateInYear(b: BirthdayArchiveItem, year: number): Date {
+  let day = b.day;
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  if (b.month === 2 && day === 29 && !leap) day = 28;
+  return new Date(year, b.month - 1, day);
+}
+
+function birthdaysInWeek(weekId: string, items: BirthdayArchiveItem[]): BirthdayArchiveItem[] {
+  const start = parseWeekIdStart(weekId);
+  const end = new Date(start);
+  end.setDate(end.getDate() + 7);
+  return items.filter((b) => {
+    for (const year of [start.getFullYear(), end.getFullYear()]) {
+      const d = birthdayDateInYear(b, year);
+      if (d >= start && d < end) return true;
+    }
+    return false;
+  });
+}
+
+function applyBirthdaysToWeek(plan: WeekPlan, items: BirthdayArchiveItem[]): WeekPlan {
+  const due = birthdaysInWeek(plan.weekId, items);
+  if (due.length === 0) return plan;
+  const have = new Set(plan.birthdays.map((line) => line.text.trim().toLowerCase()));
+  const next = plan.birthdays.map((line) => ({ ...line }));
+  for (const b of due) {
+    const text = formatBirthdayLine(b);
+    if (have.has(text.toLowerCase())) continue;
+    const empty = next.findIndex((line) => !line.text.trim());
+    if (empty >= 0) next[empty] = { ...next[empty], text };
+    else next.push(newLine(text));
+  }
+  return { ...plan, birthdays: next };
+}
+
+async function browserBirthdays(): Promise<BirthdayArchiveItem[]> {
+  const prefix = await profilePrefix();
+  return lsGet<BirthdayArchiveItem[]>(`dayflow.${prefix}.birthdays`, []);
+}
+
+async function saveBrowserBirthdays(items: BirthdayArchiveItem[]): Promise<void> {
+  const prefix = await profilePrefix();
+  lsSet(`dayflow.${prefix}.birthdays`, items);
+}
+
+async function upsertBrowserBirthdays(plan: WeekPlan): Promise<void> {
+  const items = await browserBirthdays();
+  for (const line of plan.birthdays) {
+    const parsed = parseBirthdayLine(line.text);
+    if (!parsed) continue;
+    const i = items.findIndex(
+      (existing) =>
+        existing.name.toLowerCase() === parsed.name.toLowerCase() &&
+        existing.month === parsed.month &&
+        existing.day === parsed.day,
+    );
+    if (i >= 0) items[i] = { ...items[i], name: parsed.name };
+    else items.push(parsed);
+  }
+  await saveBrowserBirthdays(items);
 }
 
 function lsGet<T>(key: string, fallback: T): T {
@@ -213,6 +239,9 @@ export async function getSettings(): Promise<Settings> {
         if (typeof s.drawMode !== "boolean") s.drawMode = false;
         if (typeof s.grandmaAlmanac !== "boolean") s.grandmaAlmanac = false;
         if (s.uiLanguage !== "es" && s.uiLanguage !== "en") s.uiLanguage = "auto";
+        if (typeof s.fridgeMode !== "boolean") s.fridgeMode = false;
+        if (typeof s.calendarIcsUrl !== "string") s.calendarIcsUrl = "";
+        if (!s.activeProfile) s.activeProfile = "casa";
         return s;
       }),
     () => {
@@ -232,6 +261,9 @@ export async function getSettings(): Promise<Settings> {
         drawMode: false,
         grandmaAlmanac: false,
         uiLanguage: "auto",
+        fridgeMode: false,
+        calendarIcsUrl: "",
+        activeProfile: "casa",
       });
       if (typeof s.autoCapitalize !== "boolean") s.autoCapitalize = true;
       if (typeof s.guideSeen !== "boolean") s.guideSeen = false;
@@ -242,6 +274,9 @@ export async function getSettings(): Promise<Settings> {
       if (typeof s.drawMode !== "boolean") s.drawMode = false;
       if (typeof s.grandmaAlmanac !== "boolean") s.grandmaAlmanac = false;
       if (s.uiLanguage !== "es" && s.uiLanguage !== "en") s.uiLanguage = "auto";
+      if (typeof s.fridgeMode !== "boolean") s.fridgeMode = false;
+      if (typeof s.calendarIcsUrl !== "string") s.calendarIcsUrl = "";
+      if (!s.activeProfile) s.activeProfile = "casa";
       return s;
     },
   );
@@ -283,11 +318,14 @@ export async function getWeek(weekId: string): Promise<WeekPlan> {
     () => mod.GetWeek(weekId).then(asJSON<WeekPlan>),
     async () => {
       const settings = await getSettings();
-      return normalizeWeek(
-        lsGet<WeekPlan | null>(`dayflow.week.${weekId}`, null),
+      const prefix = settings.activeProfile || "casa";
+      const plan = normalizeWeek(
+        lsGet<WeekPlan | null>(`dayflow.${prefix}.week.${weekId}`, null) ||
+          lsGet<WeekPlan | null>(`dayflow.week.${weekId}`, null),
         weekId,
         settings.themeId,
       );
+      return applyBirthdaysToWeek(plan, await browserBirthdays());
     },
   );
 }
@@ -297,7 +335,10 @@ export async function saveWeek(plan: WeekPlan): Promise<void> {
   return bindWrite(
     () => mod.SaveWeek(plan as never),
     () => {
-      lsSet(`dayflow.week.${plan.weekId}`, plan);
+      void profilePrefix().then((prefix) => {
+        lsSet(`dayflow.${prefix}.week.${plan.weekId}`, plan);
+        void upsertBrowserBirthdays(plan);
+      });
     },
   );
 }
@@ -306,7 +347,14 @@ export async function getMonth(monthIdValue: string): Promise<MonthPlan> {
   const mod = await loadApp();
   return bindRead(
     () => mod.GetMonth(monthIdValue).then(asJSON<MonthPlan>),
-    () => normalizeMonth(lsGet<MonthPlan | null>(`dayflow.month.${monthIdValue}`, null), monthIdValue),
+    async () => {
+      const prefix = (await getSettings()).activeProfile || "casa";
+      return normalizeMonth(
+        lsGet<MonthPlan | null>(`dayflow.${prefix}.month.${monthIdValue}`, null) ||
+          lsGet<MonthPlan | null>(`dayflow.month.${monthIdValue}`, null),
+        monthIdValue,
+      );
+    },
   );
 }
 
@@ -315,7 +363,7 @@ export async function saveMonth(plan: MonthPlan): Promise<void> {
   return bindWrite(
     () => mod.SaveMonth(plan as never),
     () => {
-      lsSet(`dayflow.month.${plan.monthId}`, plan);
+      void profilePrefix().then((prefix) => lsSet(`dayflow.${prefix}.month.${plan.monthId}`, plan));
     },
   );
 }
@@ -372,6 +420,188 @@ export async function importWeekDialog(weekId: string): Promise<WeekPlan | null>
     return null; // cancelado
   }
   return plan;
+}
+
+export type ProfileIndex = { active: string; profiles: { id: string; name: string }[] };
+
+function browserProfiles(): ProfileIndex {
+  return lsGet<ProfileIndex>("dayflow.profiles", {
+    active: "casa",
+    profiles: [{ id: "casa", name: "Casa" }],
+  });
+}
+
+function profileIdFromName(name: string): string {
+  const slug = name
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+  return slug || "hogar";
+}
+
+export async function listProfiles(): Promise<ProfileIndex> {
+  const mod = await loadApp();
+  return bindRead(
+    () => mod.ListProfiles().then(asJSON<ProfileIndex>),
+    async () => {
+      const idx = browserProfiles();
+      const s = await getSettings();
+      return { ...idx, active: s.activeProfile || idx.active || "casa" };
+    },
+  );
+}
+
+export async function addProfile(name: string): Promise<ProfileIndex> {
+  const mod = await loadApp();
+  if (!hasWails()) {
+    const idx = browserProfiles();
+    let id = profileIdFromName(name);
+    if (idx.profiles.some((p) => p.id === id)) id = `${id}-${idx.profiles.length + 1}`;
+    idx.profiles.push({ id, name: name.trim() || id });
+    idx.active = id;
+    lsSet("dayflow.profiles", idx);
+    const s = await getSettings();
+    await saveSettings({ ...s, activeProfile: id });
+    return idx;
+  }
+  return mod.AddProfile(name).then(asJSON<ProfileIndex>);
+}
+
+export async function switchProfile(id: string): Promise<ProfileIndex> {
+  const mod = await loadApp();
+  if (!hasWails()) {
+    const idx = browserProfiles();
+    if (idx.profiles.some((p) => p.id === id)) idx.active = id;
+    lsSet("dayflow.profiles", idx);
+    const s = await getSettings();
+    await saveSettings({ ...s, activeProfile: idx.active });
+    return idx;
+  }
+  return mod.SwitchProfile(id).then(asJSON<ProfileIndex>);
+}
+
+export async function exportWeekDialog(plan: WeekPlan): Promise<string | null> {
+  if (!hasWails()) {
+    const { weekToCsv } = await import("./browserWeekExport");
+    const blob = new Blob([weekToCsv(plan)], { type: "text/csv" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `semana-${plan.weekId}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    return a.download;
+  }
+  const mod = await loadApp();
+  const path = await mod.ExportWeekDialog(plan as never);
+  return path || null;
+}
+
+export async function importMonthDialog(monthId: string): Promise<MonthPlan | null> {
+  if (!hasWails()) return null;
+  const mod = await loadApp();
+  const plan = await mod.ImportMonthDialog(monthId).then(asJSON<MonthPlan>);
+  if (!plan?.monthId) return null;
+  return normalizeMonth(plan, monthId);
+}
+
+export async function saveWeekTemplate(name: string, plan: WeekPlan): Promise<void> {
+  const mod = await loadApp();
+  if (!hasWails()) {
+    const prefix = (await getSettings()).activeProfile || "casa";
+    lsSet(`dayflow.${prefix}.template.${name}`, plan);
+    return;
+  }
+  await mod.SaveWeekTemplate(name, plan as never);
+}
+
+export async function listWeekTemplates(): Promise<string[]> {
+  const mod = await loadApp();
+  return bindRead(
+    () => mod.ListWeekTemplates(),
+    async () => {
+      const prefix = (await getSettings()).activeProfile || "casa";
+      return Object.keys(localStorage)
+        .filter((k) => k.startsWith(`dayflow.${prefix}.template.`))
+        .map((k) => k.slice(`dayflow.${prefix}.template.`.length));
+    },
+  );
+}
+
+export async function applyWeekTemplate(name: string, weekId: string): Promise<WeekPlan> {
+  const mod = await loadApp();
+  if (!hasWails()) {
+    const prefix = (await getSettings()).activeProfile || "casa";
+    const raw = lsGet<WeekPlan | null>(`dayflow.${prefix}.template.${name}`, null);
+    const current = await getWeek(weekId);
+    const next = normalizeWeek(raw, weekId, current.themeId);
+    next.strokes = current.strokes;
+    next.stickers = current.stickers;
+    return next;
+  }
+  return normalizeWeek(await mod.ApplyWeekTemplate(name, weekId).then(asJSON<WeekPlan>), weekId, "minimal");
+}
+
+export async function exportIcsDialog(plan: WeekPlan): Promise<string | null> {
+  if (!hasWails()) return null;
+  const mod = await loadApp();
+  const path = await mod.ExportICSDialog(plan as never);
+  return path || null;
+}
+
+export async function importIcsDialog(weekId: string): Promise<WeekPlan | null> {
+  if (!hasWails()) return null;
+  const mod = await loadApp();
+  const plan = await mod.ImportICSDialog(weekId).then(asJSON<WeekPlan>);
+  if (!plan?.weekId) return null;
+  return plan;
+}
+
+export async function pullCalendar(weekId: string): Promise<WeekPlan> {
+  const mod = await loadApp();
+  if (!hasWails()) throw new Error("el calendario remoto pide la app de escritorio");
+  return mod.PullCalendarHTTPS(weekId).then(asJSON<WeekPlan>);
+}
+
+export async function importStickerDialog(): Promise<string | null> {
+  if (!hasWails()) return null;
+  const mod = await loadApp();
+  const name = await mod.ImportStickerDialog();
+  return name || null;
+}
+
+export async function stickerDataUrl(name: string): Promise<string> {
+  if (!hasWails()) return "";
+  const mod = await loadApp();
+  return mod.StickerDataURL(name);
+}
+
+export async function setFridgeMode(enabled: boolean): Promise<void> {
+  if (!hasWails()) return;
+  const mod = await loadApp();
+  await mod.SetFridgeMode(enabled);
+}
+
+export async function listBirthdays(): Promise<{ id: string; name: string; month: number; day: number; checkedYear?: number }[]> {
+  if (!hasWails()) return browserBirthdays();
+  const mod = await loadApp();
+  return mod.ListBirthdays().then(asJSON<{ id: string; name: string; month: number; day: number; checkedYear?: number }[]>);
+}
+
+export async function toggleBirthdayCheck(id: string, year: number) {
+  if (!hasWails()) {
+    const items = await browserBirthdays();
+    for (const item of items) {
+      if (item.id !== id) continue;
+      item.checkedYear = item.checkedYear === year ? 0 : year;
+    }
+    await saveBrowserBirthdays(items);
+    return items;
+  }
+  const mod = await loadApp();
+  return mod.ToggleBirthdayCheck(id, year).then(asJSON<{ id: string; name: string; month: number; day: number; checkedYear?: number }[]>);
 }
 
 function pickBrowserFile(accept: string): Promise<File | null> {

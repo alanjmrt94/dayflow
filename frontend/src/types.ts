@@ -26,9 +26,23 @@ export type MarkerStroke = {
   blots?: Point[];
 };
 
+export type LineItem = {
+  id: string;
+  text: string;
+};
+
 export type ChecklistItem = {
+  id?: string;
   text: string;
   checked: boolean;
+};
+
+export type Sticker = {
+  id: string;
+  src: string;
+  x: number;
+  y: number;
+  scale?: number;
 };
 
 export type DayName =
@@ -63,27 +77,29 @@ export const DAY_LABELS: Record<DayName, string> = {
 export type WeekPlan = {
   weekId: string;
   themeId: string;
-  days: Record<DayName, string[]>;
-  important: string[];
-  mustDo: string[];
+  days: Record<DayName, LineItem[]>;
+  important: LineItem[];
+  mustDo: LineItem[];
   goals: ChecklistItem[];
-  birthdays: string[];
+  birthdays: LineItem[];
   shopping: ChecklistItem[];
   dontForget: ChecklistItem[];
-  notes: string[];
+  notes: LineItem[];
   strokes: MarkerStroke[];
+  stickers?: Sticker[];
 };
 
 export type MonthCell = {
   date: string;
-  lines: string[];
+  lines: LineItem[];
 };
 
 export type MonthPlan = {
   monthId: string;
   cells: MonthCell[];
-  marginNotes: string[];
+  marginNotes: LineItem[];
   strokes: MarkerStroke[];
+  stickers?: Sticker[];
 };
 
 export type ViewMode = "week" | "month";
@@ -110,6 +126,12 @@ export type Settings = {
   grandmaAlmanac?: boolean;
   /** Idioma de la UI: auto | es | en. Default: auto. */
   uiLanguage?: "auto" | "es" | "en" | string;
+  /** Modo heladera / TV: pantalla completa suave. */
+  fridgeMode?: boolean;
+  /** URL ICS para traer eventos (Google / Outlook publicados). */
+  calendarIcsUrl?: string;
+  /** Perfil local activo. */
+  activeProfile?: string;
 };
 
 export type ThemeInfo = {

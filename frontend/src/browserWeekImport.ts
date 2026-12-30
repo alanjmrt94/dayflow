@@ -1,19 +1,6 @@
-import type { ChecklistItem, DayName, WeekPlan } from "./types";
+import type { DayName, LineItem, WeekPlan } from "./types";
 import { DAY_ORDER } from "./types";
-
-function emptyChecks(n: number): ChecklistItem[] {
-  return Array.from({ length: n }, () => ({ text: "", checked: false }));
-}
-
-function padStrings(inList: string[], n: number): string[] {
-  if (inList.length >= n) return inList.slice();
-  return [...inList, ...Array(n - inList.length).fill("")];
-}
-
-function padChecks(inList: ChecklistItem[], n: number): ChecklistItem[] {
-  if (inList.length >= n) return inList.slice();
-  return [...inList, ...emptyChecks(n - inList.length)];
-}
+import { asChecks, asLines, newLine, newLineId } from "./lineItems";
 
 function normalizeHeader(s: string): string {
   return s
@@ -105,7 +92,7 @@ export async function importWeekCsv(file: File, weekId: string, themeId: string)
   }
   const text = await file.text();
   const rows = parseCsv(text);
-  const days = {} as Record<DayName, string[]>;
+  const days = {} as Record<DayName, LineItem[]>;
   for (const d of DAY_ORDER) days[d] = [];
   const plan: WeekPlan = {
     weekId,
@@ -119,6 +106,7 @@ export async function importWeekCsv(file: File, weekId: string, themeId: string)
     dontForget: [],
     notes: [],
     strokes: [],
+    stickers: [],
   };
   if (!rows.length) {
     return padWeek(plan);
@@ -130,27 +118,27 @@ export async function importWeekCsv(file: File, weekId: string, themeId: string)
       const col = cols[i];
       if (!val || !col || col.kind === "unknown") return;
       if (col.kind === "day") {
-        plan.days[col.day].push(val);
+        plan.days[col.day].push(newLine(val));
         return;
       }
       if (col.kind === "goals" || col.kind === "shopping" || col.kind === "dontForget") {
-        plan[col.kind].push({ text: val, checked: false });
+        plan[col.kind].push({ id: newLineId(), text: val, checked: false });
         return;
       }
-      plan[col.kind].push(val);
+      plan[col.kind].push(newLine(val));
     });
   }
   return padWeek(plan);
 }
 
 function padWeek(plan: WeekPlan): WeekPlan {
-  for (const d of DAY_ORDER) plan.days[d] = padStrings(plan.days[d], 6);
-  plan.important = padStrings(plan.important, 8);
-  plan.mustDo = padStrings(plan.mustDo, 4);
-  plan.birthdays = padStrings(plan.birthdays, 4);
-  plan.notes = padStrings(plan.notes, 4);
-  plan.goals = padChecks(plan.goals, 4);
-  plan.shopping = padChecks(plan.shopping, 12);
-  plan.dontForget = padChecks(plan.dontForget, 4);
+  for (const d of DAY_ORDER) plan.days[d] = asLines(plan.days[d], 6);
+  plan.important = asLines(plan.important, 8);
+  plan.mustDo = asLines(plan.mustDo, 4);
+  plan.birthdays = asLines(plan.birthdays, 4);
+  plan.notes = asLines(plan.notes, 4);
+  plan.goals = asChecks(plan.goals, 4);
+  plan.shopping = asChecks(plan.shopping, 12);
+  plan.dontForget = asChecks(plan.dontForget, 4);
   return plan;
 }

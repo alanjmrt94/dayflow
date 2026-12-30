@@ -12,7 +12,7 @@ type Props = {
 };
 
 function emptyItem(): ChecklistItem {
-  return { text: "", checked: false };
+  return { id: Math.random().toString(16).slice(2, 10), text: "", checked: false };
 }
 
 function CheckListInner({

@@ -27,6 +27,7 @@ const (
 // App exposes Wails bindings for DayFlow.
 type App struct {
 	ctx       context.Context
+	root      *store.Store
 	store     *store.Store
 	trayEnd   func()
 	quitting  bool
@@ -40,11 +41,22 @@ func New() (*App, error) {
 	if err != nil {
 		return nil, err
 	}
-	st, err := store.New(dir)
+	root, err := store.New(dir)
 	if err != nil {
 		return nil, err
 	}
-	return &App{store: st, flushDone: make(chan struct{}, 1)}, nil
+	if err := root.MigrateLegacy(); err != nil {
+		return nil, err
+	}
+	idx, err := root.LoadProfiles()
+	if err != nil {
+		return nil, err
+	}
+	st, err := root.UseProfile(idx.Active)
+	if err != nil {
+		return nil, err
+	}
+	return &App{root: root, store: st, flushDone: make(chan struct{}, 1)}, nil
 }
 
 // Startup is called by Wails on application start.
@@ -150,12 +162,24 @@ func (a *App) GetWeek(weekID string) (domain.WeekPlan, error) {
 	if err != nil {
 		return domain.WeekPlan{}, err
 	}
-	return a.store.LoadWeek(weekID, settings.ThemeID)
+	plan, err := a.store.LoadWeek(weekID, settings.ThemeID)
+	if err != nil {
+		return domain.WeekPlan{}, err
+	}
+	items, berr := a.store.LoadBirthdays()
+	if berr == nil {
+		plan = store.ApplyBirthdaysToWeek(plan, items)
+	}
+	return plan, nil
 }
 
 // SaveWeek persists a week plan.
 func (a *App) SaveWeek(plan domain.WeekPlan) error {
-	return a.store.SaveWeek(plan)
+	if err := a.store.SaveWeek(plan); err != nil {
+		return err
+	}
+	_ = a.store.UpsertBirthdaysFromWeek(plan)
+	return nil
 }
 
 // GetMonth loads a month plan.

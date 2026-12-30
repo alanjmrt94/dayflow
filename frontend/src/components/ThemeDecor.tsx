@@ -1,30 +1,31 @@
-import {
-  CatFace,
-  DogFace,
-  MonsteraLeaf,
-  YarnBall,
-} from "../themes/HeaderMascots";
 import cactiHeader from "../assets/themes/cacti-header.png";
 import cactiJar from "../assets/themes/cacti-jar.png";
+import catsHeader from "../assets/themes/cats-header.png";
+import catsSit from "../assets/themes/cats-sit.png";
 import cats2Header from "../assets/themes/cats2-header.png";
 import cats2Sit from "../assets/themes/cats2-sit.png";
+import dogsHeader from "../assets/themes/dogs-header.png";
+import dogsPup from "../assets/themes/dogs-pup.png";
 import dogs2Header from "../assets/themes/dogs2-header.png";
 import dogs2Pup from "../assets/themes/dogs2-pup.png";
 import gopherHeader from "../assets/themes/gopher-header.png";
 import llamasHeader from "../assets/themes/llamas-header.png";
+import botanicalLeft from "../assets/themes/botanical-left.png";
+import botanicalRight from "../assets/themes/botanical-right.png";
 import unicornHero from "../assets/themes/unicorn-hero.png";
 import unicornRainbow from "../assets/themes/unicorn-rainbow.png";
 import unicornStickers from "../assets/themes/unicorn-stickers.png";
 
 type Props = { themeId: string };
 
-const CAT_FILLS = ["#fff", "#2a2a2a", "#fff", "#f0a050", "#f3e0c0", "#f4efe6", "#fff", "#c8c8c8"];
-const DOG_FILLS = ["#f0c8a0", "#b8d4e8", "#c8c8c8", "#a8d4a0", "#f0b0c0", "#fffaf0", "#f0e080"];
-
 export function themeCornerArt(themeId: string): string | null {
   switch (themeId) {
+    case "cats":
+      return catsSit;
     case "cats2":
       return cats2Sit;
+    case "dogs":
+      return dogsPup;
     case "dogs2":
       return dogs2Pup;
     case "cacti":
@@ -39,21 +40,7 @@ export function themeCornerArt(themeId: string): string | null {
 export function ThemeDecor({ themeId }: Props) {
   switch (themeId) {
     case "cats":
-      return (
-        <div className="decor-row decor-cats" aria-hidden>
-          {CAT_FILLS.map((fill, i) => (
-            <CatFace
-              key={i}
-              className="decor-icon decor-icon--lg"
-              fill={fill}
-              stroke={fill === "#2a2a2a" ? "#d8d8d8" : "#2a2a2a"}
-              variant={i}
-            />
-          ))}
-          <YarnBall className="decor-icon decor-yarn" />
-          <CatFace className="decor-icon decor-icon--hero" fill="#3f9a62" stroke="#1e4a30" variant={2} />
-        </div>
-      );
+      return <img className="decor-strip decor-strip--cats" src={catsHeader} alt="" />;
 
     case "cats2":
       return <img className="decor-strip decor-strip--cats2" src={cats2Header} alt="" />;
@@ -65,14 +52,7 @@ export function ThemeDecor({ themeId }: Props) {
       return <img className="decor-strip decor-strip--llamas" src={llamasHeader} alt="" />;
 
     case "dogs":
-      return (
-        <div className="decor-row decor-dogs" aria-hidden>
-          {DOG_FILLS.map((fill, i) => (
-            <DogFace key={i} className="decor-icon decor-icon--lg" fill={fill} />
-          ))}
-          <div className="speech-bubble">HOLA PICHICHOS</div>
-        </div>
-      );
+      return <img className="decor-strip decor-strip--dogs" src={dogsHeader} alt="" />;
 
     case "dogs2":
       return <img className="decor-strip decor-strip--dogs2" src={dogs2Header} alt="" />;
@@ -80,8 +60,8 @@ export function ThemeDecor({ themeId }: Props) {
     case "botanical":
       return (
         <div className="decor-botanical" aria-hidden>
-          <MonsteraLeaf className="leaf leaf-tl" />
-          <MonsteraLeaf className="leaf leaf-tr" flip />
+          <img className="leaf leaf-tl" src={botanicalLeft} alt="" />
+          <img className="leaf leaf-tr" src={botanicalRight} alt="" />
         </div>
       );
 

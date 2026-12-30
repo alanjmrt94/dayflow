@@ -1,6 +1,27 @@
 export namespace domain {
 	
+	export class Birthday {
+	    id: string;
+	    name: string;
+	    month: number;
+	    day: number;
+	    checkedYear?: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new Birthday(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.name = source["name"];
+	        this.month = source["month"];
+	        this.day = source["day"];
+	        this.checkedYear = source["checkedYear"];
+	    }
+	}
 	export class ChecklistItem {
+	    id?: string;
 	    text: string;
 	    checked: boolean;
 	
@@ -10,8 +31,23 @@ export namespace domain {
 	
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
 	        this.text = source["text"];
 	        this.checked = source["checked"];
+	    }
+	}
+	export class LineItem {
+	    id: string;
+	    text: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new LineItem(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.text = source["text"];
 	    }
 	}
 	export class Point {
@@ -84,7 +120,7 @@ export namespace domain {
 	}
 	export class MonthCell {
 	    date: string;
-	    lines: string[];
+	    lines: LineItem[];
 	
 	    static createFrom(source: any = {}) {
 	        return new MonthCell(source);
@@ -93,14 +129,53 @@ export namespace domain {
 	    constructor(source: any = {}) {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.date = source["date"];
-	        this.lines = source["lines"];
+	        this.lines = this.convertValues(source["lines"], LineItem);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
+	export class Sticker {
+	    id: string;
+	    src: string;
+	    x: number;
+	    y: number;
+	    scale?: number;
+	
+	    static createFrom(source: any = {}) {
+	        return new Sticker(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.src = source["src"];
+	        this.x = source["x"];
+	        this.y = source["y"];
+	        this.scale = source["scale"];
 	    }
 	}
 	export class MonthPlan {
 	    monthId: string;
 	    cells: MonthCell[];
-	    marginNotes: string[];
+	    marginNotes: LineItem[];
 	    strokes: MarkerStroke[];
+	    stickers?: Sticker[];
 	
 	    static createFrom(source: any = {}) {
 	        return new MonthPlan(source);
@@ -110,8 +185,9 @@ export namespace domain {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.monthId = source["monthId"];
 	        this.cells = this.convertValues(source["cells"], MonthCell);
-	        this.marginNotes = source["marginNotes"];
+	        this.marginNotes = this.convertValues(source["marginNotes"], LineItem);
 	        this.strokes = this.convertValues(source["strokes"], MarkerStroke);
+	        this.stickers = this.convertValues(source["stickers"], Sticker);
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {
@@ -133,6 +209,52 @@ export namespace domain {
 		}
 	}
 	
+	export class Profile {
+	    id: string;
+	    name: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new Profile(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.id = source["id"];
+	        this.name = source["name"];
+	    }
+	}
+	export class ProfileIndex {
+	    active: string;
+	    profiles: Profile[];
+	
+	    static createFrom(source: any = {}) {
+	        return new ProfileIndex(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.active = source["active"];
+	        this.profiles = this.convertValues(source["profiles"], Profile);
+	    }
+	
+		convertValues(a: any, classs: any, asMap: boolean = false): any {
+		    if (!a) {
+		        return a;
+		    }
+		    if (a.slice && a.map) {
+		        return (a as any[]).map(elem => this.convertValues(elem, classs));
+		    } else if ("object" === typeof a) {
+		        if (asMap) {
+		            for (const key of Object.keys(a)) {
+		                a[key] = new classs(a[key]);
+		            }
+		            return a;
+		        }
+		        return new classs(a);
+		    }
+		    return a;
+		}
+	}
 	export class Settings {
 	    themeId: string;
 	    soundEnabled: boolean;
@@ -149,6 +271,9 @@ export namespace domain {
 	    drawMode: boolean;
 	    grandmaAlmanac: boolean;
 	    uiLanguage?: string;
+	    fridgeMode?: boolean;
+	    calendarIcsUrl?: string;
+	    activeProfile?: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new Settings(source);
@@ -171,8 +296,12 @@ export namespace domain {
 	        this.drawMode = source["drawMode"];
 	        this.grandmaAlmanac = source["grandmaAlmanac"];
 	        this.uiLanguage = source["uiLanguage"];
+	        this.fridgeMode = source["fridgeMode"];
+	        this.calendarIcsUrl = source["calendarIcsUrl"];
+	        this.activeProfile = source["activeProfile"];
 	    }
 	}
+	
 	export class ThemeInfo {
 	    id: string;
 	    name: string;
@@ -194,15 +323,16 @@ export namespace domain {
 	export class WeekPlan {
 	    weekId: string;
 	    themeId: string;
-	    days: Record<string, Array<string>>;
-	    important: string[];
-	    mustDo: string[];
+	    days: Record<string, Array<LineItem>>;
+	    important: LineItem[];
+	    mustDo: LineItem[];
 	    goals: ChecklistItem[];
-	    birthdays: string[];
+	    birthdays: LineItem[];
 	    shopping: ChecklistItem[];
 	    dontForget: ChecklistItem[];
-	    notes: string[];
+	    notes: LineItem[];
 	    strokes: MarkerStroke[];
+	    stickers?: Sticker[];
 	
 	    static createFrom(source: any = {}) {
 	        return new WeekPlan(source);
@@ -212,15 +342,16 @@ export namespace domain {
 	        if ('string' === typeof source) source = JSON.parse(source);
 	        this.weekId = source["weekId"];
 	        this.themeId = source["themeId"];
-	        this.days = source["days"];
-	        this.important = source["important"];
-	        this.mustDo = source["mustDo"];
+	        this.days = this.convertValues(source["days"], Array<LineItem>, true);
+	        this.important = this.convertValues(source["important"], LineItem);
+	        this.mustDo = this.convertValues(source["mustDo"], LineItem);
 	        this.goals = this.convertValues(source["goals"], ChecklistItem);
-	        this.birthdays = source["birthdays"];
+	        this.birthdays = this.convertValues(source["birthdays"], LineItem);
 	        this.shopping = this.convertValues(source["shopping"], ChecklistItem);
 	        this.dontForget = this.convertValues(source["dontForget"], ChecklistItem);
-	        this.notes = source["notes"];
+	        this.notes = this.convertValues(source["notes"], LineItem);
 	        this.strokes = this.convertValues(source["strokes"], MarkerStroke);
+	        this.stickers = this.convertValues(source["stickers"], Sticker);
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

@@ -1,5 +1,6 @@
 import type { DayName, MonthPlan, ThemeInfo, WeekPlan } from "../types";
 import { DAY_ORDER } from "../types";
+import { applyTexts, lineTexts, newLine } from "../lineItems";
 import { t } from "../i18n";
 import { CheckList } from "./CheckList";
 import { RuledLines } from "./RuledLines";
@@ -41,10 +42,10 @@ type WeekProps = {
   onChange: (plan: WeekPlan) => void;
 };
 
-function dayLines(plan: WeekPlan, day: DayName): string[] {
+function dayLines(plan: WeekPlan, day: DayName) {
   const lines = plan.days[day];
   if (lines && lines.length > 0) return lines;
-  return Array(6).fill("");
+  return Array.from({ length: 6 }, () => newLine(""));
 }
 
 export function MobileWeekBoard({
@@ -60,7 +61,7 @@ export function MobileWeekBoard({
   onChange,
 }: WeekProps) {
   const setDayLines = (lines: string[]) => {
-    onChange({ ...plan, days: { ...plan.days, [day]: lines } });
+    onChange({ ...plan, days: { ...plan.days, [day]: applyTexts(dayLines(plan, day), lines) } });
   };
 
   return (
@@ -110,7 +111,7 @@ export function MobileWeekBoard({
           <RuledLines
             dayKey={day}
             autoCapitalize={autoCapitalize}
-            values={dayLines(plan, day)}
+            values={lineTexts(dayLines(plan, day))}
             onChange={setDayLines}
           />
         </>
@@ -133,15 +134,15 @@ export function MobileWeekBoard({
           {section === "important" && (
             <RuledLines
               autoCapitalize={autoCapitalize}
-              values={plan.important}
-              onChange={(important) => onChange({ ...plan, important })}
+              values={lineTexts(plan.important)}
+              onChange={(important) => onChange({ ...plan, important: applyTexts(plan.important, important) })}
             />
           )}
           {section === "mustDo" && (
             <RuledLines
               autoCapitalize={autoCapitalize}
-              values={plan.mustDo}
-              onChange={(mustDo) => onChange({ ...plan, mustDo })}
+              values={lineTexts(plan.mustDo)}
+              onChange={(mustDo) => onChange({ ...plan, mustDo: applyTexts(plan.mustDo, mustDo) })}
             />
           )}
           {section === "goals" && (
@@ -154,8 +155,8 @@ export function MobileWeekBoard({
           {section === "birthdays" && (
             <RuledLines
               autoCapitalize={autoCapitalize}
-              values={plan.birthdays}
-              onChange={(birthdays) => onChange({ ...plan, birthdays })}
+              values={lineTexts(plan.birthdays)}
+              onChange={(birthdays) => onChange({ ...plan, birthdays: applyTexts(plan.birthdays, birthdays) })}
             />
           )}
           {section === "shopping" && (
@@ -169,8 +170,8 @@ export function MobileWeekBoard({
           {section === "notes" && (
             <RuledLines
               autoCapitalize={autoCapitalize}
-              values={plan.notes}
-              onChange={(notes) => onChange({ ...plan, notes })}
+              values={lineTexts(plan.notes)}
+              onChange={(notes) => onChange({ ...plan, notes: applyTexts(plan.notes, notes) })}
             />
           )}
           {section === "dontForget" && (
@@ -205,11 +206,11 @@ function daysInMonth(monthId: string): string[] {
 export function MobileMonthBoard({ plan, autoCapitalize, date, pane, onDate, onPane, onChange }: MonthProps) {
   const dates = daysInMonth(plan.monthId);
   const cell = plan.cells.find((c) => c.date === date);
-  const lines = cell?.lines?.length ? cell.lines : ["", ""];
+  const lines = cell?.lines?.length ? cell.lines : [newLine(""), newLine("")];
 
   const setLines = (next: string[]) => {
     const others = plan.cells.filter((c) => c.date !== date);
-    onChange({ ...plan, cells: [...others, { date, lines: next }] });
+    onChange({ ...plan, cells: [...others, { date, lines: applyTexts(lines, next) }] });
   };
 
   return (
@@ -254,13 +255,13 @@ export function MobileMonthBoard({ plan, autoCapitalize, date, pane, onDate, onP
               </button>
             ))}
           </div>
-          <RuledLines autoCapitalize={autoCapitalize} values={lines} onChange={setLines} />
+          <RuledLines autoCapitalize={autoCapitalize} values={lineTexts(lines)} onChange={setLines} />
         </>
       ) : (
         <RuledLines
           autoCapitalize={autoCapitalize}
-          values={plan.marginNotes}
-          onChange={(marginNotes) => onChange({ ...plan, marginNotes })}
+          values={lineTexts(plan.marginNotes)}
+          onChange={(marginNotes) => onChange({ ...plan, marginNotes: applyTexts(plan.marginNotes, marginNotes) })}
         />
       )}
     </div>

@@ -20,25 +20,25 @@ func TestImportWeekCSV(t *testing.T) {
 	if plan.WeekID != "2026-W12" || plan.ThemeID != "cats" {
 		t.Fatalf("ids: %+v", plan)
 	}
-	if plan.Days[domain.DayLunes][0] != "Dentista" {
+	if plan.Days[domain.DayLunes][0].Text != "Dentista" {
 		t.Fatalf("lunes: %#v", plan.Days[domain.DayLunes])
 	}
-	if plan.Days[domain.DayMartes][0] != "Compras" {
+	if plan.Days[domain.DayMartes][0].Text != "Compras" {
 		t.Fatalf("martes: %#v", plan.Days[domain.DayMartes])
 	}
-	if plan.Days[domain.DayViernes][0] != "Reunion" {
+	if plan.Days[domain.DayViernes][0].Text != "Reunion" {
 		t.Fatalf("viernes: %#v", plan.Days[domain.DayViernes])
 	}
-	if plan.Important[0] != "Pagar luz" {
+	if plan.Important[0].Text != "Pagar luz" {
 		t.Fatalf("important: %#v", plan.Important)
 	}
-	if plan.MustDo[0] != "Llamar a Ana" || plan.MustDo[1] != "No pasa nada" {
+	if plan.MustDo[0].Text != "Llamar a Ana" || plan.MustDo[1].Text != "No pasa nada" {
 		t.Fatalf("mustDo: %#v", plan.MustDo)
 	}
 	if plan.Goals[0].Text != "Correr 3 veces" {
 		t.Fatalf("goals: %#v", plan.Goals)
 	}
-	if plan.Birthdays[0] != "Juan 12/03" || plan.Birthdays[1] != "Maria" {
+	if plan.Birthdays[0].Text != "Juan 12/03" || plan.Birthdays[1].Text != "Maria" {
 		t.Fatalf("birthdays: %#v", plan.Birthdays)
 	}
 	if plan.Shopping[0].Text != "Leche" || plan.Shopping[1].Text != "Pan" {
@@ -60,10 +60,10 @@ func TestImportWeekCSVAccentHeaders(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if plan.Days[domain.DayMiercoles][0] != "Yoga" {
+	if plan.Days[domain.DayMiercoles][0].Text != "Yoga" {
 		t.Fatalf("miercoles: %#v", plan.Days[domain.DayMiercoles])
 	}
-	if plan.Birthdays[0] != "Ana" {
+	if plan.Birthdays[0].Text != "Ana" {
 		t.Fatalf("birthdays: %#v", plan.Birthdays)
 	}
 	if plan.Shopping[0].Text != "Huevos" {
@@ -111,16 +111,16 @@ func TestImportWeekXLSX(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if plan.Days[domain.DayLunes][0] != "Dentista" {
+	if plan.Days[domain.DayLunes][0].Text != "Dentista" {
 		t.Fatalf("lunes: %#v", plan.Days[domain.DayLunes])
 	}
-	if plan.Days[domain.DayMartes][0] != "Compras" {
+	if plan.Days[domain.DayMartes][0].Text != "Compras" {
 		t.Fatalf("martes: %#v", plan.Days[domain.DayMartes])
 	}
-	if plan.Days[domain.DayViernes][0] != "Reunion" {
+	if plan.Days[domain.DayViernes][0].Text != "Reunion" {
 		t.Fatalf("viernes: %#v", plan.Days[domain.DayViernes])
 	}
-	if plan.Important[0] != "Pagar luz" {
+	if plan.Important[0].Text != "Pagar luz" {
 		t.Fatalf("important: %#v", plan.Important)
 	}
 	if plan.Goals[0].Text != "Correr 3 veces" {
@@ -149,7 +149,7 @@ func TestImportWeekKeepsExtraLines(t *testing.T) {
 	if len(plan.Days[domain.DayLunes]) != 13 {
 		t.Fatalf("lunes truncated: %#v", plan.Days[domain.DayLunes])
 	}
-	if plan.Days[domain.DayLunes][12] != "L13" {
+	if plan.Days[domain.DayLunes][12].Text != "L13" {
 		t.Fatalf("lunes last: %#v", plan.Days[domain.DayLunes])
 	}
 	if len(plan.Goals) != 13 || plan.Goals[12].Text != "M13" {

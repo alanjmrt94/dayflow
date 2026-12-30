@@ -8,6 +8,7 @@ import { MarkerCanvas } from "./components/MarkerCanvas";
 import { MobileMonthBoard, MobileWeekBoard, type MobileWeekSection } from "./components/MobileBoard";
 import { MonthAlmanac } from "./components/MonthAlmanac";
 import { ResizeGrip } from "./components/ResizeGrip";
+import { StickerLayer } from "./components/StickerLayer";
 import { ThemePicker } from "./components/ThemePicker";
 import { WeeklyBoard } from "./components/WeeklyBoard";
 import { DESIGN_HEIGHT, DESIGN_WIDTH, useBoardScale } from "./hooks/useBoardScale";
@@ -65,19 +66,20 @@ const MARKER_SWATCHES: { id: MarkerColor; labelKey: string }[] = [
 function emptyWeekLike(plan: WeekPlan): WeekPlan {
   const days = { ...plan.days };
   for (const k of Object.keys(days) as (keyof typeof days)[]) {
-    days[k] = days[k].map(() => "");
+    days[k] = days[k].map((line) => ({ ...line, text: "" }));
   }
   return {
     ...plan,
     days,
-    important: plan.important.map(() => ""),
-    mustDo: plan.mustDo.map(() => ""),
-    goals: plan.goals.map(() => ({ text: "", checked: false })),
-    birthdays: plan.birthdays.map(() => ""),
-    shopping: plan.shopping.map(() => ({ text: "", checked: false })),
-    dontForget: plan.dontForget.map(() => ({ text: "", checked: false })),
-    notes: plan.notes.map(() => ""),
+    important: plan.important.map((line) => ({ ...line, text: "" })),
+    mustDo: plan.mustDo.map((line) => ({ ...line, text: "" })),
+    goals: plan.goals.map((item) => ({ ...item, text: "", checked: false })),
+    birthdays: plan.birthdays.map((line) => ({ ...line, text: "" })),
+    shopping: plan.shopping.map((item) => ({ ...item, text: "", checked: false })),
+    dontForget: plan.dontForget.map((item) => ({ ...item, text: "", checked: false })),
+    notes: plan.notes.map((line) => ({ ...line, text: "" })),
     strokes: [],
+    stickers: [],
   };
 }
 
@@ -85,8 +87,9 @@ function emptyMonthLike(plan: MonthPlan): MonthPlan {
   return {
     ...plan,
     cells: [],
-    marginNotes: plan.marginNotes.map(() => ""),
+    marginNotes: plan.marginNotes.map((line) => ({ ...line, text: "" })),
     strokes: [],
+    stickers: [],
   };
 }
 
@@ -115,6 +118,13 @@ export default function App() {
   const [mobileSection, setMobileSection] = useState<MobileWeekSection>("important");
   const [mobileMonthDate, setMobileMonthDate] = useState("");
   const [langTick, setLangTick] = useState(0);
+  const [profiles, setProfiles] = useState<api.ProfileIndex>({
+    active: "casa",
+    profiles: [{ id: "casa", name: "Casa" }],
+  });
+  const [birthdayArchive, setBirthdayArchive] = useState<
+    { id: string; name: string; month: number; day: number; checkedYear?: number }[]
+  >([]);
   void langTick;
 
   const hideTimer = useRef<number | null>(null);
@@ -141,7 +151,8 @@ export default function App() {
   settingsRef.current = settings;
   writingRef.current = boardWriting || drawMode;
 
-  const playCap = useMarkerSound(!!settings?.soundEnabled);
+  const playCap = useMarkerSound(!!settings?.soundEnabled, settings?.themeId || "minimal");
+  const textHistoryArmed = useRef(true);
 
   const bumpChrome = useCallback(() => {
     setChromeVisible(true);
@@ -170,6 +181,7 @@ export default function App() {
     if (!plan) return;
     try {
       await api.saveWeek(plan);
+      setBirthdayArchive(await api.listBirthdays());
       setStatus(t("saved"));
     } catch (e) {
       console.error(e);
@@ -263,17 +275,28 @@ export default function App() {
         }
         setDrawTool(isDrawTool(s.drawTool) ? s.drawTool : "marker");
         setDrawMode(s.drawMode === true);
+        if (s.fridgeMode) {
+          document.documentElement.classList.add("fridge-mode");
+          void api.setFridgeMode(true);
+        }
         if (!s.guideSeen) setHelpOpen(true);
         const initialView = s.defaultView || "week";
         setView(initialView);
         setWeekId(wId);
         setMonthId(mId);
-        const [w, m] = await Promise.all([api.getWeek(wId), api.getMonth(mId)]);
+        const [w, m, profileIndex, archive] = await Promise.all([
+          api.getWeek(wId),
+          api.getMonth(mId),
+          api.listProfiles(),
+          api.listBirthdays(),
+        ]);
         if (!w.themeId) w.themeId = s.themeId;
         skipWeekSave.current = true;
         skipMonthSave.current = true;
         setWeek(w);
         setMonth(m);
+        setProfiles(profileIndex);
+        setBirthdayArchive(archive);
         setReady(true);
         const today = new Date();
         const jsDay = today.getDay();
@@ -584,8 +607,11 @@ export default function App() {
         else void goMonth(delta);
         return;
       }
-      if (inField) {
-        return; // undo nativo del renglón
+      if (inField && !e.shiftKey && key === "z") {
+        return; // undo nativo mientras se escribe
+      }
+      if (inField && (key === "y" || (key === "z" && e.shiftKey))) {
+        return;
       }
       if (grandmaMode) return;
       if (key === "z" && !e.shiftKey) {
@@ -614,6 +640,7 @@ export default function App() {
     setSettings(next);
     setUiPref(next.uiLanguage);
     setLangTick((n) => n + 1);
+    document.documentElement.classList.toggle("fridge-mode", next.fridgeMode === true);
     try {
       await api.saveSettings(next);
       setStatus(t("settingsSaved"));
@@ -622,6 +649,7 @@ export default function App() {
       if (prev) setSettings(prev);
       setUiPref(prev?.uiLanguage);
       setLangTick((n) => n + 1);
+      document.documentElement.classList.toggle("fridge-mode", prev?.fridgeMode === true);
       setStatus(t("settingsError"));
       bumpChrome();
       return;
@@ -723,8 +751,32 @@ export default function App() {
     await api.hideToTray();
   };
 
-  const onWeekText = useCallback((p: WeekPlan) => commitWeek(p, false), [commitWeek]);
-  const onMonthText = useCallback((p: MonthPlan) => commitMonth(p, false), [commitMonth]);
+  const onWeekText = useCallback(
+    (p: WeekPlan) => {
+      if (textHistoryArmed.current && weekRef.current) {
+        weekHistory.push(weekRef.current);
+        textHistoryArmed.current = false;
+        window.setTimeout(() => {
+          textHistoryArmed.current = true;
+        }, 800);
+      }
+      commitWeek(p, false);
+    },
+    [commitWeek, weekHistory],
+  );
+  const onMonthText = useCallback(
+    (p: MonthPlan) => {
+      if (textHistoryArmed.current && monthRef.current) {
+        monthHistory.push(monthRef.current);
+        textHistoryArmed.current = false;
+        window.setTimeout(() => {
+          textHistoryArmed.current = true;
+        }, 800);
+      }
+      commitMonth(p, false);
+    },
+    [commitMonth, monthHistory],
+  );
 
   const persistWindowSize = (w: number, h: number) => {
     if (!settings) return;
@@ -1149,10 +1201,125 @@ export default function App() {
               />
             </div>
 
-            <label
-              className="panel-row panel-check"
-              title={t("soundHint")}
-            >
+            <label className="panel-row panel-check" title={t("fridgeHint")}>
+              <input
+                type="checkbox"
+                checked={settings.fridgeMode === true}
+                onChange={(e) => {
+                  const next = { ...settings, fridgeMode: e.target.checked };
+                  void persistSettings(next);
+                  void api.setFridgeMode(e.target.checked);
+                }}
+              />
+              {t("fridgeMode")}
+            </label>
+
+            <div className="panel-row">
+              <span className="panel-label">{t("profile")}</span>
+              <select
+                className="panel-select"
+                value={profiles.active}
+                aria-label={t("profile")}
+                disabled={grandmaMode}
+                onChange={(e) => {
+                  const id = e.target.value;
+                  void (async () => {
+                    await flushAll();
+                    const index = await api.switchProfile(id);
+                    const [s, w, m, archive] = await Promise.all([
+                      api.getSettings(),
+                      api.getWeek(weekId),
+                      api.getMonth(monthId),
+                      api.listBirthdays(),
+                    ]);
+                    skipWeekSave.current = true;
+                    skipMonthSave.current = true;
+                    setProfiles(index);
+                    setSettings(s);
+                    setUiPref(s.uiLanguage);
+                    setLangTick((n) => n + 1);
+                    setDrawTool(isDrawTool(s.drawTool) ? s.drawTool : "marker");
+                    setDrawMode(s.drawMode === true);
+                    document.documentElement.classList.toggle("fridge-mode", s.fridgeMode === true);
+                    void api.setFridgeMode(s.fridgeMode === true);
+                    setBirthdayArchive(archive);
+                    setWeek(w);
+                    setMonth(m);
+                    setStatus(t("profileChanged"));
+                  })();
+                }}
+              >
+                {profiles.profiles.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                className="action-btn"
+                disabled={grandmaMode}
+                onClick={() => {
+                  const name = window.prompt(t("profilePrompt"), "");
+                  if (!name) return;
+                  void (async () => {
+                    await flushAll();
+                    const index = await api.addProfile(name);
+                    const [s, w, m, archive] = await Promise.all([
+                      api.getSettings(),
+                      api.getWeek(weekId),
+                      api.getMonth(monthId),
+                      api.listBirthdays(),
+                    ]);
+                    skipWeekSave.current = true;
+                    skipMonthSave.current = true;
+                    setProfiles(index);
+                    setSettings(s);
+                    setUiPref(s.uiLanguage);
+                    setLangTick((n) => n + 1);
+                    setDrawTool(isDrawTool(s.drawTool) ? s.drawTool : "marker");
+                    setDrawMode(s.drawMode === true);
+                    document.documentElement.classList.toggle("fridge-mode", s.fridgeMode === true);
+                    void api.setFridgeMode(s.fridgeMode === true);
+                    setBirthdayArchive(archive);
+                    setWeek(w);
+                    setMonth(m);
+                    setStatus(t("profileChanged"));
+                  })();
+                }}
+              >
+                {t("profileAdd")}
+              </button>
+            </div>
+
+            {birthdayArchive.length > 0 && (
+              <div className="panel-row panel-row--tools">
+                <span className="panel-label">{t("birthdayArchive")}</span>
+                <ul className="birthday-archive">
+                  {birthdayArchive.map((b) => {
+                    const year = Number.parseInt(weekId.slice(0, 4), 10) || new Date().getFullYear();
+                    const stamp = `${String(b.day).padStart(2, "0")}/${String(b.month).padStart(2, "0")}`;
+                    return (
+                      <li key={b.id}>
+                        <label className="panel-check">
+                          <input
+                            type="checkbox"
+                            checked={b.checkedYear === year}
+                            disabled={grandmaMode}
+                            onChange={() => {
+                              void api.toggleBirthdayCheck(b.id, year).then(setBirthdayArchive);
+                            }}
+                          />
+                          {b.name} {stamp}
+                        </label>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
+
+            <label className="panel-row panel-check" title={t("soundHint")}>
               <input
                 type="checkbox"
                 checked={settings.soundEnabled}
@@ -1215,6 +1382,117 @@ export default function App() {
                 disabled={view !== "week" || grandmaMode}
               >
                 {t("importWeek")}
+              </button>
+              <button
+                type="button"
+                className="action-btn"
+                disabled={view !== "week" || !week || grandmaMode}
+                onClick={() => week && void api.exportWeekDialog(week).then((path) => path && setStatus(t("exportOk")))}
+                title={t("exportWeekHint")}
+              >
+                {t("exportWeek")}
+              </button>
+              <button
+                type="button"
+                className="action-btn"
+                disabled={view !== "month" || grandmaMode}
+                onClick={() => {
+                  void api.importMonthDialog(monthId).then((plan) => {
+                    if (!plan) return;
+                    commitMonth(plan, true);
+                    setStatus(t("importMonthOk"));
+                  });
+                }}
+                title={t("importMonthHint")}
+              >
+                {t("importMonth")}
+              </button>
+              <button
+                type="button"
+                className="action-btn"
+                disabled={view !== "week" || !week || grandmaMode}
+                onClick={() => {
+                  const name = window.prompt(t("templatePrompt"), "semana");
+                  if (!name || !week) return;
+                  void api.saveWeekTemplate(name, week).then(() => setStatus(t("templateSaved")));
+                }}
+              >
+                {t("saveTemplate")}
+              </button>
+              <button
+                type="button"
+                className="action-btn"
+                disabled={view !== "week" || grandmaMode}
+                onClick={() => {
+                  void api.listWeekTemplates().then((names) => {
+                    const name = window.prompt(t("templateApplyPrompt"), names[0] || "");
+                    if (!name) return;
+                    void api.applyWeekTemplate(name, weekId).then((plan) => {
+                      commitWeek(plan, true);
+                      setStatus(t("templateApplied"));
+                    });
+                  });
+                }}
+              >
+                {t("applyTemplate")}
+              </button>
+              <button
+                type="button"
+                className="action-btn"
+                disabled={view !== "week" || !week || grandmaMode}
+                onClick={() => week && void api.exportIcsDialog(week).then((path) => path && setStatus(t("exportOk")))}
+              >
+                {t("exportIcs")}
+              </button>
+              <button
+                type="button"
+                className="action-btn"
+                disabled={view !== "week" || grandmaMode}
+                onClick={() => {
+                  void api.importIcsDialog(weekId).then((plan) => {
+                    if (!plan) return;
+                    commitWeek(plan, true);
+                    setStatus(t("importOk"));
+                  });
+                }}
+              >
+                {t("importIcs")}
+              </button>
+              <button
+                type="button"
+                className="action-btn"
+                disabled={view !== "week" || grandmaMode}
+                onClick={() => {
+                  const url = window.prompt(t("calendarUrlPrompt"), settings.calendarIcsUrl || "");
+                  if (url == null) return;
+                  void persistSettings({ ...settings, calendarIcsUrl: url }).then(() =>
+                    api.pullCalendar(weekId).then((plan) => {
+                      commitWeek(plan, true);
+                      setStatus(t("calendarPulled"));
+                    }),
+                  );
+                }}
+                title={t("calendarPullHint")}
+              >
+                {t("calendarPull")}
+              </button>
+              <button
+                type="button"
+                className="action-btn"
+                disabled={grandmaMode}
+                onClick={() => {
+                  void api.importStickerDialog().then((src) => {
+                    if (!src) return;
+                    const sticker = { id: src, src, x: 0.82, y: 0.78, scale: 1 };
+                    if (view === "week" && weekRef.current) {
+                      commitWeek({ ...weekRef.current, stickers: [...(weekRef.current.stickers || []), sticker] }, true);
+                    } else if (monthRef.current) {
+                      commitMonth({ ...monthRef.current, stickers: [...(monthRef.current.stickers || []), sticker] }, true);
+                    }
+                  });
+                }}
+              >
+                {t("addSticker")}
               </button>
               <button
                 type="button"
@@ -1291,6 +1569,13 @@ export default function App() {
               />
             )
           ) : null}
+          <StickerLayer
+            stickers={(view === "week" ? week?.stickers : month?.stickers) || []}
+            onChange={(stickers) => {
+              if (view === "week" && weekRef.current) commitWeek({ ...weekRef.current, stickers }, true);
+              else if (monthRef.current) commitMonth({ ...monthRef.current, stickers }, true);
+            }}
+          />
           <MarkerCanvas
             strokes={view === "week" ? week?.strokes || [] : month?.strokes || []}
             color={markerColor}

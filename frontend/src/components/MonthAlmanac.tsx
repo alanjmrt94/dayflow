@@ -1,6 +1,7 @@
 import { memo, useCallback, useMemo, useRef } from "react";
-import type { MonthPlan } from "../types";
+import type { LineItem, MonthPlan } from "../types";
 import { currentLang, t } from "../i18n";
+import { applyTexts, lineTexts, newLine } from "../lineItems";
 import { RuledLines } from "./RuledLines";
 
 type Props = {
@@ -10,7 +11,9 @@ type Props = {
 };
 
 const WEEKDAYS = ["weekdayMon", "weekdayTue", "weekdayWed", "weekdayThu", "weekdayFri", "weekdaySat", "weekdaySun"] as const;
-const EMPTY_LINES = ["", ""];
+function emptyMonthLines(): LineItem[] {
+  return [newLine(""), newLine("")];
+}
 
 function buildGrid(monthId: string): { date: string | null; dayNum: number | null }[] {
   const [y, m] = monthId.split("-").map(Number);
@@ -49,17 +52,17 @@ const MonthCell = memo(function MonthCell({
 }: {
   date: string;
   dayNum: number | null;
-  lines: string[];
+  lines: LineItem[];
   autoCapitalize: boolean;
-  onSetLines: (date: string, lines: string[]) => void;
+  onSetLines: (date: string, lines: LineItem[]) => void;
 }) {
   return (
     <div className="almanac-cell">
       <span className="almanac-daynum">{dayNum}</span>
       <RuledLines
         autoCapitalize={autoCapitalize}
-        values={lines}
-        onChange={(next) => onSetLines(date, next)}
+        values={lineTexts(lines)}
+        onChange={(next) => onSetLines(date, applyTexts(lines, next))}
         className="almanac-lines"
       />
     </div>
@@ -79,19 +82,22 @@ export function MonthAlmanac({ plan, onChange, autoCapitalize = true }: Props) {
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
 
-  const linesFor = (date: string): string[] => {
+  const linesFor = (date: string): LineItem[] => {
     const cell = plan.cells.find((c) => c.date === date);
-    return cell?.lines?.length ? cell.lines : EMPTY_LINES;
+    return cell?.lines?.length ? cell.lines : emptyMonthLines();
   };
 
-  const setLines = useCallback((date: string, lines: string[]) => {
+  const setLines = useCallback((date: string, lines: LineItem[]) => {
     const current = planRef.current;
     const others = current.cells.filter((c) => c.date !== date);
     onChangeRef.current({ ...current, cells: [...others, { date, lines }] });
   }, []);
 
   const setMarginNotes = useCallback((marginNotes: string[]) => {
-    onChangeRef.current({ ...planRef.current, marginNotes });
+    onChangeRef.current({
+      ...planRef.current,
+      marginNotes: applyTexts(planRef.current.marginNotes, marginNotes),
+    });
   }, []);
 
   return (
@@ -131,7 +137,7 @@ export function MonthAlmanac({ plan, onChange, autoCapitalize = true }: Props) {
           <p className="hint">{t("marginHint")}</p>
           <RuledLines
             autoCapitalize={autoCapitalize}
-            values={plan.marginNotes}
+            values={lineTexts(plan.marginNotes)}
             onChange={setMarginNotes}
           />
         </aside>

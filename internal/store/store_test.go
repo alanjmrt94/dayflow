@@ -15,7 +15,7 @@ func TestWeekRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 	plan := domain.EmptyWeek("2026-W12", "cats")
-	plan.Days[domain.DayLunes][0] = "Dentista"
+	plan.Days[domain.DayLunes][0] = domain.NewLine("Dentista")
 	if err := st.SaveWeek(plan); err != nil {
 		t.Fatal(err)
 	}
@@ -23,7 +23,7 @@ func TestWeekRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if loaded.Days[domain.DayLunes][0] != "Dentista" {
+	if loaded.Days[domain.DayLunes][0].Text != "Dentista" {
 		t.Fatalf("unexpected day line: %#v", loaded.Days[domain.DayLunes])
 	}
 	if loaded.ThemeID != "cats" {
@@ -76,10 +76,10 @@ func TestNormalizePadsShortSlices(t *testing.T) {
 	plan := domain.WeekPlan{
 		WeekID:  "2026-W01",
 		ThemeID: "cats",
-		Days: map[domain.DayName][]string{
-			domain.DayLunes: {"solo"},
+		Days: map[domain.DayName]domain.LineList{
+			domain.DayLunes: {domain.NewLine("solo")},
 		},
-		Important: []string{"a"},
+		Important: domain.LineList{domain.NewLine("a")},
 		Goals:     []domain.ChecklistItem{{Text: "g", Checked: true}},
 	}
 	if err := st.SaveWeek(plan); err != nil {
@@ -89,10 +89,13 @@ func TestNormalizePadsShortSlices(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(loaded.Days[domain.DayLunes]) != 6 || loaded.Days[domain.DayLunes][0] != "solo" {
+	if len(loaded.Days[domain.DayLunes]) != 6 || loaded.Days[domain.DayLunes][0].Text != "solo" {
 		t.Fatalf("days: %#v", loaded.Days[domain.DayLunes])
 	}
-	if len(loaded.Important) != 8 || loaded.Important[0] != "a" {
+	if loaded.Days[domain.DayLunes][0].ID == "" {
+		t.Fatal("expected line id")
+	}
+	if len(loaded.Important) != 8 || loaded.Important[0].Text != "a" {
 		t.Fatalf("important: %#v", loaded.Important)
 	}
 	if len(loaded.Goals) != 4 || !loaded.Goals[0].Checked {
@@ -109,9 +112,9 @@ func TestNormalizeKeepsExtraLines(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	extra := make([]string, 8)
+	extra := make(domain.LineList, 8)
 	for i := range extra {
-		extra[i] = "x"
+		extra[i] = domain.NewLine("x")
 	}
 	plan := domain.EmptyWeek("2026-W02", "minimal")
 	plan.Days[domain.DayLunes] = extra
@@ -135,9 +138,9 @@ func TestMonthRoundTrip(t *testing.T) {
 	}
 	plan := domain.EmptyMonth("2026-03")
 	plan.Cells = []domain.MonthCell{
-		{Date: "2026-03-16", Lines: []string{"Dentista", ""}},
+		{Date: "2026-03-16", Lines: domain.LineList{domain.NewLine("Dentista"), domain.NewLine("")}},
 	}
-	plan.MarginNotes[0] = "Vacaciones"
+	plan.MarginNotes[0] = domain.NewLine("Vacaciones")
 	plan.Strokes = []domain.MarkerStroke{
 		{ID: "s1", Color: "red", Tool: "marker", Points: []domain.Point{{X: 1, Y: 2}}},
 	}
@@ -151,10 +154,10 @@ func TestMonthRoundTrip(t *testing.T) {
 	if loaded.MonthID != "2026-03" {
 		t.Fatalf("monthId: %s", loaded.MonthID)
 	}
-	if len(loaded.Cells) != 1 || loaded.Cells[0].Date != "2026-03-16" || loaded.Cells[0].Lines[0] != "Dentista" {
+	if len(loaded.Cells) != 1 || loaded.Cells[0].Date != "2026-03-16" || loaded.Cells[0].Lines[0].Text != "Dentista" {
 		t.Fatalf("cells: %#v", loaded.Cells)
 	}
-	if loaded.MarginNotes[0] != "Vacaciones" {
+	if loaded.MarginNotes[0].Text != "Vacaciones" {
 		t.Fatalf("margin: %#v", loaded.MarginNotes)
 	}
 	if len(loaded.Strokes) != 1 || loaded.Strokes[0].ID != "s1" {
@@ -268,6 +271,64 @@ func TestLoadSettingsMissingPaletteDefaults(t *testing.T) {
 	}
 	if s.MarkerRedHex != "#c82828" || s.MarkerBlueHex != "#1e5ac8" || s.MarkerGreenHex != "#288c46" {
 		t.Fatalf("palette defaults: %+v", s)
+	}
+}
+
+func TestLegacyWeekStringsLoad(t *testing.T) {
+	dir := t.TempDir()
+	st, err := New(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	legacy := []byte(`{"weekId":"2026-W12","themeId":"cats","days":{"lunes":["Dentista","","","","",""]},"important":["Pagar luz"],"mustDo":[],"goals":[],"birthdays":[],"shopping":[],"dontForget":[],"notes":[],"strokes":[]}`)
+	if err := os.WriteFile(filepath.Join(dir, "week-2026-W12.json"), legacy, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	loaded, err := st.LoadWeek("2026-W12", "minimal")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if loaded.Days[domain.DayLunes][0].Text != "Dentista" {
+		t.Fatalf("legacy days: %#v", loaded.Days[domain.DayLunes])
+	}
+	if loaded.Days[domain.DayLunes][0].ID == "" {
+		t.Fatal("legacy lines should get ids")
+	}
+	if loaded.Important[0].Text != "Pagar luz" {
+		t.Fatalf("legacy important: %#v", loaded.Important)
+	}
+}
+
+func TestWriteJSONModeAndTemp(t *testing.T) {
+	dir := t.TempDir()
+	st, err := New(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := st.SaveWeek(domain.EmptyWeek("2026-W12", "cats")); err != nil {
+		t.Fatal(err)
+	}
+	info, err := os.Stat(filepath.Join(dir, "week-2026-W12.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if info.Mode().Perm() != 0o600 {
+		t.Fatalf("mode %o", info.Mode().Perm())
+	}
+	matches, _ := filepath.Glob(filepath.Join(dir, "*.tmp"))
+	if len(matches) != 0 {
+		t.Fatalf("leftover tmp: %v", matches)
+	}
+}
+
+func TestDefaultDirHonorsXDG(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", "/tmp/xdg-dayflow-test")
+	dir, err := DefaultDir()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if dir != "/tmp/xdg-dayflow-test/dayflow" {
+		t.Fatalf("dir %s", dir)
 	}
 }
 

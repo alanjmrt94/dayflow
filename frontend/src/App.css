@@ -318,6 +318,20 @@ body,
   width: 100%;
 }
 
+.panel-select {
+  flex: 1;
+  min-width: 0;
+}
+
+.birthday-archive {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
 .panel-check {
   justify-content: flex-start;
   gap: 0.45rem;
@@ -629,10 +643,17 @@ body,
   user-select: none;
 }
 
+.decor-strip--cats,
 .decor-strip--cats2 {
   max-height: 5.4rem;
   object-fit: contain;
   object-position: center bottom;
+}
+
+.decor-strip--dogs {
+  max-height: 5.2rem;
+  object-fit: contain;
+  object-position: right bottom;
 }
 
 .decor-strip--gopher {
@@ -933,6 +954,30 @@ body,
   flex: 1;
 }
 
+.ruled-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0.1rem;
+}
+
+.ruled-grip {
+  flex: 0 0 0.55rem;
+  width: 0.55rem;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background:
+    radial-gradient(circle, rgba(80, 70, 60, 0.35) 0.7px, transparent 0.8px) 0 30% / 100% 0.28rem,
+    radial-gradient(circle, rgba(80, 70, 60, 0.35) 0.7px, transparent 0.8px) 0 70% / 100% 0.28rem;
+  cursor: grab;
+  opacity: 0.45;
+}
+
+.ruled-grip:hover,
+.ruled-grip:focus-visible {
+  opacity: 0.9;
+}
+
 .ruled-input {
   width: 100%;
   border: none;
@@ -1177,6 +1222,7 @@ button:focus-visible,
 .leaf {
   position: absolute;
   width: 90px;
+  height: auto;
   opacity: 0.92;
   pointer-events: none;
   z-index: 0;
@@ -1192,6 +1238,13 @@ button:focus-visible,
   bottom: 0.25rem;
   right: 0.5rem;
   width: 100px;
+}
+
+.leaf-mid {
+  bottom: 0.1rem;
+  left: 46%;
+  width: 64px;
+  transform: translateX(-50%);
 }
 
 /* Almanac */
@@ -1716,6 +1769,26 @@ button:focus-visible,
   height: auto;
   display: block;
   margin: 0 auto 0.55rem;
+}
+
+.sticker-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 8;
+}
+
+.sticker {
+  position: absolute;
+  width: 4.5rem;
+  height: auto;
+  pointer-events: auto;
+  cursor: grab;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
+}
+
+html.fridge-mode .board-frame {
+  transform-origin: center center;
 }
 
 .grandma-nudge-card p {

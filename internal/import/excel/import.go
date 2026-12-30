@@ -29,6 +29,7 @@ func ImportWeek(path, weekID, themeID string) (domain.WeekPlan, error) {
 	plan.MustDo = nil
 	plan.Birthdays = nil
 	plan.Notes = nil
+	plan.Stickers = []domain.Sticker{}
 	plan.Goals = nil
 	plan.Shopping = nil
 	plan.DontForget = nil
@@ -141,51 +142,42 @@ func readXLSX(path string) ([][]string, error) {
 func appendCell(plan *domain.WeekPlan, col columnRef, val string) {
 	switch col.kind {
 	case colDay:
-		plan.Days[col.day] = append(plan.Days[col.day], val)
+		plan.Days[col.day] = append(plan.Days[col.day], domain.NewLine(val))
 	case colImportant:
-		plan.Important = append(plan.Important, val)
+		plan.Important = append(plan.Important, domain.NewLine(val))
 	case colMustDo:
-		plan.MustDo = append(plan.MustDo, val)
+		plan.MustDo = append(plan.MustDo, domain.NewLine(val))
 	case colGoals:
-		plan.Goals = append(plan.Goals, domain.ChecklistItem{Text: val})
+		plan.Goals = append(plan.Goals, domain.ChecklistItem{ID: domain.NewLineID(), Text: val})
 	case colBirthdays:
-		plan.Birthdays = append(plan.Birthdays, val)
+		plan.Birthdays = append(plan.Birthdays, domain.NewLine(val))
 	case colShopping:
-		plan.Shopping = append(plan.Shopping, domain.ChecklistItem{Text: val})
+		plan.Shopping = append(plan.Shopping, domain.ChecklistItem{ID: domain.NewLineID(), Text: val})
 	case colNotes:
-		plan.Notes = append(plan.Notes, val)
+		plan.Notes = append(plan.Notes, domain.NewLine(val))
 	case colDontForget:
-		plan.DontForget = append(plan.DontForget, domain.ChecklistItem{Text: val})
+		plan.DontForget = append(plan.DontForget, domain.ChecklistItem{ID: domain.NewLineID(), Text: val})
 	}
 }
 
 func padPlan(plan domain.WeekPlan) domain.WeekPlan {
 	for _, d := range domain.AllDays() {
-		plan.Days[d] = padStrings(plan.Days[d], 6)
+		plan.Days[d] = domain.PadLines(plan.Days[d], 6)
 	}
-	plan.Important = padStrings(plan.Important, 8)
-	plan.MustDo = padStrings(plan.MustDo, 4)
-	plan.Birthdays = padStrings(plan.Birthdays, 4)
-	plan.Notes = padStrings(plan.Notes, 4)
+	plan.Important = domain.PadLines(plan.Important, 8)
+	plan.MustDo = domain.PadLines(plan.MustDo, 4)
+	plan.Birthdays = domain.PadLines(plan.Birthdays, 4)
+	plan.Notes = domain.PadLines(plan.Notes, 4)
 	plan.Goals = padChecks(plan.Goals, 4)
 	plan.Shopping = padChecks(plan.Shopping, 12)
 	plan.DontForget = padChecks(plan.DontForget, 4)
 	if plan.Strokes == nil {
 		plan.Strokes = []domain.MarkerStroke{}
 	}
-	return plan
-}
-
-// padStrings completa hasta n entradas y conserva las extra.
-func padStrings(in []string, n int) []string {
-	if len(in) >= n {
-		out := make([]string, len(in))
-		copy(out, in)
-		return out
+	if plan.Stickers == nil {
+		plan.Stickers = []domain.Sticker{}
 	}
-	out := make([]string, n)
-	copy(out, in)
-	return out
+	return plan
 }
 
 // padChecks completa hasta n ítems y conserva los extra.
@@ -193,9 +185,19 @@ func padChecks(in []domain.ChecklistItem, n int) []domain.ChecklistItem {
 	if len(in) >= n {
 		out := make([]domain.ChecklistItem, len(in))
 		copy(out, in)
+		for i := range out {
+			if out[i].ID == "" {
+				out[i].ID = domain.NewLineID()
+			}
+		}
 		return out
 	}
 	out := make([]domain.ChecklistItem, n)
 	copy(out, in)
+	for i := range out {
+		if out[i].ID == "" {
+			out[i].ID = domain.NewLineID()
+		}
+	}
 	return out
 }
