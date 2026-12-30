@@ -4,7 +4,7 @@
 
 # DayFlow
 
-**v1.8.6** · Open source · [English](README.md) · [Novedades](CHANGELOG.md) · [Descargas](https://github.com/alanjmrt94/dayflow/releases)  
+**v1.9.0** · Open source · [English](README.md) · [Novedades](CHANGELOG.md) · [Descargas](https://github.com/alanjmrt94/dayflow/releases)  
 por [alanjmrt94](https://github.com/alanjmrt94) · Launchpad: [~alanjmrt94](https://launchpad.net/~alanjmrt94) · PPA: [ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools) · Licencia [MIT](LICENSE)
 
 El **almanaque digital de heladera**: la pizarra familiar de la puerta del refrigerador — semanas con tema, el mes de un vistazo, notas al margen y trazo de fibrón.
@@ -15,8 +15,12 @@ La UI trae español e inglés. El idioma por defecto es **Auto (sistema)**. Se c
 
 ## Novedades
 
-La última versión de trabajo es **1.8.6**. Resumen:
+La última versión de trabajo es **1.9.0**. Resumen:
 
+- Renglones con id, arrastre entre días, plantillas, exportar semana, importar mes e ICS
+- Varios hogares locales; cumpleaños con fecha que vuelven cada año
+- Stickers locales y modo heladera
+- Store en modo 0600, `XDG_CONFIG_HOME` y enlaces externos solo `https`
 - UI en español e inglés, con Auto según el locale del SO
 - El import de semana desde la UI pasa por el diálogo de archivo; el helper de ruta ya no se exporta
 - El CI escribe el PFX Authenticode con umask 077, modo 600, y lo borra al terminar
@@ -41,7 +45,7 @@ La última versión de trabajo es **1.8.6**. Resumen:
 
 El detalle de cada versión está en el [changelog](CHANGELOG.md).
 
-La última publicada en GitHub es **v1.7.9**.
+La última publicada en GitHub es **v1.9.0**.
 
 ## Descargar e instalar
 
@@ -170,7 +174,7 @@ Ubuntu (Linux) primero; Windows amd64/x86 y scripts macOS.
 
 - Go 1.22+
 - Node.js / npm
-- [Wails CLI](https://wails.io) (`go install github.com/wailsapp/wails/v2/cmd/wails@latest`)
+- [Wails CLI](https://wails.io) (`go install github.com/wailsapp/wails/v2/cmd/wails@v2.16.0`)
 - Ubuntu: `libwebkit2gtk-4.1-dev` (Makefile usa `-tags webkit2_41`)
 
 ```bash
@@ -190,7 +194,7 @@ make dev          # recarga en caliente
 Solo UI (mock sin Wails):
 
 ```bash
-cd frontend && npm install && npm run dev
+cd frontend && npm ci && npm run dev
 ```
 
 Paquetes locales:
@@ -224,7 +228,7 @@ DAYFLOW_WEBKIT_SAFE=1 dayflow
 
 ### Versionado
 
-SemVer **`vMAJOR.MINOR.PATCH`**. Feature nueva sube MINOR y pone PATCH en 0; bug, corrección o mejora sube PATCH. MAJOR solo a pedido o rediseño grande. Esta versión es **v1.8.6**.
+SemVer **`vMAJOR.MINOR.PATCH`**. Feature nueva sube MINOR y pone PATCH en 0; bug, corrección o mejora sube PATCH. MAJOR solo a pedido o rediseño grande. Esta versión es **v1.9.0**.
 
 ### Git
 
@@ -242,7 +246,7 @@ DayFlow/
 ├── debian/                  # .deb / PPA (upload solo con pedido)
 ├── frontend/                # React + Vite + TypeScript
 ├── internal/                # domain, store, themes, import/excel, app, display, trayicon
-├── packaging/               # .desktop / AppStream AppImage
+├── packaging/               # .desktop / AppStream / Flatpak / Snap / MSIX
 ├── scripts/                 # linux / windows / macos / appimage / icono
 ├── VERSION
 ├── main.go
@@ -263,14 +267,9 @@ make tidy && make test && make build
 
 ### Roadmap
 
-1. Ítems, perfiles, arrastre, cumpleaños recurrentes y undo de texto
-2. Exportar semana, importar mes, ICS y sync de calendario
-3. Pulido de arte / detalle Gopher · modo heladera / TV
-4. Recetas Flatpak, Snap, AppImageHub y Microsoft Store (sin publicar aún)
-5. PPA y GitHub Release: solo bajo pedido
-6. Smoke macOS en Mac real · SignPath cuando acepten el proyecto
-
-Notas: deshacer de pizarra = trazos / limpiar; el texto usa el undo del campo.
+1. Publicado **1.9.0**: ítems con id, perfiles, plantillas, export, mes, ICS, stickers, modo heladera y recetas de tiendas
+2. Recetas Flatpak, Snap, AppImageHub y Microsoft Store: sin submit a las tiendas
+3. Smoke macOS en Mac real · smoke Windows x86 · SignPath cuando acepten el proyecto
 
 ## Donaciones
 

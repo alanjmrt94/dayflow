@@ -4,7 +4,7 @@
 
 # DayFlow
 
-**v1.8.6** · Open source · [Español](README-es.md) · [What's new](CHANGELOG.md) · [Downloads](https://github.com/alanjmrt94/dayflow/releases)  
+**v1.9.0** · Open source · [Español](README-es.md) · [What's new](CHANGELOG.md) · [Downloads](https://github.com/alanjmrt94/dayflow/releases)  
 by [alanjmrt94](https://github.com/alanjmrt94) · Launchpad: [~alanjmrt94](https://launchpad.net/~alanjmrt94) · PPA: [ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools) · License [MIT](LICENSE)
 
 The **digital fridge almanac**: the family board that used to live on the refrigerator door — themed weeks, a month at a glance, margin notes, and marker ink.
@@ -15,8 +15,12 @@ The UI ships Spanish and English. Default language is **Auto (system)**. Change 
 
 ## What's new
 
-The current working version is **1.8.6**. Summary:
+The current working version is **1.9.0**. Summary:
 
+- Line items with ids, drag between days, week templates, week export, month and ICS import
+- Several local homes; birthdays with a date that return every year
+- Local stickers and fridge mode
+- Store files mode 0600, `XDG_CONFIG_HOME`, and https-only external links
 - UI in Spanish and English, with Auto following the OS locale
 - Week import from the UI goes through the file dialog; the raw path helper is no longer exported
 - CI writes the Authenticode PFX with umask 077, mode 600, and deletes it afterwards
@@ -41,7 +45,7 @@ The current working version is **1.8.6**. Summary:
 
 Each version is listed in the [changelog](CHANGELOG.md).
 
-The latest GitHub Release is **v1.7.9**.
+The latest GitHub Release is **v1.9.0**.
 
 ## Download and install
 
@@ -170,7 +174,7 @@ Ubuntu (Linux) first; Windows amd64/x86 and macOS scripts.
 
 - Go 1.22+
 - Node.js / npm
-- [Wails CLI](https://wails.io) (`go install github.com/wailsapp/wails/v2/cmd/wails@latest`)
+- [Wails CLI](https://wails.io) (`go install github.com/wailsapp/wails/v2/cmd/wails@v2.16.0`)
 - Ubuntu: `libwebkit2gtk-4.1-dev` (Makefile uses `-tags webkit2_41`)
 
 ```bash
@@ -190,7 +194,7 @@ make dev          # hot reload
 UI-only mock (no Wails):
 
 ```bash
-cd frontend && npm install && npm run dev
+cd frontend && npm ci && npm run dev
 ```
 
 Local packages:
@@ -224,7 +228,7 @@ DAYFLOW_WEBKIT_SAFE=1 dayflow
 
 ### Versioning
 
-SemVer **`vMAJOR.MINOR.PATCH`**. A new feature bumps MINOR and resets PATCH to 0; a bug, fix or improvement bumps PATCH. MAJOR only on request or a large redesign. This version is **v1.8.6**.
+SemVer **`vMAJOR.MINOR.PATCH`**. A new feature bumps MINOR and resets PATCH to 0; a bug, fix or improvement bumps PATCH. MAJOR only on request or a large redesign. This version is **v1.9.0**.
 
 ### Git
 
@@ -242,7 +246,7 @@ DayFlow/
 ├── debian/                  # .deb / PPA (upload only on request)
 ├── frontend/                # React + Vite + TypeScript
 ├── internal/                # domain, store, themes, import/excel, app, display, trayicon
-├── packaging/               # .desktop / AppImage AppStream
+├── packaging/               # .desktop / AppStream / Flatpak / Snap / MSIX
 ├── scripts/                 # linux / windows / macos / appimage / icon
 ├── VERSION
 ├── main.go
@@ -263,14 +267,9 @@ make tidy && make test && make build
 
 ### Roadmap
 
-1. Items, profiles, drag, yearly birthdays and text undo
-2. Week export, month import, ICS and calendar sync
-3. Art polish / Gopher detail · fridge / TV mode
-4. Flatpak, Snap, AppImageHub and Microsoft Store recipes (not publishing yet)
-5. PPA and GitHub Release: only on request
-6. Real Mac smoke · SignPath when the project is accepted
-
-Notes: board undo = strokes / clear; text uses the field undo.
+1. Released **1.9.0**: line ids, profiles, templates, export, month import, ICS, stickers, fridge mode and store recipes
+2. Flatpak, Snap, AppImageHub and Microsoft Store recipes: no store submit yet
+3. Real Mac smoke · Windows x86 smoke · SignPath when the project is accepted
 
 ## Donations
 

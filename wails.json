@@ -2,7 +2,7 @@
   "$schema": "https://wails.io/schemas/config.v2.json",
   "name": "dayflow",
   "outputfilename": "dayflow",
-  "frontend:install": "npm install",
+  "frontend:install": "npm ci",
   "frontend:build": "npm run build",
   "frontend:dev:watcher": "npm run dev",
   "frontend:dev:serverUrl": "auto",
@@ -13,7 +13,7 @@
   "info": {
     "companyName": "EMZ Apps",
     "productName": "DayFlow",
-    "productVersion": "1.8.6",
+    "productVersion": "1.9.0",
     "copyright": "Copyright 2026 alanjmrt94",
     "comments": "DayFlow — almanaque digital de heladera"
   }

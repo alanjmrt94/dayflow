@@ -14,7 +14,7 @@ La imagen artística del README es `assets/dayflow.png`; no la genera este scrip
 
 Bandeja: `internal/trayicon/trayicon.png` en Linux/macOS y `internal/trayicon/trayicon.ico` en Windows. `systray.SetIcon` en Windows exige `.ico`.
 
-Empaquetado `.deb` / PPA: [`.cursor/docs/packaging.md`](../.cursor/docs/packaging.md). Destino: `ppa:alanjmrt94/ubuntu-tools`. DayFlow es multi-OS y queda fuera del repo paraguas ubuntu-tools.
+Empaquetado `.deb` / PPA: [`.cursor/docs/packaging.md`](../.cursor/docs/packaging.md). Recetas Flatpak / Snap / AppImageHub / MSIX: [`packaging/README.md`](../packaging/README.md). Destino PPA: `ppa:alanjmrt94/ubuntu-tools`. DayFlow es multi-OS y queda fuera del repo paraguas ubuntu-tools.
 
 Windows x86: `WINDOWS_ARCHS=386 ./scripts/build-windows.sh`. El instalador omite WebView2 si ya está; `/SkipWebView2` evita el bootstrapper (útil en Wine). Tras el build local, `sign-windows.sh` firma siempre; hace falta `_shared-keys/authenticode/windows-codesign.env` y `osslsigncode`. En CI, `DAYFLOW_WINDOWS_SIGN=0` omite la firma si no hay secretos Authenticode.
 
