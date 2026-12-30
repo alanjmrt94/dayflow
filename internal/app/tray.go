@@ -4,6 +4,7 @@ import (
 	"log"
 	"time"
 
+	"github.com/alanjmrt94/dayflow/internal/i18n"
 	"github.com/alanjmrt94/dayflow/internal/trayicon"
 	"github.com/energye/systray"
 	"github.com/wailsapp/wails/v2/pkg/runtime"
@@ -54,7 +55,11 @@ func (a *App) stopTray() {
 func (a *App) onTrayReady() {
 	systray.SetIcon(trayicon.Data)
 	systray.SetTitle("DayFlow")
-	systray.SetTooltip("DayFlow — clic para mostrar la pizarra")
+	lang := "auto"
+	if settings, err := a.store.LoadSettings(); err == nil {
+		lang = settings.UILanguage
+	}
+	systray.SetTooltip(i18n.TrayTooltip(lang))
 
 	systray.SetOnClick(func(_ systray.IMenu) {
 		a.ShowWindow()
@@ -63,15 +68,15 @@ func (a *App) onTrayReady() {
 		a.ShowWindow()
 	})
 
-	mShow := systray.AddMenuItem("Mostrar", "Abrir DayFlow")
+	mShow := systray.AddMenuItem(i18n.TrayShow(lang), "DayFlow")
 	mShow.Click(func() { a.ShowWindow() })
 
-	mHide := systray.AddMenuItem("Ocultar", "Enviar a la bandeja")
+	mHide := systray.AddMenuItem(i18n.TrayHide(lang), "DayFlow")
 	mHide.Click(func() { a.HideToTray() })
 
 	systray.AddSeparator()
 
-	mQuit := systray.AddMenuItem("Salir", "Cerrar DayFlow por completo")
+	mQuit := systray.AddMenuItem(i18n.TrayQuit(lang), "DayFlow")
 	mQuit.Click(func() { a.QuitApp() })
 }
 

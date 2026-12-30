@@ -1,5 +1,6 @@
 import type { DayName, MonthPlan, ThemeInfo, WeekPlan } from "../types";
-import { DAY_LABELS, DAY_ORDER } from "../types";
+import { DAY_ORDER } from "../types";
+import { t } from "../i18n";
 import { CheckList } from "./CheckList";
 import { RuledLines } from "./RuledLines";
 
@@ -12,15 +13,20 @@ export type MobileWeekSection =
   | "notes"
   | "dontForget";
 
-export const MOBILE_SECTIONS: { id: MobileWeekSection; label: string }[] = [
-  { id: "important", label: "Importante" },
-  { id: "mustDo", label: "Esta semana" },
-  { id: "goals", label: "Metas" },
-  { id: "birthdays", label: "Cumpleaños" },
-  { id: "shopping", label: "Compras" },
-  { id: "notes", label: "Notas" },
-  { id: "dontForget", label: "No te olvides" },
+export const MOBILE_SECTIONS: { id: MobileWeekSection; labelKey: string }[] = [
+  { id: "important", labelKey: "important" },
+  { id: "mustDo", labelKey: "mustDo" },
+  { id: "goals", labelKey: "goals" },
+  { id: "birthdays", labelKey: "birthdays" },
+  { id: "shopping", labelKey: "shopping" },
+  { id: "notes", labelKey: "notesShort" },
+  { id: "dontForget", labelKey: "dontForgetShort" },
 ];
+
+function sectionLabel(id: MobileWeekSection): string {
+  const item = MOBILE_SECTIONS.find((s) => s.id === id);
+  return item ? t(item.labelKey) : id;
+}
 
 type WeekProps = {
   plan: WeekPlan;
@@ -60,11 +66,11 @@ export function MobileWeekBoard({
   return (
     <div className={`board board--mobile theme-${theme.id}`}>
       <header className="mobile-board-head">
-        <h1>{pane === "day" ? DAY_LABELS[day] : MOBILE_SECTIONS.find((s) => s.id === section)?.label}</h1>
+        <h1>{pane === "day" ? t(`day_${day}`) : sectionLabel(section)}</h1>
         <p>{plan.weekId}</p>
       </header>
 
-      <div className="mobile-pane-row" role="tablist" aria-label="Ver día o sección">
+      <div className="mobile-pane-row" role="tablist" aria-label={t("viewDaySection")}>
         <button
           type="button"
           role="tab"
@@ -72,7 +78,7 @@ export function MobileWeekBoard({
           aria-selected={pane === "day"}
           onClick={() => onPane("day")}
         >
-          Día
+          {t("day")}
         </button>
         <button
           type="button"
@@ -81,13 +87,13 @@ export function MobileWeekBoard({
           aria-selected={pane === "section"}
           onClick={() => onPane("section")}
         >
-          Sección
+          {t("section")}
         </button>
       </div>
 
       {pane === "day" ? (
         <>
-          <div className="mobile-chip-row" role="tablist" aria-label="Días de la semana">
+          <div className="mobile-chip-row" role="tablist" aria-label={t("weekDays")}>
             {DAY_ORDER.map((d) => (
               <button
                 key={d}
@@ -97,7 +103,7 @@ export function MobileWeekBoard({
                 aria-selected={d === day}
                 onClick={() => onDay(d)}
               >
-                {DAY_LABELS[d].slice(0, 3)}
+                {t(`day_${d}`).slice(0, 3)}
               </button>
             ))}
           </div>
@@ -110,7 +116,7 @@ export function MobileWeekBoard({
         </>
       ) : (
         <>
-          <div className="mobile-chip-row" role="tablist" aria-label="Secciones">
+          <div className="mobile-chip-row" role="tablist" aria-label={t("section")}>
             {MOBILE_SECTIONS.map((s) => (
               <button
                 key={s.id}
@@ -120,7 +126,7 @@ export function MobileWeekBoard({
                 aria-selected={s.id === section}
                 onClick={() => onSection(s.id)}
               >
-                {s.label}
+                {t(s.labelKey)}
               </button>
             ))}
           </div>
@@ -209,10 +215,10 @@ export function MobileMonthBoard({ plan, autoCapitalize, date, pane, onDate, onP
   return (
     <div className="board board--mobile">
       <header className="mobile-board-head">
-        <h1>{pane === "day" ? date.slice(8) : "Margen"}</h1>
+        <h1>{pane === "day" ? date.slice(8) : t("margin")}</h1>
         <p>{plan.monthId}</p>
       </header>
-      <div className="mobile-pane-row" role="tablist" aria-label="Ver día o margen">
+      <div className="mobile-pane-row" role="tablist" aria-label={t("view")}>
         <button
           type="button"
           role="tab"
@@ -220,7 +226,7 @@ export function MobileMonthBoard({ plan, autoCapitalize, date, pane, onDate, onP
           aria-selected={pane === "day"}
           onClick={() => onPane("day")}
         >
-          Día
+          {t("day")}
         </button>
         <button
           type="button"
@@ -229,12 +235,12 @@ export function MobileMonthBoard({ plan, autoCapitalize, date, pane, onDate, onP
           aria-selected={pane === "section"}
           onClick={() => onPane("section")}
         >
-          Margen
+          {t("margin")}
         </button>
       </div>
       {pane === "day" ? (
         <>
-          <div className="mobile-chip-row mobile-chip-row--days" role="tablist" aria-label="Días del mes">
+          <div className="mobile-chip-row mobile-chip-row--days" role="tablist" aria-label={t("monthDays")}>
             {dates.map((d) => (
               <button
                 key={d}

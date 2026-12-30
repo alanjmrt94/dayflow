@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/alanjmrt94/dayflow/internal/domain"
+	"github.com/alanjmrt94/dayflow/internal/i18n"
 	excelimport "github.com/alanjmrt94/dayflow/internal/import/excel"
 	"github.com/alanjmrt94/dayflow/internal/store"
 	"github.com/alanjmrt94/dayflow/internal/themes"
@@ -103,6 +104,11 @@ func (a *App) ListThemes() []domain.ThemeInfo {
 	return themes.Catalog()
 }
 
+// SystemLanguage returns the OS UI language as es|en.
+func (a *App) SystemLanguage() string {
+	return i18n.DetectOSLanguage()
+}
+
 // GetSettings loads user settings.
 func (a *App) GetSettings() (domain.Settings, error) {
 	return a.store.LoadSettings()
@@ -116,6 +122,11 @@ func (a *App) SaveSettings(settings domain.Settings) error {
 	// El almanaque de la abuela solo vale con el easter egg activo.
 	if settings.ThemeID == "grandma" && !settings.GrandmaAlmanac {
 		settings.ThemeID = "minimal"
+	}
+	switch settings.UILanguage {
+	case "es", "en":
+	default:
+		settings.UILanguage = "auto"
 	}
 	return a.store.SaveSettings(settings)
 }
@@ -181,9 +192,9 @@ func (a *App) ConfigDir() string {
 	return a.store.Dir
 }
 
-// ImportWeekFromFile loads a CSV/XLSX into the given week (or current week if empty).
-// Preserves existing strokes; theme comes from settings.
-func (a *App) ImportWeekFromFile(path, weekID string) (domain.WeekPlan, error) {
+// importWeekFromFile carga un CSV/XLSX en la semana dada (o la actual si viene vacía).
+// No se exporta: la UI tiene que pasar por ImportWeekDialog.
+func (a *App) importWeekFromFile(path, weekID string) (domain.WeekPlan, error) {
 	if path == "" {
 		return domain.WeekPlan{}, fmt.Errorf("ruta vacía")
 	}
@@ -224,5 +235,5 @@ func (a *App) ImportWeekDialog(weekID string) (domain.WeekPlan, error) {
 	if path == "" {
 		return domain.WeekPlan{}, nil
 	}
-	return a.ImportWeekFromFile(path, weekID)
+	return a.importWeekFromFile(path, weekID)
 }

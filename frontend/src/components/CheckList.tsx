@@ -1,4 +1,5 @@
 import { memo, useRef, type ChangeEvent, type KeyboardEvent } from "react";
+import { t, tf } from "../i18n";
 import type { ChecklistItem } from "../types";
 import { applyAutoCap, focusRuledInput, splitToFit } from "../ruledEdit";
 
@@ -116,8 +117,8 @@ function CheckListInner({
             onKeyDown={(e) => handleKeyDown(i, e)}
             spellCheck={false}
             autoCapitalize={autoCapitalize ? "sentences" : "off"}
-            aria-label={`Ítem ${i + 1}`}
-            title={item.text ? undefined : "Escribí acá · Enter baja · Tab cambia de ítem"}
+            aria-label={tf("itemAria", { n: i + 1 })}
+            title={item.text ? undefined : t("writeHintItem")}
           />
         </label>
       ))}

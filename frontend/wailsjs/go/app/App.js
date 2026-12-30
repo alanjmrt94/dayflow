@@ -38,10 +38,6 @@ export function ImportWeekDialog(arg1) {
   return window['go']['app']['App']['ImportWeekDialog'](arg1);
 }
 
-export function ImportWeekFromFile(arg1, arg2) {
-  return window['go']['app']['App']['ImportWeekFromFile'](arg1, arg2);
-}
-
 export function ListThemes() {
   return window['go']['app']['App']['ListThemes']();
 }
@@ -72,4 +68,8 @@ export function ShiftWeek(arg1, arg2) {
 
 export function ShowWindow() {
   return window['go']['app']['App']['ShowWindow']();
+}
+
+export function SystemLanguage() {
+  return window['go']['app']['App']['SystemLanguage']();
 }

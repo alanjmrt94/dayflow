@@ -1,5 +1,19 @@
 import { useEffect, useRef, useState } from "react";
+import { t } from "../i18n";
 import type { ThemeInfo } from "../types";
+
+function themeName(theme: ThemeInfo | undefined, fallback: string): string {
+  if (!theme) return fallback;
+  const key = `theme_${theme.id}`;
+  const label = t(key);
+  return label === key ? theme.name : label;
+}
+
+function themeDesc(theme: ThemeInfo): string {
+  const key = `theme_${theme.id}_desc`;
+  const label = t(key);
+  return label === key ? theme.description : label;
+}
 
 type Props = {
   themes: ThemeInfo[];
@@ -11,7 +25,7 @@ type Props = {
 export function ThemePicker({ themes, value, onChange }: Props) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
-  const current = themes.find((t) => t.id === value) || themes[0];
+  const current = themes.find((theme) => theme.id === value) || themes[0];
 
   useEffect(() => {
     if (!open) return;
@@ -31,30 +45,30 @@ export function ThemePicker({ themes, value, onChange }: Props) {
         className={`theme-picker-btn${open ? " open" : ""}`}
         aria-haspopup="listbox"
         aria-expanded={open}
-        title="Elegir el tema visual de la pizarra"
+        title={t("themePick")}
         onClick={() => setOpen((v) => !v)}
       >
-        <span className="theme-picker-name">{current?.name || value}</span>
+        <span className="theme-picker-name">{themeName(current, value)}</span>
         <span className="theme-picker-caret" aria-hidden>
           {open ? "▴" : "▾"}
         </span>
       </button>
       {open && (
         <ul className="theme-picker-list" role="listbox">
-          {themes.map((t) => (
-            <li key={t.id}>
+          {themes.map((theme) => (
+            <li key={theme.id}>
               <button
                 type="button"
                 role="option"
-                aria-selected={t.id === value}
-                className={t.id === value ? "selected" : ""}
-                title={t.description}
+                aria-selected={theme.id === value}
+                className={theme.id === value ? "selected" : ""}
+                title={themeDesc(theme)}
                 onClick={() => {
-                  onChange(t.id);
+                  onChange(theme.id);
                   setOpen(false);
                 }}
               >
-                {t.name}
+                {themeName(theme, theme.name)}
               </button>
             </li>
           ))}

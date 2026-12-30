@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { t } from "../i18n";
 import { openExternal } from "../openExternal";
 
 type Props = {
@@ -39,18 +40,17 @@ export function AboutDialog({ open, onClose, grandmaAlmanac, onGrandmaAlmanac }:
     <div className="help-overlay" role="dialog" aria-modal="true" aria-labelledby="about-title">
       <div className="help-card about-card">
         <img className="about-icon" src="./dayflow.png" alt="" width={72} height={72} />
-        <h2 id="about-title">Acerca de DayFlow</h2>
-        <p className="about-version">Versión {__APP_VERSION__}</p>
-        <p>
-          Almanaque digital de heladera. Desarrollado por <strong>alanjmrt94</strong> (EMZ Apps).
-          Licencia MIT.
+        <h2 id="about-title">{t("aboutTitle")}</h2>
+        <p className="about-version">
+          {t("version")} {__APP_VERSION__}
         </p>
+        <p>{t("aboutBody")}</p>
         <p className="about-links">
           <button type="button" className="about-link" onClick={() => void openExternal(GITHUB_REPO)}>
-            GitHub del proyecto
+            {t("githubRepo")}
           </button>
           <button type="button" className="about-link" onClick={() => void openExternal(GITHUB_USER)}>
-            GitHub del desarrollador
+            {t("githubUser")}
           </button>
           <button type="button" className="about-link" onClick={() => void openExternal(DISCORD_URL)}>
             Discord
@@ -63,10 +63,10 @@ export function AboutDialog({ open, onClose, grandmaAlmanac, onGrandmaAlmanac }:
               checked={grandmaAlmanac}
               onChange={(e) => onGrandmaAlmanac(e.target.checked)}
             />
-            prefiero el almanaque de toda la vida
+            {t("grandmaPref")}
           </label>
-          <button ref={closeRef} type="button" className="help-close" onClick={onClose} title="Cerrar">
-            Listo
+          <button ref={closeRef} type="button" className="help-close" onClick={onClose} title={t("helpClose")}>
+            {t("done")}
           </button>
         </div>
       </div>

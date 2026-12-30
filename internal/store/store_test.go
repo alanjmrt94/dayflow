@@ -291,4 +291,7 @@ func TestLoadSettingsMissingDrawDefaults(t *testing.T) {
 	if s.GrandmaAlmanac {
 		t.Fatalf("grandma easter egg should default off: %+v", s)
 	}
+	if s.UILanguage != "auto" {
+		t.Fatalf("uiLanguage default auto: %+v", s)
+	}
 }

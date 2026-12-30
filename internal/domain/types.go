@@ -134,6 +134,7 @@ type Settings struct {
 	DrawTool       DrawTool    `json:"drawTool,omitempty"`
 	DrawMode       bool        `json:"drawMode"`
 	GrandmaAlmanac bool        `json:"grandmaAlmanac"`
+	UILanguage     string      `json:"uiLanguage,omitempty"`
 }
 
 // ThemeInfo is catalog metadata exposed to the UI.
@@ -199,5 +200,6 @@ func DefaultSettings() Settings {
 		DrawTool:       ToolMarker,
 		DrawMode:       false,
 		GrandmaAlmanac: false,
+		UILanguage:     "auto",
 	}
 }

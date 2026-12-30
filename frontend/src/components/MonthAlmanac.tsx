@@ -1,5 +1,6 @@
 import { memo, useCallback, useMemo, useRef } from "react";
 import type { MonthPlan } from "../types";
+import { currentLang, t } from "../i18n";
 import { RuledLines } from "./RuledLines";
 
 type Props = {
@@ -8,7 +9,7 @@ type Props = {
   autoCapitalize?: boolean;
 };
 
-const WEEKDAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+const WEEKDAYS = ["weekdayMon", "weekdayTue", "weekdayWed", "weekdayThu", "weekdayFri", "weekdaySat", "weekdaySun"] as const;
 const EMPTY_LINES = ["", ""];
 
 function buildGrid(monthId: string): { date: string | null; dayNum: number | null }[] {
@@ -34,7 +35,8 @@ function buildGrid(monthId: string): { date: string | null; dayNum: number | nul
 
 function monthTitle(monthId: string): string {
   const [y, m] = monthId.split("-").map(Number);
-  const name = new Date(y, m - 1, 1).toLocaleDateString("es-AR", { month: "long", year: "numeric" });
+  const locale = currentLang() === "es" ? "es-AR" : "en-US";
+  const name = new Date(y, m - 1, 1).toLocaleDateString(locale, { month: "long", year: "numeric" });
   return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
@@ -96,14 +98,14 @@ export function MonthAlmanac({ plan, onChange, autoCapitalize = true }: Props) {
     <div className="almanac">
       <header className="almanac-header">
         <h1 className="almanac-title">{monthTitle(plan.monthId)}</h1>
-        <p className="almanac-sub">Almanaque de heladera · vista mensual</p>
+        <p className="almanac-sub">{t("almanacSub")}</p>
       </header>
       <div className="almanac-body">
         <div className="almanac-grid-wrap">
           <div className="almanac-weekdays">
             {WEEKDAYS.map((d) => (
               <div key={d} className="almanac-wd">
-                {d}
+                {t(d)}
               </div>
             ))}
           </div>
@@ -125,8 +127,8 @@ export function MonthAlmanac({ plan, onChange, autoCapitalize = true }: Props) {
           </div>
         </div>
         <aside className="almanac-margin">
-          <h3>Notas en el margen</h3>
-          <p className="hint">Cosas sueltas: comprar gas, teléfono del plomero…</p>
+          <h3>{t("marginNotes")}</h3>
+          <p className="hint">{t("marginHint")}</p>
           <RuledLines
             autoCapitalize={autoCapitalize}
             values={plan.marginNotes}

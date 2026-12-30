@@ -99,6 +99,11 @@ func (s *Store) LoadSettings() (domain.Settings, error) {
 	default:
 		settings.DrawTool = domain.ToolMarker
 	}
+	switch settings.UILanguage {
+	case "es", "en":
+	default:
+		settings.UILanguage = "auto"
+	}
 	// Campo nuevo: si el JSON viejo no lo trae, default ON.
 	var probe map[string]json.RawMessage
 	if json.Unmarshal(data, &probe) == nil {

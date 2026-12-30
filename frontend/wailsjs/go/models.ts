@@ -148,6 +148,7 @@ export namespace domain {
 	    drawTool?: string;
 	    drawMode: boolean;
 	    grandmaAlmanac: boolean;
+	    uiLanguage?: string;
 	
 	    static createFrom(source: any = {}) {
 	        return new Settings(source);
@@ -169,6 +170,7 @@ export namespace domain {
 	        this.drawTool = source["drawTool"];
 	        this.drawMode = source["drawMode"];
 	        this.grandmaAlmanac = source["grandmaAlmanac"];
+	        this.uiLanguage = source["uiLanguage"];
 	    }
 	}
 	export class ThemeInfo {

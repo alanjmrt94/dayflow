@@ -185,6 +185,14 @@ function asJSON<T>(value: unknown): T {
   return value as T;
 }
 
+export async function systemLanguage(): Promise<string> {
+  const mod = await loadApp();
+  return bindRead(
+    () => mod.SystemLanguage(),
+    () => (typeof navigator !== "undefined" ? navigator.language : "en"),
+  );
+}
+
 export async function listThemes(): Promise<ThemeInfo[]> {
   const mod = await loadApp();
   return bindRead(() => mod.ListThemes().then(asJSON<ThemeInfo[]>), () => THEMES);
@@ -204,6 +212,7 @@ export async function getSettings(): Promise<Settings> {
         if (!isDrawTool(s.drawTool)) s.drawTool = "marker";
         if (typeof s.drawMode !== "boolean") s.drawMode = false;
         if (typeof s.grandmaAlmanac !== "boolean") s.grandmaAlmanac = false;
+        if (s.uiLanguage !== "es" && s.uiLanguage !== "en") s.uiLanguage = "auto";
         return s;
       }),
     () => {
@@ -222,6 +231,7 @@ export async function getSettings(): Promise<Settings> {
         drawTool: "marker",
         drawMode: false,
         grandmaAlmanac: false,
+        uiLanguage: "auto",
       });
       if (typeof s.autoCapitalize !== "boolean") s.autoCapitalize = true;
       if (typeof s.guideSeen !== "boolean") s.guideSeen = false;
@@ -231,6 +241,7 @@ export async function getSettings(): Promise<Settings> {
       if (!isDrawTool(s.drawTool)) s.drawTool = "marker";
       if (typeof s.drawMode !== "boolean") s.drawMode = false;
       if (typeof s.grandmaAlmanac !== "boolean") s.grandmaAlmanac = false;
+      if (s.uiLanguage !== "es" && s.uiLanguage !== "en") s.uiLanguage = "auto";
       return s;
     },
   );

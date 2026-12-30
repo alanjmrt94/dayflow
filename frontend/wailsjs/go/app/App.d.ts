@@ -20,8 +20,6 @@ export function HideToTray():Promise<void>;
 
 export function ImportWeekDialog(arg1:string):Promise<domain.WeekPlan>;
 
-export function ImportWeekFromFile(arg1:string,arg2:string):Promise<domain.WeekPlan>;
-
 export function ListThemes():Promise<Array<domain.ThemeInfo>>;
 
 export function QuitApp():Promise<void>;
@@ -37,3 +35,5 @@ export function ShiftMonth(arg1:string,arg2:number):Promise<string>;
 export function ShiftWeek(arg1:string,arg2:number):Promise<string>;
 
 export function ShowWindow():Promise<void>;
+
+export function SystemLanguage():Promise<string>;

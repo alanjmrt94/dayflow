@@ -1,6 +1,7 @@
 import { memo, useRef, type KeyboardEvent, type ChangeEvent } from "react";
 import type { DayName } from "../types";
-import { DAY_LABELS, DAY_ORDER } from "../types";
+import { DAY_ORDER } from "../types";
+import { t } from "../i18n";
 import { applyAutoCap, focusRuledInput, splitToFit } from "../ruledEdit";
 
 type Props = {
@@ -104,14 +105,14 @@ function RuledLinesInner({
           spellCheck={false}
           autoCapitalize={autoCapitalize ? "sentences" : "off"}
           aria-label={
-            dayKey ? `${DAY_LABELS[dayKey]}, renglón ${i + 1}` : `Renglón ${i + 1}`
+            dayKey ? `${t(`day_${dayKey}`)}, ${t("lineAria")} ${i + 1}` : `${t("lineAria")} ${i + 1}`
           }
           title={
             v
               ? undefined
               : dayKey
-                ? "Escribí acá · Enter baja · Tab cambia de día"
-                : "Escribí acá · Enter baja de renglón"
+                ? t("writeHintDay")
+                : t("writeHint")
           }
         />
       ))}

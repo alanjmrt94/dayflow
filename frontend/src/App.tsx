@@ -27,6 +27,7 @@ import type {
 import { DAY_ORDER } from "./types";
 import { paletteHex } from "./types";
 import { GRANDMA_THEME_ID } from "./grandmaAlmanac";
+import { setOsLanguage, setUiPref, t } from "./i18n";
 import "./App.css";
 
 const HIDE_MS = 2800;
@@ -54,11 +55,11 @@ async function windowMinimise() {
   }
 }
 
-const MARKER_SWATCHES: { id: MarkerColor; label: string }[] = [
-  { id: "red", label: "Rojo" },
-  { id: "blue", label: "Azul" },
-  { id: "green", label: "Verde" },
-  { id: "black", label: "Negro" },
+const MARKER_SWATCHES: { id: MarkerColor; labelKey: string }[] = [
+  { id: "red", labelKey: "colorRed" },
+  { id: "blue", labelKey: "colorBlue" },
+  { id: "green", labelKey: "colorGreen" },
+  { id: "black", labelKey: "colorBlack" },
 ];
 
 function emptyWeekLike(plan: WeekPlan): WeekPlan {
@@ -113,6 +114,8 @@ export default function App() {
   const [mobilePane, setMobilePane] = useState<"day" | "section">("day");
   const [mobileSection, setMobileSection] = useState<MobileWeekSection>("important");
   const [mobileMonthDate, setMobileMonthDate] = useState("");
+  const [langTick, setLangTick] = useState(0);
+  void langTick;
 
   const hideTimer = useRef<number | null>(null);
   const chromeRef = useRef<HTMLDivElement>(null);
@@ -167,10 +170,10 @@ export default function App() {
     if (!plan) return;
     try {
       await api.saveWeek(plan);
-      setStatus("Guardado");
+      setStatus(t("saved"));
     } catch (e) {
       console.error(e);
-      setStatus("Error al guardar");
+      setStatus(t("saveError"));
     }
   }, []);
 
@@ -183,10 +186,10 @@ export default function App() {
     if (!plan) return;
     try {
       await api.saveMonth(plan);
-      setStatus("Guardado");
+      setStatus(t("saved"));
     } catch (e) {
       console.error(e);
-      setStatus("Error al guardar");
+      setStatus(t("saveError"));
     }
   }, []);
 
@@ -240,6 +243,15 @@ export default function App() {
         if (typeof s.autoCapitalize !== "boolean") s.autoCapitalize = true;
         if (typeof s.guideSeen !== "boolean") s.guideSeen = false;
         if (typeof s.grandmaAlmanac !== "boolean") s.grandmaAlmanac = false;
+        if (s.uiLanguage !== "es" && s.uiLanguage !== "en") s.uiLanguage = "auto";
+        try {
+          setOsLanguage(await api.systemLanguage());
+        } catch {
+          /* navigator fallback already in i18n */
+        }
+        setUiPref(s.uiLanguage);
+        document.documentElement.lang = s.uiLanguage === "auto" ? (await api.systemLanguage().catch(() => "en")) : s.uiLanguage;
+        setLangTick((n) => n + 1);
         let settingsDirty = false;
         if (!s.grandmaAlmanac && s.themeId === GRANDMA_THEME_ID) {
           s.themeId = "minimal";
@@ -268,7 +280,7 @@ export default function App() {
         setMobileDay(DAY_ORDER[jsDay === 0 ? 6 : jsDay - 1]);
       } catch (e) {
         console.error(e);
-        setBootError("No se pudo abrir DayFlow");
+        setBootError(t("bootError"));
       }
     })();
   }, []);
@@ -431,7 +443,7 @@ export default function App() {
       applyingHistory.current = true;
       setWeek(prev);
       applyingHistory.current = false;
-      setStatus("Deshacer");
+      setStatus(t("undo"));
       return;
     }
     if (view === "month" && monthRef.current) {
@@ -440,7 +452,7 @@ export default function App() {
       applyingHistory.current = true;
       setMonth(prev);
       applyingHistory.current = false;
-      setStatus("Deshacer");
+      setStatus(t("undo"));
     }
   }, [view, weekHistory, monthHistory]);
 
@@ -451,7 +463,7 @@ export default function App() {
       applyingHistory.current = true;
       setWeek(next);
       applyingHistory.current = false;
-      setStatus("Rehacer");
+      setStatus(t("redo"));
       return;
     }
     if (view === "month" && monthRef.current) {
@@ -460,7 +472,7 @@ export default function App() {
       applyingHistory.current = true;
       setMonth(next);
       applyingHistory.current = false;
-      setStatus("Rehacer");
+      setStatus(t("redo"));
     }
   }, [view, weekHistory, monthHistory]);
 
@@ -600,13 +612,17 @@ export default function App() {
   const persistSettings = async (next: Settings) => {
     const prev = settingsRef.current;
     setSettings(next);
+    setUiPref(next.uiLanguage);
+    setLangTick((n) => n + 1);
     try {
       await api.saveSettings(next);
-      setStatus("Ajustes guardados");
+      setStatus(t("settingsSaved"));
     } catch (e) {
       console.error(e);
       if (prev) setSettings(prev);
-      setStatus("Error ajustes");
+      setUiPref(prev?.uiLanguage);
+      setLangTick((n) => n + 1);
+      setStatus(t("settingsError"));
       bumpChrome();
       return;
     }
@@ -638,7 +654,7 @@ export default function App() {
       bumpChrome();
     } catch (e) {
       console.error(e);
-      setStatus("No se pudo cambiar de semana");
+      setStatus(t("weekError"));
       bumpChrome();
     }
   };
@@ -656,7 +672,7 @@ export default function App() {
       bumpChrome();
     } catch (e) {
       console.error(e);
-      setStatus("No se pudo cambiar de mes");
+      setStatus(t("monthError"));
       bumpChrome();
     }
   };
@@ -664,17 +680,15 @@ export default function App() {
   const clearBoard = () => {
     if (grandmaMode) return;
     const ok = window.confirm(
-      view === "week"
-        ? "¿Limpiar toda la pizarra de esta semana (textos y trazos)?"
-        : "¿Limpiar todo el almanaque de este mes (notas y trazos)?",
+      view === "week" ? t("clearWeek") : t("clearMonth"),
     );
     if (!ok) return;
     if (view === "week" && weekRef.current) {
       commitWeek(emptyWeekLike(weekRef.current));
-      setStatus("Pizarra limpia");
+      setStatus(t("weekCleared"));
     } else if (view === "month" && monthRef.current) {
       commitMonth(emptyMonthLike(monthRef.current));
-      setStatus("Mes limpio");
+      setStatus(t("monthCleared"));
     }
     bumpChrome();
   };
@@ -682,24 +696,24 @@ export default function App() {
   const importWeekPlan = async () => {
     if (grandmaMode) return;
     if (view !== "week") {
-      setStatus("Cambiá a vista Semana para importar");
+      setStatus(t("importWeekNeedWeek"));
       bumpChrome();
       return;
     }
     try {
-      setStatus("Importando…");
+      setStatus(t("importing"));
       const plan = await api.importWeekDialog(weekId);
       if (!plan) {
-        setStatus("Importación cancelada");
+        setStatus(t("importCancelled"));
         bumpChrome();
         return;
       }
       commitWeek(plan, true);
-      setStatus("Plan de la semana importado");
+      setStatus(t("importOk"));
       bumpChrome();
     } catch (err) {
       console.error(err);
-      setStatus("No se pudo importar el archivo");
+      setStatus(t("importFail"));
       bumpChrome();
     }
   };
@@ -792,7 +806,7 @@ export default function App() {
   if (!ready || !settings || !week || !month) {
     return (
       <div className="boot">
-        <p>Cargando DayFlow…</p>
+        <p>{t("loading")}</p>
       </div>
     );
   }
@@ -816,12 +830,12 @@ export default function App() {
   const drawArmed = mobile ? drawMode : drawMode || panelOpen;
   const toolLabel =
     drawTool === "marker"
-      ? "Fibrón"
+      ? t("marker")
       : drawTool === "whiteboard"
-        ? "Marcador"
+        ? t("whiteboard")
         : drawTool === "pencil"
-          ? "Lápiz"
-          : "Borrador";
+          ? t("pencil")
+          : t("eraser");
 
   return (
     <div className={`viewport${mobile ? " viewport--mobile" : ""}${grandmaMode ? " viewport--grandma" : ""}`}>
@@ -840,7 +854,7 @@ export default function App() {
         <div
           className={`app-shell app-shell--sticky${mobile ? " app-shell--mobile" : ""}`}
         >
-      {!mobile && <div className="drag-strip" title="Arrastrar DayFlow" />}
+      {!mobile && <div className="drag-strip" title={t("drag")} />}
 
       <div
         ref={chromeRef}
@@ -861,7 +875,7 @@ export default function App() {
             type="button"
             className={`fibron-btn${drawMode ? " active" : ""}${panelOpen ? " open" : ""}`}
             onClick={togglePanel}
-            title="Herramientas y opciones (Ctrl+,)"
+            title={t("tools")}
             aria-expanded={panelOpen}
             aria-controls="dayflow-panel"
           >
@@ -877,7 +891,7 @@ export default function App() {
               if (drawMode) persistDraw(drawTool, false);
               else enableDraw(drawTool);
             }}
-            title={drawMode ? "Dejar de dibujar" : "Empezar a dibujar"}
+            title={drawMode ? t("drawStop") : t("drawStart")}
             aria-pressed={drawMode}
           >
             {drawMode ? "ON" : "OFF"}
@@ -887,21 +901,21 @@ export default function App() {
             className="chrome-status"
             role="status"
             aria-live="polite"
-            title="Estado del guardado y de las acciones"
+            title={t("statusTitle")}
           >
             {status}
           </span>
 
           {desktopApp && (
             <>
-              <button type="button" className="win-btn" onClick={() => void windowMinimise()} title="Minimizar">
+              <button type="button" className="win-btn" onClick={() => void windowMinimise()} title={t("minimise")}>
                 −
               </button>
               <button
                 type="button"
                 className="win-btn win-btn--close"
                 onClick={() => void hideToTray()}
-                title="Cerrar a la bandeja"
+                title={t("closeTray")}
               >
                 ×
               </button>
@@ -914,54 +928,54 @@ export default function App() {
             id="dayflow-panel"
             className="chrome-panel"
             role="region"
-            aria-label="Herramientas y opciones"
+            aria-label={t("panelAria")}
             style={{ ["--wails-draggable" as string]: "no-drag" }}
           >
             <div className="panel-row panel-row--tools">
-              <span className="panel-label">Herramienta</span>
+              <span className="panel-label">{t("tool")}</span>
               <div className="seg seg--tools">
                 <button
                   type="button"
                   className={drawTool === "marker" && drawMode ? "active" : ""}
                   onClick={() => enableDraw("marker")}
-                  title="Fibrón: pasar encima oscurece solo el cruce"
+                  title={t("markerHint")}
                   aria-pressed={drawTool === "marker" && drawMode}
                 >
-                  Fibrón
+                  {t("marker")}
                 </button>
                 <button
                   type="button"
                   className={drawTool === "whiteboard" && drawMode ? "active" : ""}
                   onClick={() => enableDraw("whiteboard")}
-                  title="Marcador de pizarra: negro, se borra fácil"
+                  title={t("whiteboardHint")}
                   aria-pressed={drawTool === "whiteboard" && drawMode}
                 >
-                  Marcador
+                  {t("whiteboard")}
                 </button>
                 <button
                   type="button"
                   className={drawTool === "pencil" && drawMode ? "active" : ""}
                   onClick={() => enableDraw("pencil")}
-                  title="Lápiz: gris oscuro, trazo fino"
+                  title={t("pencilHint")}
                   aria-pressed={drawTool === "pencil" && drawMode}
                 >
-                  Lápiz
+                  {t("pencil")}
                 </button>
                 <button
                   type="button"
                   className={drawTool === "eraser" && drawMode ? "active" : ""}
                   onClick={() => enableDraw("eraser")}
-                  title="Borrador: paño grande en el marcador; más justo en fibrón y lápiz"
+                  title={t("eraserHint")}
                   aria-pressed={drawTool === "eraser" && drawMode}
                 >
-                  Borrador
+                  {t("eraser")}
                 </button>
               </div>
             </div>
 
             {drawTool === "marker" && (
               <div className="panel-row">
-                <span className="panel-label">Color</span>
+                <span className="panel-label">{t("color")}</span>
                 <div className="swatch-row">
                   {MARKER_SWATCHES.map((s) => (
                     <button
@@ -969,8 +983,8 @@ export default function App() {
                       type="button"
                       className={`swatch${settings.markerColor === s.id ? " selected" : ""}`}
                       style={{ background: paletteHex(settings, s.id) }}
-                      title={s.id === "black" ? "Negro (fijo)" : `${s.label}: doble clic para personalizar`}
-                      aria-label={s.label}
+                      title={s.id === "black" ? t("blackFixed") : `${t(s.labelKey)}: ${t("customizeColor")}`}
+                      aria-label={t(s.labelKey)}
                       onClick={() => void persistSettings({ ...settings, markerColor: s.id })}
                       onDoubleClick={() => {
                         if (s.id === "black") return;
@@ -982,8 +996,8 @@ export default function App() {
                   <button
                     type="button"
                     className="swatch swatch--wheel"
-                    title="Selector de colores: pinea el tono en el color elegido (el negro no cambia)"
-                    aria-label="Selector de colores"
+                    title={t("colorPickerHint")}
+                    aria-label={t("colorPicker")}
                     onClick={() => colorInputRef.current?.click()}
                   />
                   <input
@@ -992,7 +1006,7 @@ export default function App() {
                     type="color"
                     value={markerColor === "black" ? paletteHex(settings, "red") : markerInk}
                     onChange={(e) => pinSlotColor(e.target.value)}
-                    aria-label="Elegir color del fibrón"
+                    aria-label={t("pickInk")}
                   />
                 </div>
               </div>
@@ -1000,7 +1014,7 @@ export default function App() {
 
             {mobile && view === "week" && (
               <div className="panel-row">
-                <span className="panel-label">Ver</span>
+                <span className="panel-label">{t("view")}</span>
                 <div className="seg">
                   <button
                     type="button"
@@ -1008,7 +1022,7 @@ export default function App() {
                     onClick={() => setMobilePane("day")}
                     aria-pressed={mobilePane === "day"}
                   >
-                    Día
+                    {t("day")}
                   </button>
                   <button
                     type="button"
@@ -1016,14 +1030,14 @@ export default function App() {
                     onClick={() => setMobilePane("section")}
                     aria-pressed={mobilePane === "section"}
                   >
-                    Sección
+                    {t("section")}
                   </button>
                 </div>
               </div>
             )}
             {mobile && view === "month" && (
               <div className="panel-row">
-                <span className="panel-label">Ver</span>
+                <span className="panel-label">{t("view")}</span>
                 <div className="seg">
                   <button
                     type="button"
@@ -1031,7 +1045,7 @@ export default function App() {
                     onClick={() => setMobilePane("day")}
                     aria-pressed={mobilePane === "day"}
                   >
-                    Día
+                    {t("day")}
                   </button>
                   <button
                     type="button"
@@ -1039,60 +1053,60 @@ export default function App() {
                     onClick={() => setMobilePane("section")}
                     aria-pressed={mobilePane === "section"}
                   >
-                    Margen
+                    {t("margin")}
                   </button>
                 </div>
               </div>
             )}
 
             <div className="panel-row">
-              <span className="panel-label">Vista</span>
+              <span className="panel-label">{t("viewMode")}</span>
               <div className="seg">
                 <button
                   type="button"
                   className={view === "week" ? "active" : ""}
                   onClick={() => setViewAndPersist("week")}
-                  title="Pizarra semanal: días, metas y notas (Ctrl+1)"
+                  title={t("weekHint")}
                   aria-pressed={view === "week"}
                   disabled={grandmaMode}
                 >
-                  Semana
+                  {t("week")}
                 </button>
                 <button
                   type="button"
                   className={view === "month" ? "active" : ""}
                   onClick={() => setViewAndPersist("month")}
-                  title="Almanaque del mes y notas en el margen (Ctrl+2)"
+                  title={t("monthHint")}
                   aria-pressed={view === "month"}
                   disabled={grandmaMode}
                 >
-                  Mes
+                  {t("month")}
                 </button>
               </div>
             </div>
 
             <div className="panel-row">
-              <span className="panel-label">{view === "week" ? "Semana" : "Mes"}</span>
+              <span className="panel-label">{view === "week" ? t("week") : t("month")}</span>
               <div className="chrome-nav">
                 {view === "week" ? (
                   <>
                     <button
                       type="button"
                       onClick={() => void goWeek(-1)}
-                      aria-label="Anterior"
-                      title="Semana anterior"
+                      aria-label={t("prev")}
+                      title={t("prevWeek")}
                       disabled={grandmaMode}
                     >
                       ‹
                     </button>
-                    <span className="chrome-id" title="Semana ISO actual (lunes a domingo)">
+                    <span className="chrome-id" title={t("weekId")}>
                       {weekId}
                     </span>
                     <button
                       type="button"
                       onClick={() => void goWeek(1)}
-                      aria-label="Siguiente"
-                      title="Semana siguiente"
+                      aria-label={t("next")}
+                      title={t("nextWeek")}
                       disabled={grandmaMode}
                     >
                       ›
@@ -1103,20 +1117,20 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => void goMonth(-1)}
-                      aria-label="Anterior"
-                      title="Mes anterior"
+                      aria-label={t("prev")}
+                      title={t("prevMonth")}
                       disabled={grandmaMode}
                     >
                       ‹
                     </button>
-                    <span className="chrome-id" title="Mes visible">
+                    <span className="chrome-id" title={t("monthId")}>
                       {monthId}
                     </span>
                     <button
                       type="button"
                       onClick={() => void goMonth(1)}
-                      aria-label="Siguiente"
-                      title="Mes siguiente"
+                      aria-label={t("next")}
+                      title={t("nextMonth")}
                       disabled={grandmaMode}
                     >
                       ›
@@ -1127,7 +1141,7 @@ export default function App() {
             </div>
 
             <div className="panel-row panel-row--theme">
-              <span className="panel-label">Tema</span>
+              <span className="panel-label">{t("theme")}</span>
               <ThemePicker
                 themes={visibleThemes}
                 value={settings.themeId}
@@ -1137,84 +1151,97 @@ export default function App() {
 
             <label
               className="panel-row panel-check"
-              title="Suena un clic al apoyar el fibrón o el lápiz"
+              title={t("soundHint")}
             >
               <input
                 type="checkbox"
                 checked={settings.soundEnabled}
                 onChange={(e) => void persistSettings({ ...settings, soundEnabled: e.target.checked })}
               />
-              Sonido de tapita
+              {t("sound")}
             </label>
 
             <label
               className="panel-row panel-check"
-              title="Pone en mayúscula la primera letra de cada renglón"
+              title={t("capitalizeHint")}
             >
               <input
                 type="checkbox"
                 checked={settings.autoCapitalize !== false}
                 onChange={(e) => void persistSettings({ ...settings, autoCapitalize: e.target.checked })}
               />
-              Autocapitalizar al escribir
+              {t("capitalize")}
             </label>
+
+            <div className="panel-row">
+              <span className="panel-label">{t("language")}</span>
+              <div className="seg">
+                {(["auto", "es", "en"] as const).map((code) => (
+                  <button
+                    key={code}
+                    type="button"
+                    className={(settings.uiLanguage || "auto") === code ? "active" : ""}
+                    onClick={() => void persistSettings({ ...settings, uiLanguage: code })}
+                    aria-pressed={(settings.uiLanguage || "auto") === code}
+                  >
+                    {code === "auto" ? t("langAuto") : code.toUpperCase()}
+                  </button>
+                ))}
+              </div>
+            </div>
 
             <div className="panel-row panel-actions">
               <button
                 type="button"
                 className="action-btn"
                 onClick={openHelp}
-                title="Abrir, escribir, importar y atajos"
+                title={t("helpHint")}
               >
-                Ayuda
+                {t("help")}
               </button>
               <button
                 type="button"
                 className="action-btn"
                 onClick={openAbout}
-                title="Desarrollador, Discord y GitHub"
+                title={t("aboutHint")}
               >
-                Acerca de…
+                {t("about")}
               </button>
               <button
                 type="button"
                 className="action-btn"
                 onClick={() => void importWeekPlan()}
-                title={
-                  view === "week"
-                    ? "Cargar un .csv o .xlsx: pisa el texto de esta semana y deja los trazos"
-                    : "Cambiá a vista Semana para importar"
-                }
+                title={view === "week" ? t("importWeekHint") : t("importWeekNeedWeek")}
                 disabled={view !== "week" || grandmaMode}
               >
-                Adjuntar plan de la semana…
+                {t("importWeek")}
               </button>
               <button
                 type="button"
                 className="action-btn"
                 onClick={doUndo}
-                title="Ctrl+Z — solo trazos y limpiar (el texto usa deshacer del campo)"
+                title={t("undoHint")}
                 disabled={grandmaMode}
               >
-                Deshacer
+                {t("undo")}
               </button>
               <button
                 type="button"
                 className="action-btn"
                 onClick={doRedo}
-                title="Ctrl+Y — solo trazos y limpiar"
+                title={t("redoHint")}
                 disabled={grandmaMode}
               >
-                Rehacer
+                {t("redo")}
               </button>
               <button
                 type="button"
                 className="action-btn action-btn--danger"
                 onClick={clearBoard}
-                title="Borra textos y trazos de esta vista; pide confirmación"
+                title={t("clearHint")}
                 disabled={grandmaMode}
               >
-                Limpiar todo
+                {t("clearAll")}
               </button>
             </div>
           </div>

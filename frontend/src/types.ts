@@ -108,6 +108,8 @@ export type Settings = {
   drawMode?: boolean;
   /** Easter egg: muestra el tema del almanaque de la abuela. */
   grandmaAlmanac?: boolean;
+  /** Idioma de la UI: auto | es | en. Default: auto. */
+  uiLanguage?: "auto" | "es" | "en" | string;
 };
 
 export type ThemeInfo = {

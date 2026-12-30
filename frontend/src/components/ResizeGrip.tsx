@@ -1,4 +1,5 @@
 import { useRef, type PointerEvent as ReactPointerEvent } from "react";
+import { t } from "../i18n";
 
 const MIN_W = 720;
 const MIN_H = 480;
@@ -49,7 +50,7 @@ export function ResizeGrip({ onResizeEnd }: { onResizeEnd?: (w: number, h: numbe
   return (
     <div
       className="resize-grip"
-      title="Redimensionar"
+      title={t("resize")}
       onPointerDown={(e) => void onPointerDown(e)}
       style={{ ["--wails-draggable" as string]: "no-drag" }}
     />

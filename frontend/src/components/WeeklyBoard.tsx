@@ -1,6 +1,7 @@
 import { memo, useCallback, useRef } from "react";
 import type { DayName, ThemeInfo, WeekPlan } from "../types";
-import { DAY_LABELS, DAY_ORDER } from "../types";
+import { DAY_ORDER } from "../types";
+import { t } from "../i18n";
 import { CheckList } from "./CheckList";
 import { RuledLines } from "./RuledLines";
 import { ThemeDecor, themeCornerArt } from "./ThemeDecor";
@@ -72,11 +73,11 @@ const DayColumn = memo(function DayColumn({
     <section className={colClass || "day-col"}>
       {variant === "badge" ? (
         <h2 className="day-badge" style={{ background: LLAMA_DAY_COLORS[day] }}>
-          {DAY_LABELS[day]}
+          {t(`day_${day}`).toUpperCase()}
         </h2>
       ) : (
         <h2 className={variant === "serif" ? "day-label day-label--serif" : "day-label"}>
-          {DAY_LABELS[day]}
+          {t(`day_${day}`).toUpperCase()}
         </h2>
       )}
       <RuledLines
@@ -139,7 +140,7 @@ export function WeeklyBoard({ plan, theme, onChange, autoCapitalize = true }: Pr
       <div className={`board board--botanical theme-${theme.id}`}>
         <header className="board-header board-header--botanical">
           <ThemeDecor themeId={theme.id} />
-          <h1 className="board-title board-title--left">Planner Semanal</h1>
+          <h1 className="board-title board-title--left">{t("boardTitle")}</h1>
         </header>
         <div className="botanical-grid">
           <div className="botanical-weekdays">
@@ -172,7 +173,7 @@ export function WeeklyBoard({ plan, theme, onChange, autoCapitalize = true }: Pr
         </div>
         <div className="botanical-bottom">
           <section>
-            <h3 className="script-label">No te olvides:</h3>
+            <h3 className="script-label">{t("dontForget")}</h3>
             <CheckList
               autoCapitalize={autoCapitalize}
               items={plan.dontForget}
@@ -180,7 +181,7 @@ export function WeeklyBoard({ plan, theme, onChange, autoCapitalize = true }: Pr
             />
           </section>
           <section>
-            <h3 className="script-label">Notas:</h3>
+            <h3 className="script-label">{t("notes")}</h3>
             <RuledLines autoCapitalize={autoCapitalize} values={plan.notes} onChange={setNotes} />
           </section>
         </div>
@@ -209,7 +210,7 @@ export function WeeklyBoard({ plan, theme, onChange, autoCapitalize = true }: Pr
           ))}
         </div>
         <section className="shopping-block">
-          <h3 className="block-banner block-banner--green">DEBO COMPRAR!</h3>
+          <h3 className="block-banner block-banner--green">{t("shoppingBanner")}</h3>
           <div className="shopping-cols">
             {[0, 1, 2].map((col) => (
               <CheckList
@@ -237,19 +238,19 @@ export function WeeklyBoard({ plan, theme, onChange, autoCapitalize = true }: Pr
       >
         {theme.id === "dogs2" ? (
           <>
-            <h1 className="board-title board-title--left">Mis planes para esta semana</h1>
+            <h1 className="board-title board-title--left">{t("weekPlans")}</h1>
             <ThemeDecor themeId={theme.id} />
           </>
         ) : theme.id === "unicorn" ? (
           <>
             <img className="decor-unicorn-rainbow" src={unicornRainbow} alt="" />
-            <h1 className="board-title">Mis planes para esta semana</h1>
+            <h1 className="board-title">{t("weekPlans")}</h1>
             <img className="decor-unicorn-hero" src={unicornHero} alt="" />
           </>
         ) : (
           <>
             <ThemeDecor themeId={theme.id} />
-            <h1 className="board-title">Mis planes para esta semana</h1>
+            <h1 className="board-title">{t("weekPlans")}</h1>
           </>
         )}
       </header>
@@ -269,7 +270,7 @@ export function WeeklyBoard({ plan, theme, onChange, autoCapitalize = true }: Pr
           ))}
         </div>
         <aside className="important-col">
-          <div className="sticky-label">IMPORTANTE</div>
+          <div className="sticky-label">{t("importantBanner")}</div>
           <RuledLines
             autoCapitalize={autoCapitalize}
             values={plan.important}
@@ -281,15 +282,15 @@ export function WeeklyBoard({ plan, theme, onChange, autoCapitalize = true }: Pr
 
       <div className="board-bottom">
         <section className="bottom-block">
-          <div className="sticky-label sticky-label--sm">DE ESTA SEMANA NO PASA!!!</div>
+          <div className="sticky-label sticky-label--sm">{t("mustDoBanner")}</div>
           <RuledLines autoCapitalize={autoCapitalize} values={plan.mustDo} onChange={setMustDo} />
         </section>
         <section className="bottom-block">
-          <div className="block-banner">METAS SEMANALES</div>
+          <div className="block-banner">{t("goalsBanner")}</div>
           <CheckList autoCapitalize={autoCapitalize} items={plan.goals} onChange={setGoals} />
         </section>
         <section className="bottom-block">
-          <div className="sticky-label sticky-label--sm">CUMPLEAÑOS!!!</div>
+          <div className="sticky-label sticky-label--sm">{t("birthdaysBanner")}</div>
           <RuledLines
             autoCapitalize={autoCapitalize}
             values={plan.birthdays}

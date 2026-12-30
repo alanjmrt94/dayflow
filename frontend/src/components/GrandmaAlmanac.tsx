@@ -7,6 +7,7 @@ import {
   moonPhase,
   WEEKDAY_NAMES,
 } from "../grandmaAlmanac";
+import { t } from "../i18n";
 
 type Props = {
   onWriteAttempt: () => void;
@@ -103,7 +104,7 @@ export function GrandmaAlmanac({ onWriteAttempt }: Props) {
         onWriteAttempt();
       }}
     >
-      <article className="grandma-sheet" aria-label="Almanaque de papel de la abuela">
+      <article className="grandma-sheet" aria-label={t("grandmaSheet")}>
         <header className="grandma-head">
           <h1>{MONTH_NAMES[period.month]}</h1>
           <strong>{period.year}</strong>
