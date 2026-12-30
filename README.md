@@ -4,7 +4,7 @@
 
 # DayFlow
 
-**v1.9.0** · Open source · [Español](README-es.md) · [What's new](CHANGELOG.md) · [Downloads](https://github.com/alanjmrt94/dayflow/releases)  
+**v1.9.1** · Open source · [Español](README-es.md) · [What's new](CHANGELOG.md) · [Downloads](https://github.com/alanjmrt94/dayflow/releases)  
 by [alanjmrt94](https://github.com/alanjmrt94) · Launchpad: [~alanjmrt94](https://launchpad.net/~alanjmrt94) · PPA: [ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools) · License [MIT](LICENSE)
 
 The **digital fridge almanac**: the family board that used to live on the refrigerator door — themed weeks, a month at a glance, margin notes, and marker ink.
@@ -15,8 +15,9 @@ The UI ships Spanish and English. Default language is **Auto (system)**. Change 
 
 ## What's new
 
-The current working version is **1.9.0**. Summary:
+The current working version is **1.9.1**. Summary:
 
+- Windows CI compiles again: frontend from the repo root, and UI language via `x/sys`
 - Line items with ids, drag between days, week templates, week export, month and ICS import
 - Several local homes; birthdays with a date that return every year
 - Local stickers and fridge mode
@@ -45,7 +46,7 @@ The current working version is **1.9.0**. Summary:
 
 Each version is listed in the [changelog](CHANGELOG.md).
 
-The latest GitHub Release is **v1.9.0**.
+The latest GitHub Release is **v1.7.9**.
 
 ## Download and install
 
@@ -228,7 +229,7 @@ DAYFLOW_WEBKIT_SAFE=1 dayflow
 
 ### Versioning
 
-SemVer **`vMAJOR.MINOR.PATCH`**. A new feature bumps MINOR and resets PATCH to 0; a bug, fix or improvement bumps PATCH. MAJOR only on request or a large redesign. This version is **v1.9.0**.
+SemVer **`vMAJOR.MINOR.PATCH`**. A new feature bumps MINOR and resets PATCH to 0; a bug, fix or improvement bumps PATCH. MAJOR only on request or a large redesign. This version is **v1.9.1**.
 
 ### Git
 
@@ -267,7 +268,7 @@ make tidy && make test && make build
 
 ### Roadmap
 
-1. Released **1.9.0**: line ids, profiles, templates, export, month import, ICS, stickers, fridge mode and store recipes
+1. **1.9.1**: Windows CI compile fix. **1.9.0**: line ids, profiles, templates, export, month import, ICS, stickers, fridge mode and store recipes
 2. Flatpak, Snap, AppImageHub and Microsoft Store recipes: no store submit yet
 3. Real Mac smoke · Windows x86 smoke · SignPath when the project is accepted
 

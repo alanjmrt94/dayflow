@@ -4,7 +4,7 @@
 
 # DayFlow
 
-**v1.9.0** · Open source · [English](README.md) · [Novedades](CHANGELOG.md) · [Descargas](https://github.com/alanjmrt94/dayflow/releases)  
+**v1.9.1** · Open source · [English](README.md) · [Novedades](CHANGELOG.md) · [Descargas](https://github.com/alanjmrt94/dayflow/releases)  
 por [alanjmrt94](https://github.com/alanjmrt94) · Launchpad: [~alanjmrt94](https://launchpad.net/~alanjmrt94) · PPA: [ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools) · Licencia [MIT](LICENSE)
 
 El **almanaque digital de heladera**: la pizarra familiar de la puerta del refrigerador — semanas con tema, el mes de un vistazo, notas al margen y trazo de fibrón.
@@ -15,8 +15,9 @@ La UI trae español e inglés. El idioma por defecto es **Auto (sistema)**. Se c
 
 ## Novedades
 
-La última versión de trabajo es **1.9.0**. Resumen:
+La última versión de trabajo es **1.9.1**. Resumen:
 
+- El CI de Windows vuelve a compilar: frontend desde la raíz e idioma de UI con `x/sys`
 - Renglones con id, arrastre entre días, plantillas, exportar semana, importar mes e ICS
 - Varios hogares locales; cumpleaños con fecha que vuelven cada año
 - Stickers locales y modo heladera
@@ -45,7 +46,7 @@ La última versión de trabajo es **1.9.0**. Resumen:
 
 El detalle de cada versión está en el [changelog](CHANGELOG.md).
 
-La última publicada en GitHub es **v1.9.0**.
+La última publicada en GitHub es **v1.7.9**.
 
 ## Descargar e instalar
 
@@ -228,7 +229,7 @@ DAYFLOW_WEBKIT_SAFE=1 dayflow
 
 ### Versionado
 
-SemVer **`vMAJOR.MINOR.PATCH`**. Feature nueva sube MINOR y pone PATCH en 0; bug, corrección o mejora sube PATCH. MAJOR solo a pedido o rediseño grande. Esta versión es **v1.9.0**.
+SemVer **`vMAJOR.MINOR.PATCH`**. Feature nueva sube MINOR y pone PATCH en 0; bug, corrección o mejora sube PATCH. MAJOR solo a pedido o rediseño grande. Esta versión es **v1.9.1**.
 
 ### Git
 
@@ -267,7 +268,7 @@ make tidy && make test && make build
 
 ### Roadmap
 
-1. Publicado **1.9.0**: ítems con id, perfiles, plantillas, export, mes, ICS, stickers, modo heladera y recetas de tiendas
+1. **1.9.1**: arreglo del compile Windows en CI. **1.9.0**: ítems con id, perfiles, plantillas, export, mes, ICS, stickers, modo heladera y recetas de tiendas
 2. Recetas Flatpak, Snap, AppImageHub y Microsoft Store: sin submit a las tiendas
 3. Smoke macOS en Mac real · smoke Windows x86 · SignPath cuando acepten el proyecto
 

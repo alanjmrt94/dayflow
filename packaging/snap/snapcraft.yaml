@@ -1,7 +1,7 @@
 # Receta local Snap. No publicar en la Snap Store sin pedido explícito.
 name: dayflow
 base: core22
-version: "1.9.0"
+version: "1.9.1"
 summary: Almanaque digital de heladera
 description: |
   DayFlow es la pizarra de la puerta de la heladera: semana con tema,
