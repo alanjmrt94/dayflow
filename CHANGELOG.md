@@ -2,6 +2,15 @@
 
 Novedades y cambios de DayFlow, de la versión más reciente a la más antigua.
 
+## [1.9.2] — 2026-12-30
+
+Mejora de CI y docs de la release publicada.
+
+### Cambiado
+
+- README: la última GitHub Release apunta a la versión actual.
+- CI: acciones `setup-go`, `setup-node`, artefactos y `action-gh-release` pineadas a SHA.
+
 ## [1.9.1] — 2026-12-30
 
 Corrección del compile Windows en CI.

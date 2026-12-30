@@ -1,3 +1,10 @@
+dayflow (1.9.2-1) resolute; urgency=medium
+
+  * Pin GitHub Actions to commit SHAs.
+  * Point README latest-release notes at the published version.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Wed, 30 Dec 2026 21:00:00 -0300
+
 dayflow (1.9.1-1) resolute; urgency=medium
 
   * Detect the Windows UI language with GetUserPreferredUILanguages.
