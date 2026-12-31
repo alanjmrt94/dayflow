@@ -97,7 +97,7 @@ install-system: go-build
 		$(DESTDIR)$(PREFIX)/share/applications/dayflow.desktop
 	install -m 644 build/appicon.png \
 		$(DESTDIR)$(PREFIX)/share/icons/hicolor/256x256/apps/dayflow.png
-	install -m 644 README.md README-es.md LICENSE CHANGELOG.md \
+	install -m 644 README.md README-es.md LICENSE CHANGELOG.md CHANGELOG-es.md \
 		$(DESTDIR)$(PREFIX)/share/doc/$(PACKAGE_NAME)/ 2>/dev/null || true
 
 gather-dist:

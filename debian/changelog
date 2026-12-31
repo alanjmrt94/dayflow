@@ -1,3 +1,11 @@
+dayflow (1.9.3-1) resolute; urgency=medium
+
+  * Bundle linux-amd64 and linux-arm64 Go toolchains so the PPA can build arm64.
+  * Keep jammy, noble, resolute and stonking as the upload series.
+  * Catalog descriptions default to English, with Spanish desktop and AppStream complements.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Thu, 31 Dec 2026 11:15:00 -0300
+
 dayflow (1.9.2-1) resolute; urgency=medium
 
   * Pin GitHub Actions to commit SHAs.

@@ -27,8 +27,7 @@ if [ "$#" -eq 0 ]; then
     dist/dayflow-386.exe \
     dist/dayflow-amd64-installer.exe \
     dist/dayflow-386-installer.exe \
-    dist/dayflow.exe
-  do
+    dist/dayflow.exe; do
     if [ -f "$cand" ]; then
       files+=("$cand")
     fi
@@ -93,7 +92,10 @@ else
   # Respaldo: osslsigncode con AUTHENTICODE_PFX (local o secretos de CI).
   sign_one() {
     local file="$1"
-    [ -f "$file" ] || { echo "No está $file" >&2; return 1; }
+    [ -f "$file" ] || {
+      echo "No está $file" >&2
+      return 1
+    }
     if command -v osslsigncode >/dev/null 2>&1; then
       passfile="$(mktemp)"
       chmod 600 "$passfile"

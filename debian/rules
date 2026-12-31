@@ -7,7 +7,15 @@ export GOCACHE := $(CURDIR)/.cache/go-build
 export GOPATH := $(CURDIR)/.gopath
 export GOTMPDIR := $(CURDIR)/.gotmp
 # Launchpad no tiene red: vendor + tarball de Go fuera del módulo.
+# El source trae linux-amd64 y linux-arm64; el builder elige según DEB_HOST_ARCH.
+ifeq ($(DEB_HOST_ARCH),)
+DEB_HOST_ARCH := $(shell dpkg-architecture -qDEB_HOST_ARCH 2>/dev/null || true)
+endif
+ifeq ($(DEB_HOST_ARCH),arm64)
+TOOLCHAIN_TAR := $(CURDIR)/build/ppa-go.linux-arm64.tar.gz
+else
 TOOLCHAIN_TAR := $(CURDIR)/build/ppa-go.linux-amd64.tar.gz
+endif
 TOOLCHAIN_DIR := /tmp/dayflow-ppa-go
 export PATH := $(PATH):$(GOPATH)/bin
 export GOTOOLCHAIN := local

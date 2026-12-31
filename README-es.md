@@ -4,7 +4,7 @@
 
 # DayFlow
 
-**v1.9.2** · Open source · [English](README.md) · [Novedades](CHANGELOG.md) · [Descargas](https://github.com/alanjmrt94/dayflow/releases)  
+**v1.9.3** · Open source · [English](README.md) · [Novedades](CHANGELOG-es.md) · [Descargas](https://github.com/alanjmrt94/dayflow/releases)  
 por [alanjmrt94](https://github.com/alanjmrt94) · Launchpad: [~alanjmrt94](https://launchpad.net/~alanjmrt94) · PPA: [ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools) · Licencia [MIT](LICENSE)
 
 El **almanaque digital de heladera**: la pizarra familiar de la puerta del refrigerador — semanas con tema, el mes de un vistazo, notas al margen y trazo de fibrón.
@@ -15,8 +15,10 @@ La UI trae español e inglés. El idioma por defecto es **Auto (sistema)**. Se c
 
 ## Novedades
 
-La última versión de trabajo es **1.9.2**. Resumen:
+La última versión de trabajo es **1.9.3**. Resumen:
 
+- El source del PPA incluye Go para amd64 y arm64, para que Launchpad pueda construir las dos arquitecturas
+- Las descripciones de catálogo quedan en inglés por defecto, con complemento en español en el desktop y AppStream
 - Las acciones de GitHub en CI quedan pineadas a SHA
 - El CI de Windows vuelve a compilar: frontend desde la raíz e idioma de UI con `x/sys`
 - Renglones con id, arrastre entre días, plantillas, exportar semana, importar mes e ICS
@@ -45,7 +47,7 @@ La última versión de trabajo es **1.9.2**. Resumen:
 - Menú **Ayuda** y **Acerca de…**
 - El fibrón oscurece solo el tramo que volvés a remarcar
 
-El detalle de cada versión está en el [changelog](CHANGELOG.md).
+El detalle de cada versión está en el [changelog](CHANGELOG-es.md).
 
 La última publicada en GitHub es **v1.9.2**.
 
@@ -152,7 +154,7 @@ En Windows y macOS se usa la misma carpeta bajo el usuario (`~/.config/dayflow/`
 
 ## Changelog
 
-Todas las versiones, cambios y correcciones: **[CHANGELOG.md](CHANGELOG.md)**.
+Todas las versiones, cambios y correcciones: **[CHANGELOG-es.md](CHANGELOG-es.md)**. Inglés: [CHANGELOG.md](CHANGELOG.md).
 
 ## Licencia
 
@@ -230,7 +232,7 @@ DAYFLOW_WEBKIT_SAFE=1 dayflow
 
 ### Versionado
 
-SemVer **`vMAJOR.MINOR.PATCH`**. Feature nueva sube MINOR y pone PATCH en 0; bug, corrección o mejora sube PATCH. MAJOR solo a pedido o rediseño grande. Esta versión es **v1.9.2**.
+SemVer **`vMAJOR.MINOR.PATCH`**. Feature nueva sube MINOR y pone PATCH en 0; bug, corrección o mejora sube PATCH. MAJOR solo a pedido o rediseño grande. Esta versión es **v1.9.3**.
 
 ### Git
 

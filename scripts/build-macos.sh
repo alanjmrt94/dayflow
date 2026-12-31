@@ -50,9 +50,9 @@ PY
 
 native_arch() {
   case "$(uname -m)" in
-    arm64|aarch64) echo arm64 ;;
-    x86_64|amd64) echo amd64 ;;
-    *) echo "amd64" ;;
+  arm64 | aarch64) echo arm64 ;;
+  x86_64 | amd64) echo amd64 ;;
+  *) echo "amd64" ;;
   esac
 }
 
@@ -77,8 +77,8 @@ for arch in $ARCHS; do
   QUIET="${QUIET:-1}"
   if [ "$QUIET" = "1" ]; then
     set +e
-    wails build -platform "darwin/${arch}" 2>&1 \
-      | grep -v -E 'sponsors/leaanthony|If Wails is useful|♥'
+    wails build -platform "darwin/${arch}" 2>&1 |
+      grep -v -E 'sponsors/leaanthony|If Wails is useful|♥'
     wails_status=${PIPESTATUS[0]}
     set -e
     if [ "$wails_status" -ne 0 ]; then

@@ -1,403 +1,416 @@
 # Changelog
 
-Novedades y cambios de DayFlow, de la versión más reciente a la más antigua.
+Spanish notes: [CHANGELOG-es.md](CHANGELOG-es.md).
+
+DayFlow news and changes, newest version first.
+
+## [1.9.3] — 2026-12-31
+
+PPA packaging for arm64. Not published yet.
+
+### Changed
+
+- The PPA source includes the Go toolchain `linux-amd64` and `linux-arm64`; the builder picks by architecture.
+- Local upload series: `jammy`, `noble`, `resolute`, `stonking`.
+- Catalog descriptions default to English (desktop, AppStream, Snap, MSIX, Wails). Spanish stays in `Comment[es]` / `xml:lang="es"`.
+- Release notes: English in `CHANGELOG.md`, Spanish in `CHANGELOG-es.md`.
 
 ## [1.9.2] — 2026-12-30
 
-Mejora de CI y docs de la release publicada.
+CI and docs improvement for the published release.
 
-### Cambiado
+### Changed
 
-- README: la última GitHub Release apunta a la versión actual.
-- CI: acciones `setup-go`, `setup-node`, artefactos y `action-gh-release` pineadas a SHA.
+- README: the latest GitHub Release points to the current version.
+- CI: `setup-go`, `setup-node`, artifacts and `action-gh-release` pinned to SHA.
 
 ## [1.9.1] — 2026-12-30
 
-Corrección del compile Windows en CI.
+Windows compile fix in CI.
 
-### Corregido
+### Fixed
 
-- El job Windows corre `npm ci` en un subshell y después `make frontend` desde la raíz.
-- El idioma de UI en Windows usa `GetUserPreferredUILanguages`; `GetUserDefaultUILanguage` no está en `golang.org/x/sys`.
+- The Windows job runs `npm ci` in a subshell and then `make frontend` from the repo root.
+- UI language on Windows uses `GetUserPreferredUILanguages`; `GetUserDefaultUILanguage` is not in `golang.org/x/sys`.
 
 ## [1.9.0] — 2026-12-30
 
-Planificación doméstica y higiene del store.
+Household planning and store hygiene.
 
-### Añadido
+### Added
 
-- Cada renglón tiene id; se puede arrastrar a otro día.
-- Plantillas de semana y exportar CSV/XLSX (inverso del import).
-- Importar plan del mes e ICS; traer un calendario https publicado.
-- Varios hogares locales; el panel elige y crea perfiles.
-- Cumpleaños con fecha se archivan y vuelven cada año; tilde por año.
-- Stickers locales y modo heladera (pantalla completa suave).
-- Recortes de referencia para gatos, perros y hojas botánicas.
-- Recetas Flatpak, Snap, AppImageHub y MSIX, sin publicar.
+- Each line has an id; it can be dragged to another day.
+- Week templates and CSV/XLSX export (inverse of import).
+- Import month plan and ICS; fetch a published https calendar.
+- Multiple local households; the panel picks and creates profiles.
+- Birthdays with a date are archived and return every year; check per year.
+- Local stickers and fridge mode (soft fullscreen).
+- Reference crops for cats, dogs and botanical leaves.
+- Flatpak, Snap, AppImageHub and MSIX recipes, unpublished.
 
-### Cambiado
+### Changed
 
-- Store JSON en `0600`, tmp único, respeta `XDG_CONFIG_HOME`.
-- `openExternal` solo abre `https://`.
-- Firma Windows usa TSA `https://timestamp.digicert.com`.
-- Makefile y docs pinean `wails@v2.16.0` y `npm ci`.
-- Un tag `v*` falla en CI si falta el PFX de Authenticode (no publica `.exe` sin firma).
-- CI: checkout pineado a SHA.
-- El clic del fibrón cambia de tono según el tema.
-- Deshacer también agrupa el texto de la pizarra.
+- JSON store in `0600`, unique tmp, honors `XDG_CONFIG_HOME`.
+- `openExternal` only opens `https://`.
+- Windows signing uses TSA `https://timestamp.digicert.com`.
+- Makefile and docs pin `wails@v2.16.0` and `npm ci`.
+- A `v*` tag fails in CI if the Authenticode PFX is missing (does not publish unsigned `.exe`).
+- CI: checkout pinned to SHA.
+- Marker click changes tone with the theme.
+- Undo also groups board text.
 
 ## [1.8.6] — 2026-12-28
 
-Sin publicar. CI con permisos mínimos.
+Unpublished. CI with least privilege.
 
-### Cambiado
+### Changed
 
-- Workflow: `permissions: contents: read` y checkout con `persist-credentials: false`.
+- Workflow: `permissions: contents: read` and checkout with `persist-credentials: false`.
 
 ## [1.8.5] — 2026-12-28
 
-Sin publicar. Serie PPA `stonking`.
+Unpublished. PPA series `stonking`.
 
-### Cambiado
+### Changed
 
-- Series de upload PPA: se suma `stonking`.
+- PPA upload series: add `stonking`.
 
 ## [1.8.4] — 2026-12-28
 
-Sin publicar. Hashes de descargas de empaquetado.
+Unpublished. Packaging download hashes.
 
-### Cambiado
+### Changed
 
-- `appimagetool` y el bootstrapper WebView2 se contrastan con SHA256 pineado.
+- `appimagetool` and the WebView2 bootstrapper are checked against a pinned SHA256.
 
 ## [1.8.3] — 2026-12-28
 
-Sin publicar. Firma Windows más cerrada.
+Unpublished. Tighter Windows signing.
 
-### Cambiado
+### Changed
 
-- La contraseña del PFX va a un temporal modo 600 (`osslsigncode -readpass`).
-- `sign-windows.sh` no asume `~/Projects/...`; hace falta `SHARED_KEYS` o `AUTHENTICODE_*`.
+- The PFX password goes to a mode-600 temp file (`osslsigncode -readpass`).
+- `sign-windows.sh` does not assume `~/Projects/...`; `SHARED_KEYS` or `AUTHENTICODE_*` is required.
 
 ## [1.8.2] — 2026-12-28
 
-Sin publicar. PFX del CI con permisos restrictivos.
+Unpublished. CI PFX with restrictive permissions.
 
-### Cambiado
+### Changed
 
-- El job Windows escribe el PFX con `umask 077`, `chmod 600` y lo borra al salir.
+- The Windows job writes the PFX with `umask 077`, `chmod 600` and deletes it on exit.
 
 ## [1.8.1] — 2026-12-28
 
-Sin publicar. El import de semana ya no expone la ruta cruda por Wails.
+Unpublished. Week import no longer exposes the raw path over Wails.
 
-### Cambiado
+### Changed
 
-- `ImportWeekFromFile` deja de exportarse; la UI usa `ImportWeekDialog`.
+- `ImportWeekFromFile` is no longer exported; the UI uses `ImportWeekDialog`.
 
 ## [1.8.0] — 2026-12-28
 
-Sin publicar. UI bilingüe.
+Unpublished. Bilingual UI.
 
-### Añadido
+### Added
 
-- Idioma de interfaz `auto|es|en` (menú, bandeja y textos). Default `auto` (locale del SO; si no es ES/EN → inglés).
+- UI language `auto|es|en` (menu, tray and texts). Default `auto` (OS locale; if not ES/EN → English).
 
 ## [1.7.10] — 2026-12-28
 
-Sin publicar. Los IDs de semana y mes se validan antes de tocar el disco.
+Unpublished. Week and month IDs are validated before touching disk.
 
-### Corregido
+### Fixed
 
-- Los IDs de semana y mes se validan (`YYYY-Www` / `YYYY-MM`) antes de armar rutas del store.
-- El CI no inyecta secretos Authenticode en jobs de `pull_request`.
+- Week and month IDs are validated (`YYYY-Www` / `YYYY-MM`) before building store paths.
+- CI does not inject Authenticode secrets in `pull_request` jobs.
 
-### Cambiado
+### Changed
 
-- El helper multi-serie del PPA queda local; el CI corre el sanitizer de docs.
+- The PPA multi-series helper stays local; CI runs the docs sanitizer.
 
 ## [1.7.9] — 2026-12-27
 
-Al dibujar, la barra se contrae igual que al escribir.
+While drawing, the bar contracts the same way as while typing.
 
-### Cambiado
+### Changed
 
-- Con el fibrón, el marcador, el lápiz o el borrador activos, la barra de menú se contrae a lo ancho y sigue al 50% transparente. Al acercar el mouse se agranda y se ve completa.
+- With marker, highlighter, pencil or eraser active, the menu bar contracts horizontally and stays 50% transparent. Approaching with the mouse enlarges it and shows it fully.
 
 ## [1.7.8] — 2026-12-27
 
-Sin publicar. Al escribir, la barra se contrae a lo ancho y se mantiene al 50%.
+Unpublished. While typing, the bar contracts horizontally and stays at 50%.
 
-### Corregido
+### Fixed
 
-- Mientras se escribe, la barra de menú se contrae en horizontal hasta ocupar poco espacio y sigue al 50% transparente. Al acercar el mouse se agranda y se ve completa.
+- While typing, the menu bar contracts horizontally until it takes little space and stays 50% transparent. Approaching with the mouse enlarges it and shows it fully.
 
 ## [1.7.7] — 2026-12-27
 
-Sin publicar. Acerca de muestra la versión de la app.
+Unpublished. About shows the app version.
 
-### Añadido
+### Added
 
-- El diálogo **Acerca de…** muestra la versión actual de DayFlow.
+- The **About…** dialog shows the current DayFlow version.
 
 ## [1.7.6] — 2026-12-27
 
-Sin publicar. Al escribir, la barra se achica y no vuelve a opaca.
+Unpublished. While typing, the bar shrinks and does not return to opaque.
 
-### Corregido
+### Fixed
 
-- Al escribir en un renglón, la barra se contrae y se mantiene al 50% transparente. Tab ya no la vuelve opaca. Al acercar el mouse, se agranda de nuevo.
+- When typing on a line, the bar contracts and stays 50% transparent. Tab no longer makes it opaque. Approaching with the mouse enlarges it again.
 
 ## [1.7.5] — 2026-12-27
 
-Sin publicar. Al escribir, la barra de menú se contrae y al acercar el mouse se agranda.
+Unpublished. While typing, the menu bar contracts and enlarges when the mouse approaches.
 
-### Cambiado
+### Changed
 
-- Mientras se escribe en un renglón, la barra de menú se minimiza con una animación de contracción. Al acercar el mouse, vuelve a su tamaño.
+- While typing on a line, the menu bar minimizes with a contract animation. Approaching with the mouse restores its size.
 
 ## [1.7.4] — 2026-12-27
 
-Sin publicar. La barra de menú sí queda al 50% en reposo.
+Unpublished. The menu bar does stay at 50% at rest.
 
-### Corregido
+### Fixed
 
-- Mover el mouse por la pizarra o dejar un botón con foco ya no mantiene la barra opaca. Tras unos segundos o al sacar el mouse, se ve al 50% transparente.
+- Moving the mouse over the board or leaving a button focused no longer keeps the bar opaque. After a few seconds or when the mouse leaves, it is 50% transparent.
 
 ## [1.7.3] — 2026-12-27
 
-Sin publicar. La barra de menú en reposo queda al 50% de opacidad.
+Unpublished. The menu bar at rest stays at 50% opacity.
 
-### Cambiado
+### Changed
 
-- Tras unos segundos o al desenfocar el mouse, la barra de menú se ve al 50% transparente y sigue usable. Al pasar el mouse o enfocarla vuelve a opaca.
+- After a few seconds or when the mouse unfocuses, the menu bar is 50% transparent and still usable. Hovering or focusing it returns it to opaque.
 
 ## [1.7.2] — 2026-12-27
 
-Sin publicar. El menú queda visible en el almanaque de la abuela.
+Unpublished. The menu stays visible on grandma’s almanac.
 
-### Corregido
+### Fixed
 
-- En **El almanaque de la abuela** el menú no se oculta y queda por encima del papel, para poder cambiar de tema y salir.
+- On **Grandma’s almanac** the menu does not hide and stays above the paper, so the theme can be changed and the app closed.
 
 ## [1.7.1] — 2026-12-27
 
-Sin publicar. Correcciones de arranque, guardado, dibujo y del almanaque de la abuela.
+Unpublished. Fixes for startup, save, drawing and grandma’s almanac.
 
-### Corregido
+### Fixed
 
-- Si falla la carga inicial, DayFlow muestra el error en lugar de quedarse en «Cargando…». Semana y mes se cargan antes de marcar la app lista.
-- Cambiar de semana o de mes ya no deja el id adelantado si falla la lectura del plan.
-- Si el guardado de ajustes falla, la pantalla vuelve al tema y a los valores anteriores.
-- En el navegador, una semana o un mes incompletos en `localStorage` se rellenan como en el escritorio.
-- El click derecho no pisa un trazo que todavía se está dibujando. Con Borrador, el click derecho usa el mismo paño que el click izquierdo.
-- El tema de la abuela bloquea importar, limpiar, deshacer y cambiar de semana o de mes. El mes y el año del papel se recalculan si la app queda abierta. Si el easter egg está apagado, no se guarda el tema oculto.
-- La bandeja espera hasta 1,5 s el flush del frontend al ocultar o salir.
+- If the initial load fails, DayFlow shows the error instead of staying on “Loading…”. Week and month load before marking the app ready.
+- Changing week or month no longer leaves the id ahead if reading the plan fails.
+- If saving settings fails, the screen returns to the previous theme and values.
+- In the browser, an incomplete week or month in `localStorage` is filled the same way as on desktop.
+- Right-click does not overwrite a stroke that is still being drawn. With Eraser, right-click uses the same cloth as left-click.
+- The grandma theme blocks import, clear, undo and changing week or month. The paper month and year are recalculated if the app stays open. If the easter egg is off, the hidden theme is not saved.
+- The tray waits up to 1.5 s for the frontend flush when hiding or quitting.
 
 ## [1.7.0] — 2026-12-27
 
-Sin publicar. Click derecho para borrar según la herramienta.
+Unpublished. Right-click to erase according to the tool.
 
-### Añadido
+### Added
 
-- Click derecho en la pizarra borra el trazo que se toca. El fibrón invierte la punta blanca, el lápiz usa goma y el marcador borra más grande. Sobre un renglón editable se abre el menú de copiar / pegar.
+- Right-click on the board erases the stroke that is touched. The marker inverts the white tip, the pencil uses an eraser and the highlighter erases larger. On an editable line it opens the copy / paste menu.
 
 ## [1.6.0] — 2026-12-27
 
-Sin publicar. Easter egg del almanaque de la abuela.
+Unpublished. Grandma’s almanac easter egg.
 
-### Añadido
+### Added
 
-- En **Acerca de…**, el checkbox «prefiero el almanaque de toda la vida» habilita el tema **El almanaque de la abuela**.
-- Ese tema muestra un almanaque de papel al 50% de la ventana, con el año al día (en diciembre, el año siguiente) y no deja escribir: aparece la abuela tejiendo y el aviso de lápiz y papel.
+- In **About…**, the checkbox “I prefer the lifelong almanac” enables the **Grandma’s almanac** theme.
+- That theme shows a paper almanac at 50% of the window, with the year up to date (in December, the next year) and does not allow typing: grandma knitting appears with the pencil-and-paper notice.
 
 ## [1.5.0] — 2026-12-27
 
-Sin publicar. Browser pack junto a la app de escritorio, vista Android por día o sección, menú Ayuda / Acerca de, e import CSV en el navegador. El fibrón oscurece solo el tramo que se vuelve a pasar.
+Unpublished. Browser pack next to the desktop app, Android view by day or section, Help / About menu, and CSV import in the browser. The marker darkens only the stretch that is retraced.
 
-### Añadido
+### Added
 
-- Browser pack: la misma pizarra en el navegador; la app de escritorio conserva bandeja y diálogos nativos. En el browser los datos quedan en `localStorage`.
-- Import de semana en el navegador: selector de `.csv`. El `.xlsx` sigue en el diálogo nativo de escritorio.
-- Vista Android / mobile (solo browser o viewport chico): día o sección, teclado del sistema, fibrón táctil y menú a ancho completo. El escritorio Wails no cambia de layout.
-- Menú **Ayuda** y **Acerca de…**: icono del README, desarrollador, GitHub y Discord.
+- Browser pack: the same board in the browser; the desktop app keeps tray and native dialogs. In the browser, data stays in `localStorage`.
+- Week import in the browser: `.csv` picker. `.xlsx` remains in the native desktop dialog.
+- Android / mobile view (browser or small viewport only): day or section, system keyboard, touch marker and full-width menu. The Wails desktop layout does not change.
+- **Help** and **About…** menu: README icon, developer, GitHub and Discord.
 
-### Corregido
+### Fixed
 
-- El fibrón ya no toma un trazo nuevo (la barra de la A) como si se hubiera remarcado todo el contorno.
-- Al pasar de nuevo por el mismo lugar, solo esa parte se oscurece (`strengths[]` por punto).
-- La mancha del fibrón pide 320 ms quieto (antes 160 ms).
+- The marker no longer treats a new stroke (the bar of the A) as if the whole outline had been retraced.
+- Retracing the same place darkens only that part (`strengths[]` per point).
+- The marker blot asks for 320 ms still (previously 160 ms).
 
 ## [1.4.1] — 2026-12-27
 
-Sin publicar. En Linux se ocultan los avisos DRM del driver Intel en PCs híbridas; hay workaround WebKit para Ubuntu.
+Unpublished. On Linux, Intel driver DRM notices are hidden on hybrid PCs; there is a WebKit workaround for Ubuntu.
 
-### Mejorado
+### Improved
 
-- Arranque Linux: se silencian por defecto las líneas `DRM_IOCTL_VERSION, unsupported drm device…` del driver de medios Intel. `DAYFLOW_VERBOSE=1` las vuelve a mostrar.
-- Workaround Ubuntu: `DAYFLOW_WEBKIT_SAFE=1` desactiva el renderer DMA-BUF de WebKit (ventana negra, vacía o parpadeo).
-- Documentación: variables `DAYFLOW_*` en README y detalle técnico en `.cursor/docs/display.md`.
+- Linux startup: `DRM_IOCTL_VERSION, unsupported drm device…` lines from the Intel media driver are silenced by default. `DAYFLOW_VERBOSE=1` shows them again.
+- Ubuntu workaround: `DAYFLOW_WEBKIT_SAFE=1` disables WebKit’s DMA-BUF renderer (black, empty or flickering window).
+- Documentation: `DAYFLOW_*` variables in the README and technical detail in `.cursor/docs/display.md`.
 
 ## [1.4.0] — 2026-12-27
 
-Sin publicar. Fibrón con tinta por tramo, marcador de pizarra, lápiz gris, borrador tipo paño, paleta pineable y trazo visible mientras se escribe.
+Unpublished. Marker with per-stretch ink, whiteboard highlighter, gray pencil, cloth-style eraser, pinnable palette and stroke visible while writing.
 
-### Añadido
+### Added
 
-- Herramienta **Marcador**: negro de pizarra, grosor con ~20% de diferencia según velocidad, más fácil de borrar.
-- Paleta del fibrón: rueda / selector; rojo, azul y verde se personalizan y quedan pineados; el negro es fijo.
-- Cursores distintos según la herramienta.
+- **Highlighter** tool: whiteboard black, thickness with ~20% difference by speed, easier to erase.
+- Marker palette: wheel / picker; red, blue and green are customizable and stay pinned; black is fixed.
+- Distinct cursors per tool.
 
-### Corregido
+### Fixed
 
-- El trazo se ve mientras se escribe, no solo al soltar.
-- La tinta del fibrón ya no aclara lo ya escrito: se gasta en el tramo siguiente. Rápido se vacía antes; lento conserva color. Apoyar deja mancha; pasar por un trazo lo oscurece. Al soltar y volver a apoyar, la tinta vuelve al 100%.
-- Con el menú abierto, un clic afuera o en la pizarra lo cierra y empieza a trazar.
-- El lápiz queda en gris oscuro, sin la paleta del fibrón.
+- The stroke is visible while writing, not only on release.
+- Marker ink no longer lightens what is already written: it spends on the next stretch. Fast empties sooner; slow keeps color. Resting leaves a blot; passing over a stroke darkens it. Releasing and resting again returns ink to 100%.
+- With the menu open, a click outside or on the board closes it and starts drawing.
+- The pencil stays dark gray, without the marker palette.
 
 ## [1.3.3] — 2026-12-27
 
-Sin publicar. El frontend queda sin avisos de `npm audit` ni de install-scripts. El CI adjunta binarios de Ubuntu y Windows al GitHub Release.
+Unpublished. The frontend has no `npm audit` or install-scripts notices. CI attaches Ubuntu and Windows binaries to the GitHub Release.
 
-### Añadido
+### Added
 
-- CI: en tag `v*` el GitHub Release adjunta el binario Linux amd64, el `.deb`, el AppImage y los `.exe` / instaladores Windows amd64 y x86.
-- Firma Authenticode en CI si existen los secretos `AUTHENTICODE_PFX_BASE64` y `AUTHENTICODE_PFX_PASSWORD`. Sin esos secretos, el CI genera Windows sin firma; el build local sigue exigiendo el certificado lab.
+- CI: on a `v*` tag the GitHub Release attaches the Linux amd64 binary, the `.deb`, the AppImage and the Windows amd64 and x86 `.exe` / installers.
+- Authenticode signing in CI if the `AUTHENTICODE_PFX_BASE64` and `AUTHENTICODE_PFX_PASSWORD` secrets exist. Without those secrets, CI produces unsigned Windows; the local build still requires the lab certificate.
 
-### Seguridad
+### Security
 
-- Vite 7.3.8 (dev server) y `semver` 6.3.2, con overrides en `frontend/package.json`.
-- `allowScripts` aprueba el postinstall de `esbuild@0.28.2` (binario de plataforma).
+- Vite 7.3.8 (dev server) and `semver` 6.3.2, with overrides in `frontend/package.json`.
+- `allowScripts` approves the `esbuild@0.28.2` postinstall (platform binary).
 
 ## [1.3.2] — 2026-12-27
 
-Sin publicar. `./scripts/build-windows.sh` firma siempre los `.exe` e instaladores; si falta el certificado o `osslsigncode`, el build falla.
+Unpublished. `./scripts/build-windows.sh` always signs the `.exe` files and installers; if the certificate or `osslsigncode` is missing, the build fails.
 
-### Seguridad
+### Security
 
-- Firma Authenticode de laboratorio (`EMZ Apps`) obligatoria al generar Windows. Sigue sin ser una CA pública: SmartScreen en PCs ajenas puede avisar hasta SignPath.
+- Lab Authenticode signing (`EMZ Apps`) required when producing Windows. Still not a public CA: SmartScreen on other PCs may warn until SignPath.
 
 ## [1.3.1] — 2026-12-27
 
-Sin publicar. Atajos de teclado, accesibilidad básica, pizarra más liviana al tipear y trazar, e icono de bandeja en Windows.
+Unpublished. Keyboard shortcuts, basic accessibility, a lighter board while typing and drawing, and a Windows tray icon.
 
-### Añadido
+### Added
 
-- Atajos: Ctrl+1/2 vista, Ctrl+←/→ semana o mes, Ctrl+, panel, Ctrl+I importar, Ctrl+S guardar, F1 guía, Escape cierra guía/panel/fibrón.
-- CI: regenera y compara bindings Wails (`./scripts/check-bindings.sh`).
+- Shortcuts: Ctrl+1/2 view, Ctrl+←/→ week or month, Ctrl+, panel, Ctrl+I import, Ctrl+S save, F1 guide, Escape closes guide/panel/marker.
+- CI: regenerates and compares Wails bindings (`./scripts/check-bindings.sh`).
 
-### Mejorado
+### Improved
 
-- El panel se muestra al usar Tab o al enfocar un control; anillo de foco visible.
-- Arranque: carga primero la vista visible y después la otra.
-- Tipeo: no re-clona los siete días si el renglón no creció; wrap más barato si el input no desborda.
-- Fibrón: capa de trazos ya hechos; el trazo activo se redibuja en `requestAnimationFrame`.
-- Import CSV: solo mira el primer bloque para detectar `,` o `;`; tope de 8 MiB.
-- Tamaño: `frontend/dist` 344 KiB (sin sourcemaps); binario Linux sigue en 15 MiB.
+- The panel is shown when using Tab or focusing a control; visible focus ring.
+- Startup: load the visible view first, then the other.
+- Typing: does not re-clone the seven days if the line did not grow; cheaper wrap if the input does not overflow.
+- Marker: layer of finished strokes; the active stroke is redrawn on `requestAnimationFrame`.
+- CSV import: only looks at the first block to detect `,` or `;`; 8 MiB cap.
+- Size: `frontend/dist` 344 KiB (no sourcemaps); Linux binary still 15 MiB.
 
-### Corregido
+### Fixed
 
-- Bandeja en Windows: el icono va en `.ico`. `systray` no carga PNG con `LoadImage(IMAGE_ICON)` y el aviso era `unable to set icon`.
+- Windows tray: the icon is `.ico`. `systray` does not load PNG with `LoadImage(IMAGE_ICON)` and the notice was `unable to set icon`.
 
-### Seguridad
+### Security
 
-- Firma Authenticode de laboratorio (`EMZ Apps`) de los `.exe` e instaladores Windows, hasta SignPath. No es una CA pública: SmartScreen en PCs ajenas puede seguir avisando.
+- Lab Authenticode signing (`EMZ Apps`) of Windows `.exe` files and installers, until SignPath. Not a public CA: SmartScreen on other PCs may still warn.
 
 ## [1.3.0] — 2026-12-27
 
-Sin publicar. AppImage, Windows de 32 bits y scripts de macOS. El `.deb` ya instaló bien; el PPA destino es `ubuntu-tools` (upload solo con pedido).
+Unpublished. AppImage, 32-bit Windows and macOS scripts. The `.deb` already installed correctly; the target PPA is `ubuntu-tools` (upload only on request).
 
-### Añadido
+### Added
 
-- AppImage Linux (`./scripts/build-appimage.sh`); el runtime sigue siendo WebKitGTK 4.1 del sistema.
-- CI: artefacto `.deb` y AppImage en PR/push; en tag `v*` se adjuntan al GitHub Release.
-- Windows x86 (`386`): `dayflow-386.exe` e instalador `dayflow-386-installer.exe`.
-- Scripts macOS (`./scripts/build-macos.sh`): `.app` y `.dmg` en una Mac; Wails no cruza Darwin desde Linux.
-- Series PPA `jammy` / `noble` / `resolute` (`make ppa-series`; `dput` solo con pedido).
-- Docs de instalación por PPA `ppa:alanjmrt94/ubuntu-tools`.
+- Linux AppImage (`./scripts/build-appimage.sh`); the runtime remains system WebKitGTK 4.1.
+- CI: `.deb` and AppImage artifacts on PR/push; on a `v*` tag they are attached to the GitHub Release.
+- Windows x86 (`386`): `dayflow-386.exe` and installer `dayflow-386-installer.exe`.
+- macOS scripts (`./scripts/build-macos.sh`): `.app` and `.dmg` on a Mac; Wails does not cross-compile Darwin from Linux.
+- PPA series `jammy` / `noble` / `resolute` (`make ppa-series`; `dput` only on request).
+- Install docs via PPA `ppa:alanjmrt94/ubuntu-tools`.
 
-### Mejorado
+### Improved
 
-- Instalador Windows: si WebView2 ya está, no corre el bootstrapper. La demora vista en Wine es esa descarga/setup; `/SkipWebView2` la omite.
-- El desinstalador ya no intenta borrar datos de usuario.
+- Windows installer: if WebView2 is already present, the bootstrapper does not run. The delay seen in Wine is that download/setup; `/SkipWebView2` skips it.
+- The uninstaller no longer tries to delete user data.
 
 ## [1.2.2] — 2026-12-27
 
-Sin publicar. El instalador de Windows abre sin admin, deja elegir usuario o sistema, y habla español e inglés.
+Unpublished. The Windows installer opens without admin, lets the user choose user or system, and speaks Spanish and English.
 
-### Mejorado
+### Improved
 
-- Instalador NSIS: por defecto instala solo para el usuario; se puede elegir Program Files (pide administrador en ese momento).
-- El asistente ofrece español e inglés.
-- Metadata de Windows: compañía EMZ Apps, producto DayFlow, versión alineada a `VERSION`, copyright 2026 alanjmrt94.
+- NSIS installer: by default installs for the user only; Program Files can be chosen (asks for administrator at that moment).
+- The wizard offers Spanish and English.
+- Windows metadata: company EMZ Apps, product DayFlow, version aligned to `VERSION`, copyright 2026 alanjmrt94.
 
 ## [1.2.1] — 2026-12-27
 
-Sin publicar. La lengua del icono queda cortada por la curva de la sonrisa.
+Unpublished. The icon tongue is cut by the smile curve.
 
-### Corregido
+### Fixed
 
-- En el icono, la lengua ya no se ve entera: la línea de la sonrisa la parte por donde cruza.
+- On the icon, the tongue is no longer fully visible: the smile line splits it where it crosses.
 
 ## [1.2.0] — 2026-12-27
 
-Guía de primer uso, ayuda de import y atajos visibles.
+First-use guide, import help and visible shortcuts.
 
-### Añadido
+### Added
 
-- Guía «Cómo se usa»: primer uso, import CSV/XLSX y atajos; se puede reabrir desde el panel.
-- Tooltips en casillas de listas, renglones vacíos y en el icono de la bandeja.
+- “How to use” guide: first use, CSV/XLSX import and shortcuts; can be reopened from the panel.
+- Tooltips on list checkboxes, empty lines and the tray icon.
 
 ## [1.1.4] — 2026-12-27
 
-Sin publicar. Incluye el trabajo local posterior a `v1.0.0`.
+Unpublished. Includes local work after `v1.0.0`.
 
-### Corregido
+### Fixed
 
-- Persistencia al cerrar, ocultar o mandar Ctrl+C: flush del plan antes de salir.
-- Las líneas extra ya no se recortan al recargar la semana, el mes o un import.
-- Ctrl+Z / Ctrl+Y ya no pisan el deshacer nativo mientras se escribe en un renglón.
-- Un `settings.json` viejo sin `autoCapitalize` carga el default ON (test).
-- Import `.xlsx` cubierto por test (antes solo CSV).
+- Persistence on close, hide or Ctrl+C: flush the plan before quitting.
+- Extra lines are no longer trimmed when reloading the week, the month or an import.
+- Ctrl+Z / Ctrl+Y no longer override native undo while typing on a line.
+- An old `settings.json` without `autoCapitalize` loads the default ON (test).
+- `.xlsx` import covered by a test (previously CSV only).
 
-### Añadido
+### Added
 
-- Enter, Tab, wrap y autocapitalizar en renglones y en metas, compras y «no te olvides».
-- En compras (12 ítems fijos) Enter en el último de cada columna no agrega filas.
-- Tooltips en español en el panel (herramientas, vistas, tema, sonido, autocap).
-- Icono de la app: pizarra semanal y perrito, con la paleta de DayFlow.
-- Imagen artística del proyecto en los README (`assets/dayflow.png`).
+- Enter, Tab, wrap and autocapitalize on lines and on goals, shopping and “don’t forget”.
+- On shopping (12 fixed items) Enter on the last of each column does not add rows.
+- Spanish tooltips on the panel (tools, views, theme, sound, autocap).
+- App icon: weekly board and puppy, with the DayFlow palette.
+- Artistic project image in the READMEs (`assets/dayflow.png`).
 
 ## [1.0.0] — 2026-11-28
 
-Primera versión pública del almanaque digital de heladera.
+First public version of the digital fridge almanac.
 
-### Añadido
+### Added
 
-- Pizarra semanal (layouts standard / shopping / botanical) y almanaque mensual.
-- Ocho temas visuales (cats, cacti, llamas, dogs, botanical, minimal, unicorn, gopher).
-- Fibrón / lápiz / borrador, sonido de tapita opcional, bandeja del sistema.
-- Persistencia JSON local en `~/.config/dayflow/` (sin cuenta ni nube).
-- Import de plan semanal desde `.csv` / `.xlsx`.
-- Empaquetado local `.deb` (`make deb`) y scripts Linux / Windows (NSIS).
-- CI mínimo: `go test` + TypeScript check del frontend.
+- Weekly board (standard / shopping / botanical layouts) and monthly almanac.
+- Eight visual themes (cats, cacti, llamas, dogs, botanical, minimal, unicorn, gopher).
+- Marker / pencil / eraser, optional cap sound, system tray.
+- Local JSON persistence in `~/.config/dayflow/` (no account or cloud).
+- Weekly plan import from `.csv` / `.xlsx`.
+- Local `.deb` packaging (`make deb`) and Linux / Windows (NSIS) scripts.
+- Minimal CI: `go test` + frontend TypeScript check.
 
-### Notas
+### Notes
 
-- Deshacer/rehacer cubre trazos y «limpiar»; el texto usa el undo del campo.
-- El import de plan requiere la app de escritorio (no el mock Vite en browser).
-- Publicación PPA / instalador Windows: scripts listos; upload bajo pedido.
+- Undo/redo covers strokes and “clear”; text uses the field undo.
+- Plan import requires the desktop app (not the Vite mock in the browser).
+- PPA / Windows installer publication: scripts ready; upload on request.
 
 ---
 
-## Versionado (desarrollo)
+## Versioning (development)
 
-Formato Keep a Changelog + SemVer `vMAJOR.MINOR.PATCH` (tags `v1.x.y`).
+Keep a Changelog format + SemVer `vMAJOR.MINOR.PATCH` (tags `v1.x.y`).
 
-Desde **v1.0.0**:
-- Feature nueva → `MINOR + 1` y `PATCH = 0`
-- Bug, corrección o mejora → `PATCH + 1`
-- Tras publicar, los patch siguen sumando; una feature posterior sube MINOR y reinicia PATCH
-- MAJOR solo a pedido o tras un refactor / rediseño grande
+From **v1.0.0**:
+- New feature → `MINOR + 1` and `PATCH = 0`
+- Bug, fix or improvement → `PATCH + 1`
+- After publishing, patches keep incrementing; a later feature raises MINOR and resets PATCH
+- MAJOR only on request or after a large refactor / redesign
 
-Cálculo desde `v1.0.0`: feature de edición → patch undo/import/tooltips/icono → feature de guía y ayudas (`v1.2.0`) → corrección de la lengua del icono (`v1.2.1`) → instalador Windows con alcance e idiomas (`1.2.2`) → AppImage, Windows x86 y scripts macOS (`1.3.0`) → atajos, accesibilidad y rendimiento (`1.3.1`) → firma Windows obligatoria al generar (`1.3.2`) → audit npm y allowScripts (`1.3.3`) → herramientas de pizarra y paleta (`1.4.0`) → arranque Linux más limpio (`1.4.1`) → browser pack, Android, Ayuda / Acerca de = **1.5.0** → easter egg del almanaque de la abuela = **1.6.0** → click derecho para borrar = **1.7.0** → correcciones de arranque, guardado y dibujo = **1.7.1** → menú visible en el almanaque de la abuela = **1.7.2** → barra de menú al 50% en reposo = **1.7.3** → la barra sí se atenúa en reposo = **1.7.4** → la barra se contrae al escribir = **1.7.5** → al escribir la barra se achica y no vuelve a opaca = **1.7.6** → Acerca de muestra la versión = **1.7.7** → al escribir la barra se contrae a lo ancho y sigue al 50% = **1.7.8** → al dibujar la barra se contrae igual = **1.7.9** → validar IDs de semana/mes y CI Authenticode = **1.7.10** → UI ES/EN = **1.8.0** → import por diálogo = **1.8.1** → PFX CI = **1.8.2** → firma Windows = **1.8.3** → hashes de descarga = **1.8.4** → stonking = **1.8.5** → permisos CI = **1.8.6** → planificación doméstica = **1.9.0** → compile Windows en CI = **1.9.1**.
+Count from `v1.0.0`: edit feature → undo/import/tooltips/icon patch → guide and help feature (`v1.2.0`) → icon tongue fix (`v1.2.1`) → Windows installer with scope and languages (`1.2.2`) → AppImage, Windows x86 and macOS scripts (`1.3.0`) → shortcuts, accessibility and performance (`1.3.1`) → required Windows signing when building (`1.3.2`) → npm audit and allowScripts (`1.3.3`) → board tools and palette (`1.4.0`) → cleaner Linux startup (`1.4.1`) → browser pack, Android, Help / About = **1.5.0** → grandma’s almanac easter egg = **1.6.0** → right-click to erase = **1.7.0** → startup, save and drawing fixes = **1.7.1** → menu visible on grandma’s almanac = **1.7.2** → menu bar at 50% at rest = **1.7.3** → the bar does dim at rest = **1.7.4** → the bar contracts while typing = **1.7.5** → while typing the bar shrinks and does not return to opaque = **1.7.6** → About shows the version = **1.7.7** → while typing the bar contracts horizontally and stays at 50% = **1.7.8** → while drawing the bar contracts the same way = **1.7.9** → validate week/month IDs and Authenticode CI = **1.7.10** → ES/EN UI = **1.8.0** → import via dialog = **1.8.1** → CI PFX = **1.8.2** → Windows signing = **1.8.3** → download hashes = **1.8.4** → stonking = **1.8.5** → CI permissions = **1.8.6** → household planning = **1.9.0** → Windows compile in CI = **1.9.1**.

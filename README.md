@@ -4,7 +4,7 @@
 
 # DayFlow
 
-**v1.9.2** · Open source · [Español](README-es.md) · [What's new](CHANGELOG.md) · [Downloads](https://github.com/alanjmrt94/dayflow/releases)  
+**v1.9.3** · Open source · [Español](README-es.md) · [What's new](CHANGELOG.md) · [Downloads](https://github.com/alanjmrt94/dayflow/releases)  
 by [alanjmrt94](https://github.com/alanjmrt94) · Launchpad: [~alanjmrt94](https://launchpad.net/~alanjmrt94) · PPA: [ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools) · License [MIT](LICENSE)
 
 The **digital fridge almanac**: the family board that used to live on the refrigerator door — themed weeks, a month at a glance, margin notes, and marker ink.
@@ -15,8 +15,10 @@ The UI ships Spanish and English. Default language is **Auto (system)**. Change 
 
 ## What's new
 
-The current working version is **1.9.2**. Summary:
+The current working version is **1.9.3**. Summary:
 
+- The PPA source ships Go for amd64 and arm64 so Launchpad can build both architectures
+- Catalog descriptions default to English, with Spanish desktop and AppStream complements
 - GitHub Actions in CI are pinned to commit SHAs
 - Windows CI compiles again: frontend from the repo root, and UI language via `x/sys`
 - Line items with ids, drag between days, week templates, week export, month and ICS import
@@ -152,7 +154,7 @@ Windows and macOS use the same folder under the user home (`~/.config/dayflow/`)
 
 ## Changelog
 
-All versions, changes and fixes: **[CHANGELOG.md](CHANGELOG.md)**.
+All versions, changes and fixes: **[CHANGELOG.md](CHANGELOG.md)**. Spanish notes: [CHANGELOG-es.md](CHANGELOG-es.md).
 
 ## License
 
@@ -230,7 +232,7 @@ DAYFLOW_WEBKIT_SAFE=1 dayflow
 
 ### Versioning
 
-SemVer **`vMAJOR.MINOR.PATCH`**. A new feature bumps MINOR and resets PATCH to 0; a bug, fix or improvement bumps PATCH. MAJOR only on request or a large redesign. This version is **v1.9.2**.
+SemVer **`vMAJOR.MINOR.PATCH`**. A new feature bumps MINOR and resets PATCH to 0; a bug, fix or improvement bumps PATCH. MAJOR only on request or a large redesign. This version is **v1.9.3**.
 
 ### Git
 

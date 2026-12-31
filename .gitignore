@@ -11,6 +11,7 @@ build/appimage/
 build/tools/
 build/ppa-go/
 build/ppa-go.linux-amd64.tar.gz
+build/ppa-go.linux-arm64.tar.gz
 squashfs-root/
 *.ddeb
 /dayflow

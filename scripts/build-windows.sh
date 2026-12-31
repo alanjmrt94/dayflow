@@ -84,26 +84,26 @@ ensure_webview2_bootstrapper() {
 align_mingw() {
   local arch="$1"
   case "$arch" in
-    amd64)
-      export CC="${CC_AMD64:-x86_64-w64-mingw32-gcc}"
-      export CXX="${CXX_AMD64:-x86_64-w64-mingw32-g++}"
-      export GOOS=windows
-      export GOARCH=amd64
-      ;;
-    386)
-      if ! command -v i686-w64-mingw32-gcc >/dev/null 2>&1; then
-        echo "Falta gcc-mingw-w64-i686 para Windows x86 (386)" >&2
-        exit 1
-      fi
-      export CC="i686-w64-mingw32-gcc"
-      export CXX="i686-w64-mingw32-g++"
-      export GOOS=windows
-      export GOARCH=386
-      ;;
-    *)
-      echo "Arquitectura Windows no soportada: $arch" >&2
+  amd64)
+    export CC="${CC_AMD64:-x86_64-w64-mingw32-gcc}"
+    export CXX="${CXX_AMD64:-x86_64-w64-mingw32-g++}"
+    export GOOS=windows
+    export GOARCH=amd64
+    ;;
+  386)
+    if ! command -v i686-w64-mingw32-gcc >/dev/null 2>&1; then
+      echo "Falta gcc-mingw-w64-i686 para Windows x86 (386)" >&2
       exit 1
-      ;;
+    fi
+    export CC="i686-w64-mingw32-gcc"
+    export CXX="i686-w64-mingw32-g++"
+    export GOOS=windows
+    export GOARCH=386
+    ;;
+  *)
+    echo "Arquitectura Windows no soportada: $arch" >&2
+    exit 1
+    ;;
   esac
 }
 
@@ -115,8 +115,8 @@ build_exe() {
   # -tags webkit2_41 es solo Linux; no usarlo en cross Windows.
   if [ "$QUIET" = "1" ]; then
     set +e
-    wails build -platform "windows/${arch}" -o "dayflow-${arch}" 2>&1 \
-      | grep -v -E 'sponsors/leaanthony|If Wails is useful|♥'
+    wails build -platform "windows/${arch}" -o "dayflow-${arch}" 2>&1 |
+      grep -v -E 'sponsors/leaanthony|If Wails is useful|♥'
     wails_status=${PIPESTATUS[0]}
     set -e
     if [ "$wails_status" -ne 0 ]; then
@@ -145,8 +145,7 @@ resolve_binary() {
   # En cross Linux, Wails deja a veces el PE sin sufijo .exe
   for cand in \
     "$ROOT/build/bin/dayflow-${arch}.exe" \
-    "$ROOT/build/bin/dayflow-${arch}"
-  do
+    "$ROOT/build/bin/dayflow-${arch}"; do
     if [ -f "$cand" ]; then
       local machine
       machine="$(pe_machine "$cand")"

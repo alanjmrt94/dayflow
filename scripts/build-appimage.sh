@@ -21,14 +21,17 @@ APPIMAGETOOL="$TOOLS_DIR/appimagetool"
 DESKTOP_ID="io.github.alanjmrt94.dayflow.desktop"
 
 log() { printf '[dayflow appimage] %s\n' "$*"; }
-die() { printf '[dayflow appimage] ERROR: %s\n' "$*" >&2; exit 1; }
+die() {
+  printf '[dayflow appimage] ERROR: %s\n' "$*" >&2
+  exit 1
+}
 
 [ "$(uname -s)" = "Linux" ] || die "Este script solo aplica en Linux."
 
 arch="$(uname -m)"
 case "$arch" in
-  x86_64|amd64) arch="x86_64" ;;
-  *) die "AppImage DayFlow está armado para x86_64 (host: $arch)" ;;
+x86_64 | amd64) arch="x86_64" ;;
+*) die "AppImage DayFlow está armado para x86_64 (host: $arch)" ;;
 esac
 
 APPIMAGETOOL_SHA256="e8c1169c4af66c3184d7ee110713d4be04befe671fa358e2c1591ee840553b03"
@@ -101,7 +104,7 @@ im.resize((128, 128), resample).save(
 )
 PY
 
-cat > "$APPDIR/AppRun" <<'EOF'
+cat >"$APPDIR/AppRun" <<'EOF'
 #!/bin/sh
 set -e
 APPDIR="$(dirname "$(readlink -f "$0")")"

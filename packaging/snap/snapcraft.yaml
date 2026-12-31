@@ -2,11 +2,11 @@
 name: dayflow
 base: core22
 version: "1.9.1"
-summary: Almanaque digital de heladera
+summary: Digital fridge almanac
 description: |
-  DayFlow es la pizarra de la puerta de la heladera: semana con tema,
-  mes de un vistazo, notas al margen y trazo de fibrón.
-  Datos locales; sin cuenta ni nube.
+  DayFlow is the board on the fridge door: a themed week,
+  the month at a glance, margin notes and marker strokes.
+  Local data; no account or cloud.
 grade: devel
 confinement: strict
 
